@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimulCrypt 분석기 탭 설정</title>
+<style>
+  :root { --bg:#ffffff; --text:#1c1c1c; --muted:#6b6b6b; --accent:#2563eb; --ok:#1a7f37; --err:#c0392b; --border:#e4e4e4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1f1f1f; --text:#f0f0f0; --muted:#a8a8a8; --accent:#7aa2ff; --ok:#7ee787; --err:#ff8f7d; --border:#3a3a3a; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", system-ui, "Malgun Gothic", sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 22px; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  p { font-size: 14px; line-height: 1.7; margin: 0 0 12px; color: var(--muted); }
+  .box { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 16px 0; font-size: 13.5px; line-height: 1.7; }
+  .box b { color: var(--text); }
+  #status { font-size: 13px; font-weight: 600; margin-top: 16px; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <h1>DVB SimulCrypt 메시지 분석기</h1>
+  <p>이 탭은 EIS / ECMG / EMMG 메시지 hex 분석기를 채널 또는 그룹 채팅에 추가합니다. 별도로 설정할 항목은 없습니다.</p>
+  <div class="box">
+    표시할 페이지<br>
+    <b>https://yhseokshow.github.io/dvb-simulcrypt-msg-parser/</b>
+  </div>
+  <p>준비가 되면 아래의 <b>저장</b> 버튼을 눌러 탭을 추가하세요.</p>
+  <div id="status">Teams와 연결하는 중…</div>
+</main>
+
+<script>
+(function () {
+  var APP_URL = "https://yhseokshow.github.io/dvb-simulcrypt-msg-parser/";
+  var TAB_NAME = "SimulCrypt 분석기";
+  var ENTITY_ID = "simulcrypt-analyzer-tab";
+
+  // 앞의 주소를 불러오지 못하면 다음 주소로 시도한다.
+  var SDK_CANDIDATES = [
+    "https://res.cdn.office.net/teams-js/2.19.0/js/MicrosoftTeams.min.js",
+    "https://res.cdn.office.net/teams-js/2.2.0/js/MicrosoftTeams.min.js"
+  ];
+
+  var statusEl = document.getElementById("status");
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg;
+    statusEl.className = cls || "";
+  }
+
+  function init() {
+    var t = window.microsoftTeams;
+    t.app.initialize().then(function () {
+      t.pages.config.registerOnSaveHandler(function (saveEvent) {
+        t.pages.config.setConfig({
+          entityId: ENTITY_ID,
+          contentUrl: APP_URL,
+          websiteUrl: APP_URL,
+          suggestedDisplayName: TAB_NAME
+        }).then(function () {
+          saveEvent.notifySuccess();
+        }).catch(function (err) {
+          saveEvent.notifyFailure(String((err && err.message) || err));
+        });
+      });
+      t.pages.config.setValidityState(true);
+      setStatus("준비되었습니다. '저장'을 눌러 탭을 추가하세요.", "ok");
+    }).catch(function (err) {
+      setStatus("Teams 안에서만 동작합니다. (" + String((err && err.message) || err) + ")", "err");
+    });
+  }
+
+  function loadSdk(i) {
+    if (i >= SDK_CANDIDATES.length) {
+      setStatus("Teams SDK를 불러오지 못했습니다. res.cdn.office.net 접속이 차단되어 있는지 확인하세요.", "err");
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = SDK_CANDIDATES[i];
+    s.onload = init;
+    s.onerror = function () { loadSdk(i + 1); };
+    document.head.appendChild(s);
+  }
+
+  loadSdk(0);
+})();
+</script>
+</body>
+</html>
