@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVB SimulCrypt 메시지 분석기 (텍스트 트리)</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#fafafa; --border:#e4e4e4;
+    --text:#1c1c1c; --muted:#828282; --accent:#2563eb;
+    --amber:#b45309; --red:#c0392b; --green:#1a7f37;
+    --mono:'SF Mono','JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,'Segoe UI',Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
+  .app{max-width:960px;margin:0 auto;padding:28px 20px 60px;}
+  h1{font-size:18px;margin:0 0 4px;font-weight:700;}
+  .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 16px;}
+  .sub code{background:var(--panel);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12px;}
+
+  .ifacebar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+  .ifacebtn{border:1px solid var(--border);background:#fff;color:var(--muted);font-family:var(--sans);
+    font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:7px;cursor:pointer;}
+  .ifacebtn:hover{border-color:var(--accent);color:var(--accent);}
+  .ifacebtn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  textarea{width:100%;background:#fff;border:1px solid var(--border);border-radius:6px;color:var(--text);
+    font-family:var(--mono);font-size:12.5px;padding:10px;resize:vertical;line-height:1.5;min-height:70px;}
+  textarea:focus{outline:none;border-color:var(--accent);}
+
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+  button{background:#fff;border:1px solid var(--border);color:var(--text);font-family:var(--sans);
+    font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer;}
+  button:hover{border-color:var(--accent);color:var(--accent);}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.primary:hover{background:#1d4ed8;color:#fff;}
+  select{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12.5px;font-family:var(--sans);background:#fff;color:var(--text);}
+
+  .warnbox{margin-top:16px;padding:10px 12px;border-radius:6px;font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;}
+  .warnbox.warn{background:#fff8ec;border:1px solid #f2d9a8;color:var(--amber);}
+  .warnbox.error{background:#fdf0ee;border:1px solid #f2c2ba;color:var(--red);}
+
+  .treewrap{margin-top:18px;border:1px solid var(--border);border-radius:8px;overflow:auto;}
+  .treewrap .head{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel);
+    font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;}
+  pre#tree{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.8px;line-height:1.75;
+    white-space:pre;overflow-x:auto;}
+  .n-key{color:#1c1c1c;}
+  .n-tag{color:var(--accent);}
+  .n-type{color:var(--muted);}
+  .n-val{color:var(--green);font-weight:600;}
+  .n-hex{color:#8a5a00;}
+  .n-bad{color:var(--red);font-weight:600;}
+  .n-dim{color:var(--muted);}
+
+  .schemabox{margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.9;}
+  .schemabox .ok{color:var(--green);}
+  .schemabox .bad{color:var(--red);}
+
+  footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px;line-height:1.7;}
+  footer code{background:var(--panel);padding:1px 5px;border-radius:4px;}
+  .empty{color:var(--muted);font-size:13px;padding:20px;text-align:center;border:1px dashed var(--border);border-radius:8px;margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>DVB SimulCrypt 메시지 분석기 · 텍스트 트리</h1>
+  <p class="sub">ETSI TS 103 197 V1.5.1 기준. 인터페이스를 선택하면 그에 맞는 message_type / parameter_type / error_status 표로 hex를 파싱합니다. <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV=<code>[parameter_type:2B][parameter_length:2B][value]</code>.</p>
+
+  <div class="ifacebar" id="ifacebar"></div>
+
+  <textarea id="hexInput" placeholder="hex 문자열 입력"></textarea>
+  <div class="row">
+    <button class="primary" id="parseBtn">분석하기</button>
+    <button id="clearBtn">지우기</button>
+    <select id="exampleSel"><option value="">예시 선택…</option></select>
+  </div>
+
+  <div id="banner"></div>
+  <div id="output"><div class="empty">인터페이스를 고르고 hex를 입력한 뒤 "분석하기"를 누르세요.</div></div>
+
+  <footer id="footerNote"></footer>
+</div>
+
+<script>
+/* =========================================================================
+   ETSI TS 103 197 V1.5.1 spec tables — three interfaces
+   ========================================================================= */
+
+/* ---------- EIS ⇔ SCS (clause 10, protocol_version = 0x04) ---------- */
+const EIS_PARAM_DEFS = {
+  "0x0001": {name:"EIS_channel_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x0002": {name:"service_flag", type:"boolean", len:1, decode:"bool"},
+  "0x0003": {name:"component_flag", type:"boolean", len:1, decode:"bool"},
+  "0x0004": {name:"max_SCG", type:"uimsbf", len:2, decode:"uint"},
+  "0x0005": {name:"ECM_Group", type:"compoundTLV", len:null, decode:"ecmgroup"},
+  "0x0006": {name:"SCG_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x0007": {name:"SCG_reference_ID", type:"uimsbf", len:4, decode:"uint"},
+  "0x0008": {name:"Super_CAS_ID", type:"uimsbf", len:4, decode:"supercasid"},
+  "0x0009": {name:"ECM_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x000A": {name:"access_criteria", type:"user defined", len:null, decode:"hexascii"},
+  "0x000B": {name:"activation_time", type:"complexTLV", len:8, decode:"activationtime"},
+  "0x000C": {name:"activation_pending_flag", type:"boolean", len:1, decode:"bool"},
+  "0x000D": {name:"component_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x000E": {name:"service_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x000F": {name:"transport_stream_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x0010": {name:"AC_changed_flag", type:"boolean", len:1, decode:"bool"},
+  "0x0011": {name:"SCG_current_reference_ID", type:"uimsbf", len:4, decode:"uint"},
+  "0x0012": {name:"SCG_pending_reference_ID", type:"uimsbf", len:4, decode:"uint"},
+  "0x0013": {name:"CP_duration_flag", type:"uimsbf", len:1, decode:"bool"},
+  "0x0014": {name:"recommended_CP_duration", type:"uimsbf / n x 100ms", len:2, decode:"cp100ms"},
+  "0x0015": {name:"SCG_nominal_CP_duration", type:"uimsbf / n x 100ms", len:2, decode:"cp100ms"},
+  "0x0016": {name:"original_network_ID", type:"uimsbf", len:2, decode:"uint"},
+  "0x7000": {name:"error_status", type:"uimsbf", len:2, decode:"errorstatus"},
+  "0x7001": {name:"error_information", type:"user defined", len:null, decode:"hexascii"},
+  "0x7002": {name:"error_description", type:"ASCII byte string", len:null, decode:"ascii"}
+};
+const EIS_MSG_DEFS = {
+  "0x0401": {name:"channel_setup", dir:"EIS⇒SCS", schema:[["0x0001","1"]]},
+  "0x0402": {name:"channel_test", dir:"EIS⇔SCS", schema:[["0x0001","1"]]},
+  "0x0403": {name:"channel_status", dir:"EIS⇔SCS", schema:[["0x0001","1"],["0x0002","1"],["0x0003","1"],["0x0004","1"],["0x0013","1"]]},
+  "0x0404": {name:"channel_close", dir:"EIS⇒SCS", schema:[["0x0001","1"]]},
+  "0x0405": {name:"channel_error", dir:"EIS⇔SCS", schema:[["0x0001","1"],["0x7000","1..n"],["0x7001","0..n"],["0x7002","0..n"]]},
+  "0x0406": {name:"channel_reset", dir:"EIS⇒SCS", schema:[["0x0001","1"],["0x000F","0..n"],["0x000B","0..1"]]},
+  "0x0408": {name:"SCG_provision", dir:"EIS⇒SCS", schema:[["0x0001","1"],["0x0006","1"],["0x000F","1"],["0x0016","1"],["0x0007","0..1"],["0x000B","0..1"],["0x0014","0..1"],["0x000D","0..n"],["0x000E","0..n"],["0x0005","0..n"]]},
+  "0x0409": {name:"SCG_test", dir:"EIS⇒SCS", schema:[["0x0001","1"],["0x0006","1"]]},
+  "0x040A": {name:"SCG_status", dir:"EIS⇐SCS", schema:[["0x0001","1"],["0x0006","1"],["0x0011","0..1"],["0x0015","0..1"],["0x0012","0..1"],["0x000C","1"]]},
+  "0x040B": {name:"SCG_error", dir:"EIS⇐SCS", schema:[["0x0001","1"],["0x0006","1"],["0x0007","0..1"],["0x7000","1..n"],["0x7001","0..n"],["0x7002","0..n"]]},
+  "0x040C": {name:"SCG_list_request", dir:"EIS⇒SCS", schema:[["0x0001","1"]]},
+  "0x040D": {name:"SCG_list_response", dir:"EIS⇐SCS", schema:[["0x0001","1"],["0x0006","0..n"]]}
+};
+const EIS_ERROR_DEFS = {
+  0x0000:"DVB Reserved",0x0001:"Invalid message",0x0002:"Unsupported protocol version",
+  0x0003:"Unknown message_type value",0x0004:"Message too long",0x0005:"Inconsistent length for parameter",
+  0x0006:"Missing mandatory parameter",0x0007:"Invalid value for parameter",0x0008:"Unknown EIS_channel_ID value",
+  0x0009:"Unknown SCG_ID value",0x000A:"Max SCGs already defined",0x000B:"Service level SCG definitions not supported",
+  0x000C:"Elementary Stream level SCG definitions not supported",0x000D:"Activation_time possibly too soon for SCS to be accurate",
+  0x000E:"SCG definition cannot span transport boundaries",0x000F:"A resource does not exist on this SCS",
+  0x0010:"A resource is already defined in an existing SCG",0x0011:"SCG may not contain content entries and no ECM_Group entries",
+  0x0012:"SCG may not contain ECM_Group entries and no content entries",0x0013:"EIS_channel_ID value already in use",
+  0x0014:"Unknown Super_CAS_ID",0x7000:"Unknown error",0x7001:"Unrecoverable error"
+};
+const EIS_EXAMPLES = {
+  channel_setup: "04 04 01 00 06 00 01 00 02 00 07",
+  channel_test: "04 04 02 00 06 00 01 00 02 00 01",
+  channel_status: "04 04 03 00 1B 00 01 00 02 00 01 00 02 00 01 01 00 03 00 01 00 00 04 00 02 00 40 00 13 00 01 01",
+  channel_close: "04 04 04 00 06 00 01 00 02 00 01",
+  channel_error: "04 04 05 00 0C 00 01 00 02 00 01 70 00 00 02 00 13",
+  channel_reset: "04 04 06 00 1E 00 01 00 02 00 01 00 0F 00 02 00 64 00 0F 00 02 00 C8 00 0B 00 08 07 CF 03 1B 0F 1E 00 3C",
+  scg_provision: "04 04 08 00 37 00 01 00 02 00 01 00 06 00 02 00 0A 00 0F 00 02 00 64 00 16 00 02 20 FA 00 0E 00 02 00 C8 00 05 00 15 00 09 00 02 00 01 00 08 00 04 05 00 00 1A 00 0A 00 03 AA BB CC",
+  scg_test: "04 04 09 00 0C 00 01 00 02 00 01 00 06 00 02 00 0A",
+  scg_status: "04 04 0A 00 1F 00 01 00 02 00 01 00 06 00 02 00 0A 00 11 00 04 00 00 00 01 00 15 00 02 00 64 00 0C 00 01 00",
+  scg_error: "04 04 0B 00 12 00 01 00 02 00 01 00 06 00 02 00 0A 70 00 00 02 00 09",
+  scg_list_request: "04 04 0C 00 06 00 01 00 02 00 01",
+  scg_list_response: "04 04 0D 00 18 00 01 00 02 00 01 00 06 00 02 00 0A 00 06 00 02 00 0B 00 06 00 02 00 0C"
+};
+
+/* ---------- ECMG ⇔ SCS (clause 5, protocol_version = 0x03) ---------- */
+const ECMG_PARAM_DEFS = {
+  "0x0001": {name:"Super_CAS_id", type:"uimsbf", len:4, decode:"supercasid"},
+  "0x0002": {name:"section_TSpkt_flag", type:"uimsbf", len:1, decode:"tspktflag"},
+  "0x0003": {name:"delay_start", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0004": {name:"delay_stop", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0005": {name:"transition_delay_start", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0006": {name:"transition_delay_stop", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0007": {name:"ECM_rep_period", type:"uimsbf/ms", len:2, decode:"uint_ms"},
+  "0x0008": {name:"max_streams", type:"uimsbf", len:2, decode:"uint"},
+  "0x0009": {name:"min_CP_duration", type:"uimsbf / n x 100ms", len:2, decode:"cp100ms"},
+  "0x000A": {name:"lead_CW", type:"uimsbf", len:1, decode:"uint"},
+  "0x000B": {name:"CW_per_msg", type:"uimsbf", len:1, decode:"uint"},
+  "0x000C": {name:"max_comp_time", type:"uimsbf/ms", len:2, decode:"uint_ms"},
+  "0x000D": {name:"access_criteria", type:"user defined", len:null, decode:"hexascii"},
+  "0x000E": {name:"ECM_channel_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x000F": {name:"ECM_stream_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x0010": {name:"nominal_CP_duration", type:"uimsbf / n x 100ms", len:2, decode:"cp100ms"},
+  "0x0011": {name:"access_criteria_transfer_mode", type:"boolean", len:1, decode:"bool"},
+  "0x0012": {name:"CP_number", type:"uimsbf", len:2, decode:"uint"},
+  "0x0013": {name:"CP_duration", type:"uimsbf / n x 100ms", len:2, decode:"cp100ms"},
+  "0x0014": {name:"CP_CW_combination", type:"CP(uimsbf 2B) + CW(variable)", len:null, decode:"cpcw"},
+  "0x0015": {name:"ECM_datagram", type:"user defined", len:null, decode:"hexascii"},
+  "0x0016": {name:"AC_delay_start", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0017": {name:"AC_delay_stop", type:"tcimsbf/ms", len:2, decode:"sint_ms"},
+  "0x0018": {name:"CW_encryption", type:"user defined", len:null, decode:"hexascii"},
+  "0x0019": {name:"ECM_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x7000": {name:"Error_status", type:"uimsbf", len:2, decode:"errorstatus"},
+  "0x7001": {name:"Error_information", type:"user defined", len:null, decode:"hexascii"}
+};
+const ECMG_MSG_DEFS = {
+  "0x0001": {name:"Channel_setup", dir:"ECMG⇐SCS", schema:[["0x000E","1"],["0x0001","1"]]},
+  "0x0002": {name:"Channel_test", dir:"ECMG⇔SCS", schema:[["0x000E","1"]]},
+  "0x0003": {name:"Channel_status", dir:"ECMG⇔SCS", schema:[["0x000E","1"],["0x0002","1"],["0x0016","0..1"],["0x0017","0..1"],["0x0003","1"],["0x0004","1"],["0x0005","0..1"],["0x0006","0..1"],["0x0007","1"],["0x0008","1"],["0x0009","1"],["0x000A","1"],["0x000B","1"],["0x000C","1"]]},
+  "0x0004": {name:"Channel_close", dir:"ECMG⇐SCS", schema:[["0x000E","1"]]},
+  "0x0005": {name:"Channel_error", dir:"ECMG⇔SCS", schema:[["0x000E","1"],["0x7000","1..n"],["0x7001","0..n"]]},
+  "0x0101": {name:"Stream_setup", dir:"ECMG⇐SCS", schema:[["0x000E","1"],["0x000F","1"],["0x0019","1"],["0x0010","1"]]},
+  "0x0102": {name:"Stream_test", dir:"ECMG⇔SCS", schema:[["0x000E","1"],["0x000F","1"]]},
+  "0x0103": {name:"Stream_status", dir:"ECMG⇔SCS", schema:[["0x000E","1"],["0x000F","1"],["0x0019","1"],["0x0011","1"]]},
+  "0x0104": {name:"Stream_close_request", dir:"ECMG⇐SCS", schema:[["0x000E","1"],["0x000F","1"]]},
+  "0x0105": {name:"Stream_close_response", dir:"ECMG⇒SCS", schema:[["0x000E","1"],["0x000F","1"]]},
+  "0x0106": {name:"Stream_error", dir:"ECMG⇔SCS", schema:[["0x000E","1"],["0x000F","1"],["0x7000","1..n"],["0x7001","0..n"]]},
+  "0x0201": {name:"CW_provision", dir:"ECMG⇐SCS", schema:[["0x000E","1"],["0x000F","1"],["0x0012","1"],["0x0018","0..1"],["0x0014","1..n"],["0x0013","0..1"],["0x000D","0..1"]]},
+  "0x0202": {name:"ECM_response", dir:"ECMG⇒SCS", schema:[["0x000E","1"],["0x000F","1"],["0x0012","1"],["0x0015","1"]]}
+};
+const ECMG_ERROR_DEFS = {
+  0x0000:"DVB Reserved",0x0001:"invalid message",0x0002:"unsupported protocol version",
+  0x0003:"unknown message_type value",0x0004:"message too long",0x0005:"unknown Super_CAS_id value",
+  0x0006:"unknown ECM_channel_id value",0x0007:"unknown ECM_stream_id value",0x0008:"too many channels on this ECMG",
+  0x0009:"too many ECM streams on this channel",0x000A:"too many ECM streams on this ECMG",0x000B:"not enough control words to compute ECM",
+  0x000C:"ECMG out of storage capacity",0x000D:"ECMG out of computational resources",0x000E:"unknown parameter_type value",
+  0x000F:"inconsistent length for DVB parameter",0x0010:"missing mandatory DVB parameter",0x0011:"invalid value for DVB parameter",
+  0x0012:"unknown ECM_id value",0x0013:"ECM_channel_id value already in use",0x0014:"ECM_stream_id value already in use",
+  0x0015:"ECM_id value already in use",0x7000:"unknown error",0x7001:"unrecoverable error"
+};
+const ECMG_EXAMPLES = {
+  channel_setup: "03 00 01 00 0E 00 0E 00 02 00 01 00 01 00 04 05 00 00 1A",
+  channel_test: "03 00 02 00 06 00 0E 00 02 00 01",
+  channel_status: "03 00 03 00 39 00 0E 00 02 00 01 00 02 00 01 00 00 03 00 02 00 64 00 04 00 02 FF CE 00 07 00 02 00 C8 00 08 00 02 00 0A 00 09 00 02 00 64 00 0A 00 01 01 00 0B 00 01 02 00 0C 00 02 00 32",
+  channel_close: "03 00 04 00 06 00 0E 00 02 00 01",
+  channel_error: "03 00 05 00 0C 00 0E 00 02 00 01 70 00 00 02 00 06",
+  stream_setup: "03 01 01 00 18 00 0E 00 02 00 01 00 0F 00 02 00 01 00 19 00 02 00 01 00 10 00 02 00 64",
+  stream_test: "03 01 02 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
+  stream_status: "03 01 03 00 17 00 0E 00 02 00 01 00 0F 00 02 00 01 00 19 00 02 00 01 00 11 00 01 01",
+  stream_close_request: "03 01 04 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
+  stream_close_response: "03 01 05 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
+  stream_error: "03 01 06 00 12 00 0E 00 02 00 01 00 0F 00 02 00 01 70 00 00 02 00 07",
+  cw_provision: "03 02 01 00 2E 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 14 00 0A 00 05 AA BB CC DD 11 22 33 44 00 14 00 0A 00 06 55 66 77 88 99 AA BB CC",
+  ecm_response: "03 02 02 00 1A 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 15 00 04 DE AD BE EF"
+};
+
+/* ---------- EMMG/PDG ⇔ MUX (clause 6.2 TCP, protocol_version = 0x03) ---------- */
+const EMMG_PARAM_DEFS = {
+  "0x0001": {name:"client_id", type:"uimsbf", len:4, decode:"uint"},
+  "0x0002": {name:"section_TSpkt_flag", type:"uimsbf", len:1, decode:"tspktflag"},
+  "0x0003": {name:"data_channel_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x0004": {name:"data_stream_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x0005": {name:"datagram", type:"user defined", len:null, decode:"hexascii"},
+  "0x0006": {name:"bandwidth", type:"uimsbf/kbit/s", len:2, decode:"uint_kbit"},
+  "0x0007": {name:"data_type", type:"uimsbf", len:1, decode:"datatype"},
+  "0x0008": {name:"data_id", type:"uimsbf", len:2, decode:"uint"},
+  "0x7000": {name:"error_status", type:"uimsbf", len:2, decode:"errorstatus"},
+  "0x7001": {name:"error_information", type:"user defined", len:null, decode:"hexascii"}
+};
+const EMMG_MSG_DEFS = {
+  "0x0011": {name:"Channel_setup", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0002","1"]]},
+  "0x0012": {name:"Channel_test", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"]]},
+  "0x0013": {name:"Channel_status", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0002","1"]]},
+  "0x0014": {name:"Channel_close", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","1"]]},
+  "0x0015": {name:"Channel_error", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"],["0x7000","1..n"],["0x7001","0..n"]]},
+  "0x0111": {name:"Stream_setup", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"],["0x0008","1"],["0x0007","1"]]},
+  "0x0112": {name:"Stream_test", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"]]},
+  "0x0113": {name:"Stream_status", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"],["0x0008","1"],["0x0007","1"]]},
+  "0x0114": {name:"Stream_close_request", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"]]},
+  "0x0115": {name:"Stream_close_response", dir:"EMMG/PDG⇐MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"]]},
+  "0x0116": {name:"Stream_error", dir:"EMMG/PDG⇔MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"],["0x7000","1..n"],["0x7001","0..n"]]},
+  "0x0117": {name:"Stream_BW_request", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"],["0x0006","0..1"]]},
+  "0x0118": {name:"Stream_BW_allocation", dir:"EMMG/PDG⇐MUX", schema:[["0x0001","1"],["0x0003","1"],["0x0004","1"],["0x0006","0..1"]]},
+  "0x0211": {name:"Data_provision", dir:"EMMG/PDG⇒MUX", schema:[["0x0001","1"],["0x0003","0..1"],["0x0004","0..1"],["0x0008","1"],["0x0005","1..n"]]}
+};
+const EMMG_ERROR_DEFS = {
+  0x0000:"DVB Reserved",0x0001:"invalid message",0x0002:"unsupported protocol version",0x0003:"unknown message_type value",
+  0x0004:"message too long",0x0005:"unknown data_stream_id value",0x0006:"unknown data_channel_id value",
+  0x0007:"too many channels on this MUX",0x0008:"too many data streams on this channel",0x0009:"too many data streams on this MUX",
+  0x000A:"unknown parameter_type",0x000B:"inconsistent length for DVB parameter",0x000C:"missing mandatory DVB parameter",
+  0x000D:"invalid value for DVB parameter",0x000E:"unknown client_id value",0x000F:"exceeded bandwidth",
+  0x0010:"unknown data_id value",0x0011:"data_channel_id value already in use",0x0012:"data_stream_id value already in use",
+  0x0013:"data_id value already in use",0x0014:"client_id value already in use",0x7000:"unknown error",0x7001:"unrecoverable error"
+};
+const EMMG_EXAMPLES = {
+  channel_setup: "03 00 11 00 13 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 02 00 01 00",
+  channel_test: "03 00 12 00 0E 00 01 00 04 00 00 10 01 00 03 00 02 00 01",
+  channel_status: "03 00 13 00 13 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 02 00 01 00",
+  channel_close: "03 00 14 00 0E 00 01 00 04 00 00 10 01 00 03 00 02 00 01",
+  channel_error: "03 00 15 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 70 00 00 02 00 06",
+  stream_setup: "03 01 11 00 1F 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 07 00 01 00",
+  stream_test: "03 01 12 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
+  stream_status: "03 01 13 00 1F 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 07 00 01 00",
+  stream_close_request: "03 01 14 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
+  stream_close_response: "03 01 15 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
+  stream_error: "03 01 16 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 70 00 00 02 00 05",
+  stream_bw_request: "03 01 17 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 06 00 02 01 F4",
+  stream_bw_allocation: "03 01 18 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 06 00 02 01 F4",
+  data_provision: "03 02 11 00 22 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 05 00 04 AA BB CC DD"
+};
+
+const INTERFACES = {
+  eis_scs: {
+    label:"EIS ↔ SCS", clause:"clause 10", protocolVersion:0x04,
+    paramDefs: EIS_PARAM_DEFS, msgDefs: EIS_MSG_DEFS, errorDefs: EIS_ERROR_DEFS, examples: EIS_EXAMPLES,
+    exampleLabels:{
+      channel_setup:"channel_setup (0x0401)", channel_test:"channel_test (0x0402)",
+      channel_status:"channel_status (0x0403)", channel_close:"channel_close (0x0404)",
+      channel_error:"channel_error (0x0405)", channel_reset:"channel_reset (0x0406)",
+      scg_provision:"SCG_provision (0x0408, ECM_Group 포함)", scg_test:"SCG_test (0x0409)",
+      scg_status:"SCG_status (0x040A)", scg_error:"SCG_error (0x040B)",
+      scg_list_request:"SCG_list_request (0x040C)", scg_list_response:"SCG_list_response (0x040D)"
+    }
+  },
+  ecmg_scs: {
+    label:"ECMG ↔ SCS", clause:"clause 5", protocolVersion:0x03,
+    paramDefs: ECMG_PARAM_DEFS, msgDefs: ECMG_MSG_DEFS, errorDefs: ECMG_ERROR_DEFS, examples: ECMG_EXAMPLES,
+    exampleLabels:{
+      channel_setup:"Channel_setup (0x0001)", channel_test:"Channel_test (0x0002)",
+      channel_status:"Channel_status (0x0003)", channel_close:"Channel_close (0x0004)",
+      channel_error:"Channel_error (0x0005)",
+      stream_setup:"Stream_setup (0x0101)", stream_test:"Stream_test (0x0102)",
+      stream_status:"Stream_status (0x0103)", stream_close_request:"Stream_close_request (0x0104)",
+      stream_close_response:"Stream_close_response (0x0105)", stream_error:"Stream_error (0x0106)",
+      cw_provision:"CW_provision (0x0201, CP_CW_combination×2)", ecm_response:"ECM_response (0x0202)"
+    }
+  },
+  emmg_mux: {
+    label:"EMMG/PDG ↔ MUX", clause:"clause 6.2 (TCP)", protocolVersion:0x03,
+    paramDefs: EMMG_PARAM_DEFS, msgDefs: EMMG_MSG_DEFS, errorDefs: EMMG_ERROR_DEFS, examples: EMMG_EXAMPLES,
+    exampleLabels:{
+      channel_setup:"Channel_setup (0x0011)", channel_test:"Channel_test (0x0012)",
+      channel_status:"Channel_status (0x0013)", channel_close:"Channel_close (0x0014)",
+      channel_error:"Channel_error (0x0015)",
+      stream_setup:"Stream_setup (0x0111)", stream_test:"Stream_test (0x0112)",
+      stream_status:"Stream_status (0x0113)", stream_close_request:"Stream_close_request (0x0114)",
+      stream_close_response:"Stream_close_response (0x0115)", stream_error:"Stream_error (0x0116)",
+      stream_bw_request:"Stream_BW_request (0x0117)", stream_bw_allocation:"Stream_BW_allocation (0x0118)",
+      data_provision:"Data_provision (0x0211)"
+    }
+  }
+};
+
+let currentKey = 'eis_scs';
+const $ = (id) => document.getElementById(id);
+
+/* ---------- helpers ---------- */
+function toHex2(n){ return n.toString(16).padStart(2,'0').toUpperCase(); }
+function toHex4(n){ return '0x'+n.toString(16).padStart(4,'0').toUpperCase(); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function normalizeHex(str){
+  let s = str.replace(/0x/gi,' ').replace(/[^0-9a-fA-F]/g,'');
+  if(s.length % 2 !== 0) throw new Error('hex 문자 개수가 홀수입니다 (마지막 바이트가 완성되지 않음). 총 '+s.length+'자리.');
+  const bytes = new Uint8Array(s.length/2);
+  for(let i=0;i<bytes.length;i++) bytes[i] = parseInt(s.substr(i*2,2),16);
+  return bytes;
+}
+function asciiOf(bytes){ let out=''; for(const b of bytes) out += (b>=0x20 && b<=0x7e) ? String.fromCharCode(b) : '.'; return out; }
+function hexOf(bytes, limit){
+  const arr = Array.from(bytes).map(toHex2);
+  if(limit && arr.length>limit) return arr.slice(0,limit).join(' ') + ' …';
+  return arr.join(' ');
+}
+function numFromBytes(bytes){ if(bytes.length===0||bytes.length>4) return null; let v=0; for(const b of bytes) v=(v*256)+b; return v; }
+function signedFromBytes(bytes){
+  if(bytes.length===0||bytes.length>4) return null;
+  let v = numFromBytes(bytes);
+  const bits = bytes.length*8;
+  if(v >= Math.pow(2,bits-1)) v -= Math.pow(2,bits);
+  return v;
+}
+function parseCountSpec(spec){
+  if(spec==="1") return [1,1]; if(spec==="0..1") return [0,1];
+  if(spec==="1..n") return [1,Infinity]; if(spec==="0..n") return [0,Infinity]; return [0,Infinity];
+}
+function countLabel(spec){ return {"1":"정확히 1개","0..1":"0 또는 1개","1..n":"1개 이상","0..n":"0개 이상"}[spec] || spec; }
+
+function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
+  const params = []; let offset = start; let idx = 0;
+  while(offset < end){
+    if(offset + 4 > end){
+      warnings.push(prefix+'오프셋 '+offset+'에서 TLV 헤더(4바이트)를 채우기에 데이터가 부족합니다. 남은 '+(end-offset)+'바이트는 불완전한 파라미터로 처리합니다.');
+      params.push({incomplete:true, offset, raw: bytes.slice(offset,end)});
+      offset = end; break;
+    }
+    const ptype = (bytes[offset]<<8)|bytes[offset+1];
+    const plen = (bytes[offset+2]<<8)|bytes[offset+3];
+    const valStart = offset+4; let valEnd = valStart+plen; let truncatedValue=false;
+    if(valEnd > end){
+      truncatedValue = true;
+      warnings.push(prefix+'오프셋 '+offset+'의 파라미터(type='+toHex4(ptype)+')는 length='+plen+'이지만 경계 내 값이 부족합니다. 값이 잘려 표시됩니다.');
+      valEnd = end;
+    }
+    const value = bytes.slice(valStart, valEnd);
+    const def = paramDefs[toHex4(ptype)];
+    let lenMismatch = false;
+    if(def && typeof def.len === 'number' && !truncatedValue && plen !== def.len){
+      lenMismatch = true;
+      warnings.push(prefix+toHex4(ptype)+' ('+def.name+')의 length가 '+plen+'이지만 스펙상 고정 길이는 '+def.len+'바이트입니다.');
+    }
+    params.push({idx, offset, ptype, plen, value, truncatedValue, lenMismatch});
+    offset = valStart + plen; idx++;
+  }
+  return {params};
+}
+
+function parseMessage(bytes, iface){
+  const warnings = [];
+  if(bytes.length < 5) throw new Error('바이트 수가 '+bytes.length+'개뿐입니다. 헤더 최소 5바이트가 필요합니다.');
+  const protocol_version = bytes[0];
+  const message_type = (bytes[1]<<8)|bytes[2];
+  const message_length = (bytes[3]<<8)|bytes[4];
+  if(protocol_version !== iface.protocolVersion) warnings.push('protocol_version = 0x'+toHex2(protocol_version)+'. '+iface.label+' 기대값은 0x'+toHex2(iface.protocolVersion)+'입니다 (Table 2).');
+  const declaredEnd = 5 + message_length; const actualEnd = bytes.length;
+  if(declaredEnd > actualEnd) warnings.push('message_length='+message_length+'이지만 실제 남은 바이트는 '+(actualEnd-5)+'개뿐입니다. 메시지가 잘렸을 수 있습니다.');
+  else if(declaredEnd < actualEnd) warnings.push('message_length 이후 '+(actualEnd-declaredEnd)+'바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.');
+  const payloadEnd = Math.min(declaredEnd, actualEnd);
+  const {params} = parseTLVSequence(bytes, 5, payloadEnd, warnings, '', iface.paramDefs);
+  let trailing = null;
+  if(actualEnd > payloadEnd) trailing = bytes.slice(payloadEnd, actualEnd);
+  for(const p of params){
+    if(p.incomplete) continue;
+    const def = iface.paramDefs[toHex4(p.ptype)];
+    if(def && def.decode === 'ecmgroup'){
+      const sub = parseTLVSequence(p.value, 0, p.value.length, warnings, '  ↳ '+def.name+' 내부: ', iface.paramDefs);
+      p.nested = sub.params;
+    }
+  }
+  const msgDef = iface.msgDefs[toHex4(message_type)];
+  if(!msgDef) warnings.push('message_type '+toHex4(message_type)+'은(는) '+iface.label+' 스키마(Table 3)에 없습니다. 다른 인터페이스를 선택해야 하는 건 아닌지 확인하세요.');
+  return {protocol_version, message_type, message_length, params, trailing, warnings, totalBytes: bytes.length, payloadEnd, msgDef};
+}
+
+function decodeValue(value, def, errorDefs){
+  if(!def) return null;
+  const num = numFromBytes(value);
+  switch(def.decode){
+    case 'bool': return value.length ? (value[0]===1?'TRUE':(value[0]===0?'FALSE':'? (0x'+toHex2(value[0])+')')) : null;
+    case 'uint': return num!==null ? String(num) : null;
+    case 'uint_ms': return num!==null ? (num+' ms') : null;
+    case 'uint_kbit': return num!==null ? (num+' kbit/s') : null;
+    case 'sint_ms': { const s = signedFromBytes(value); return s!==null ? (s+' ms') : null; }
+    case 'cp100ms': { if(num===null) return null; const ms=num*100; return num+' × 100ms = '+ms+'ms ('+(ms/1000).toFixed(1)+'s)'; }
+    case 'tspktflag': { if(value.length<1) return null;
+      const m = {0:'0x00 section 포맷',1:'0x01 TS packet(188B) 포맷',2:'0x02 arbitrary length (IPDC/DVB-H)'};
+      return m[value[0]] || ('0x'+toHex2(value[0])+' (DVB reserved)'); }
+    case 'datatype': { if(value.length<1) return null;
+      const m = {0:'0x00 EMM',1:'0x01 private data',2:'0x02 DVB reserved (ECM)'};
+      return m[value[0]] || ('0x'+toHex2(value[0])+' (DVB reserved)'); }
+    case 'cpcw': { if(value.length<2) return null;
+      const cp = (value[0]<<8)|value[1]; const cw = value.slice(2);
+      return 'CP='+cp+', CW('+cw.length+'B)='+hexOf(cw,32); }
+    case 'supercasid': { if(value.length!==4) return null;
+      const casId=(value[0]<<8)|value[1], subId=(value[2]<<8)|value[3];
+      return 'CA_system_id=0x'+casId.toString(16).padStart(4,'0').toUpperCase()+', CA_subsystem_id=0x'+subId.toString(16).padStart(4,'0').toUpperCase(); }
+    case 'activationtime': { if(value.length<8) return null;
+      const year=(value[0]<<8)|value[1],month=value[2],day=value[3],hour=value[4],minute=value[5],second=value[6],hund=value[7];
+      return year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':'+String(second).padStart(2,'0')+'.'+String(hund).padStart(2,'0')+' (UTC)'; }
+    case 'errorstatus': { if(num===null) return null; const label=(errorDefs||{})[num];
+      return '0x'+num.toString(16).padStart(4,'0').toUpperCase()+(label?(' — '+label):' — (에러 표에 없는 값)'); }
+    default: return null;
+  }
+}
+
+function validateSchema(schemaDefs, actualParams, paramDefs){
+  const counts = {};
+  for(const p of actualParams){ if(p.incomplete) continue; const k=toHex4(p.ptype); counts[k]=(counts[k]||0)+1; }
+  const chips = []; const knownTypes = new Set();
+  for(const [ptypeHex, spec] of schemaDefs){
+    knownTypes.add(ptypeHex);
+    const [min,max] = parseCountSpec(spec);
+    const actual = counts[ptypeHex]||0;
+    const ok = actual>=min && actual<=max;
+    const pname = (paramDefs[ptypeHex]||{}).name || ptypeHex;
+    chips.push({ok, text: pname+' ('+ptypeHex+')', need: countLabel(spec), got: actual});
+  }
+  const extras = Object.keys(counts).filter(k=>!knownTypes.has(k));
+  return {chips, extras};
+}
+
+/* ---------- Text-tree rendering ---------- */
+function treeLine(depth, isLast, ancestorsLast){
+  let line = '';
+  for(let i=0;i<depth-1;i++) line += ancestorsLast[i] ? '   ' : '│  ';
+  if(depth>0) line += isLast ? '└─ ' : '├─ ';
+  return line;
+}
+
+function buildTree(bytes, parsed, iface){
+  const lines = [];
+  const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
+  const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
+  const totalParams = parsed.params.filter(p=>!p.incomplete).length;
+
+  lines.push('<span class="n-key">message</span> <span class="n-type">['+iface.label+'] '+bytes.length+' bytes total, '+parsed.message_length+' bytes payload</span>');
+
+  const rootItems = ['header', 'parameters'];
+  if(parsed.trailing && parsed.trailing.length>0) rootItems.push('trailing');
+
+  const isLastHeader = rootItems.indexOf('header') === rootItems.length-1;
+  lines.push(treeLine(1,isLastHeader,[false]) + '<span class="n-key">header</span>');
+  const headerFields = [
+    ['protocol_version', '1 byte', parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')' + (parsed.protocol_version!==iface.protocolVersion?'  <span class="n-bad">⚠ 기대값 0x'+toHex2(iface.protocolVersion)+'</span>':'')],
+    ['message_type', '2 bytes', toHex4(parsed.message_type)+'  <span class="n-tag">'+esc(msgName)+'</span>'+(msgDir?' <span class="n-dim">· '+esc(msgDir)+'</span>':'')],
+    ['message_length', '2 bytes', String(parsed.message_length)]
+  ];
+  headerFields.forEach((f,i)=>{
+    const last = i===headerFields.length-1;
+    lines.push(treeLine(2,last,[isLastHeader,false]) + '<span class="n-key">'+f[0]+'</span> <span class="n-type">('+f[1]+')</span> = <span class="n-val">'+f[2]+'</span>');
+  });
+
+  const paramsIdx = rootItems.indexOf('parameters');
+  const isLastParams = paramsIdx === rootItems.length-1;
+  lines.push(treeLine(1,isLastParams,[false]) + '<span class="n-key">parameters</span> <span class="n-type">('+totalParams+'개)</span>');
+
+  parsed.params.forEach((p, i)=>{
+    const last = i===parsed.params.length-1;
+    if(p.incomplete){
+      lines.push(treeLine(2,last,[isLastParams,false]) + '<span class="n-bad">⚠ incomplete data</span> <span class="n-hex">'+esc(hexOf(p.raw))+'</span>');
+      return;
+    }
+    const def = iface.paramDefs[toHex4(p.ptype)];
+    const pname = def ? def.name : '(사전에 없음)';
+    const decoded = def ? decodeValue(p.value, def, iface.errorDefs) : null;
+
+    let valueStr;
+    if(def && def.decode === 'ecmgroup'){
+      valueStr = '<span class="n-type">compoundTLV</span>';
+    } else {
+      valueStr = '<span class="n-hex">'+esc(hexOf(p.value,48))+'</span>' + (decoded ? '  → <span class="n-val">'+esc(decoded)+'</span>' : '');
+      if((!def || (def.decode!=='bool' && def.decode!=='uint' && def.decode!=='uint_ms' && def.decode!=='uint_kbit' && def.decode!=='sint_ms')) && p.value.length>0){
+        const asciiPreview = asciiOf(p.value);
+        if(/[a-zA-Z0-9]/.test(asciiPreview.replace(/\./g,''))) valueStr += '  <span class="n-dim">ascii: '+esc(asciiPreview)+'</span>';
+      }
+    }
+    if(p.truncatedValue) valueStr += '  <span class="n-bad">⚠ 값 잘림</span>';
+    if(p.lenMismatch) valueStr += '  <span class="n-bad">⚠ 길이 불일치(기대 '+def.len+'B)</span>';
+
+    lines.push(treeLine(2,last,[isLastParams,false]) + '<span class="n-tag">'+toHex4(p.ptype)+'</span> <span class="n-key">'+esc(pname)+'</span> <span class="n-type">len='+p.plen+'</span> = '+valueStr);
+
+    if(p.nested){
+      p.nested.forEach((sp, j)=>{
+        const slast = j===p.nested.length-1;
+        if(sp.incomplete){
+          lines.push(treeLine(3,slast,[isLastParams,last]) + '<span class="n-bad">⚠ incomplete</span> '+esc(hexOf(sp.raw)));
+          return;
+        }
+        const sdef = iface.paramDefs[toHex4(sp.ptype)];
+        const sname = sdef ? sdef.name : '(사전에 없음)';
+        const sdecoded = sdef ? decodeValue(sp.value, sdef, iface.errorDefs) : null;
+        let svalueStr = '<span class="n-hex">'+esc(hexOf(sp.value,32))+'</span>' + (sdecoded ? '  → <span class="n-val">'+esc(sdecoded)+'</span>' : '');
+        if(sp.lenMismatch) svalueStr += '  <span class="n-bad">⚠ 길이 불일치</span>';
+        lines.push(treeLine(3,slast,[isLastParams,last]) + '<span class="n-tag">'+toHex4(sp.ptype)+'</span> <span class="n-key">'+esc(sname)+'</span> <span class="n-type">len='+sp.plen+'</span> = '+svalueStr);
+      });
+    }
+  });
+
+  if(parsed.trailing && parsed.trailing.length>0){
+    lines.push(treeLine(1,true,[false]) + '<span class="n-bad">trailing bytes</span> <span class="n-hex">'+esc(hexOf(parsed.trailing,48))+'</span>');
+  }
+  return lines.join('\n');
+}
+
+function buildSchemaText(parsed, iface){
+  if(!parsed.msgDef) return '';
+  const {chips, extras} = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
+  let out = '스키마 검증 — '+parsed.msgDef.name+' ('+toHex4(parsed.message_type)+', '+parsed.msgDef.dir+')\n';
+  for(const c of chips){
+    out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' '+esc(c.text)+' — 필요: '+c.need+' / 실제: '+c.got+'\n';
+  }
+  if(extras.length){
+    out += '  <span class="bad">⚠ 스키마에 없는 파라미터:</span> '+extras.map(e=>e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')').join(', ')+'\n';
+  }
+  return out;
+}
+
+/* ---------- UI wiring ---------- */
+function renderIfaceBar(){
+  const bar = $('ifacebar');
+  bar.innerHTML = '';
+  for(const key in INTERFACES){
+    const btn = document.createElement('button');
+    btn.className = 'ifacebtn' + (key===currentKey ? ' active' : '');
+    btn.textContent = INTERFACES[key].label;
+    btn.addEventListener('click', ()=>{ currentKey = key; onIfaceChange(); });
+    bar.appendChild(btn);
+  }
+}
+
+function onIfaceChange(){
+  renderIfaceBar();
+  const iface = INTERFACES[currentKey];
+  const sel = $('exampleSel');
+  sel.innerHTML = '<option value="">예시 선택…</option>';
+  for(const k in iface.examples){
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = iface.exampleLabels[k] || k;
+    sel.appendChild(opt);
+  }
+  const firstKey = Object.keys(iface.examples)[0];
+  $('hexInput').value = iface.examples[firstKey];
+  sel.value = firstKey;
+  $('footerNote').innerHTML = 'ETSI TS 103 197 V1.5.1 '+iface.clause+' 기준. protocol_version 기대값 <code>0x'+toHex2(iface.protocolVersion)+'</code>. 파라미터/메시지/에러 코드는 해당 절의 parameter_type 표, message_type 표(Table 3), error_status 표를 그대로 반영했습니다.';
+  doParse();
+}
+
+$('exampleSel') && $('exampleSel').addEventListener('change', (e)=>{
+  const iface = INTERFACES[currentKey];
+  if(e.target.value){ $('hexInput').value = iface.examples[e.target.value]; doParse(); }
+});
+
+function doParse(){
+  const iface = INTERFACES[currentKey];
+  const raw = $('hexInput').value;
+  const banner = $('banner');
+  const output = $('output');
+  try{
+    const bytes = normalizeHex(raw);
+    const parsed = parseMessage(bytes, iface);
+    if(parsed.warnings.length){
+      banner.className = 'warnbox warn';
+      banner.textContent = parsed.warnings.map(w=>'⚠ '+w).join('\n');
+    } else {
+      banner.className=''; banner.textContent=''; banner.style.display='none';
+    }
+    const treeHtml = buildTree(bytes, parsed, iface);
+    const schemaHtml = buildSchemaText(parsed, iface);
+    output.innerHTML =
+      '<div class="treewrap"><div class="head">TLV 트리 — '+iface.label+'</div><pre id="tree">'+treeHtml+'</pre></div>'
+      + (schemaHtml ? '<div class="schemabox"><pre style="white-space:pre-wrap;margin:0;font-family:inherit;">'+schemaHtml+'</pre></div>' : '');
+  }catch(e){
+    banner.className='warnbox error';
+    banner.textContent = '✕ ' + e.message;
+    output.innerHTML = '<div class="empty">입력을 확인한 뒤 다시 시도하세요.</div>';
+  }
+}
+
+$('parseBtn').addEventListener('click', doParse);
+$('clearBtn').addEventListener('click', ()=>{
+  $('hexInput').value=''; $('exampleSel').value='';
+  $('output').innerHTML = '<div class="empty">hex를 입력하고 "분석하기"를 누르세요.</div>';
+  $('banner').className=''; $('banner').style.display='none'; $('banner').textContent='';
+});
+
+onIfaceChange();
+</script>
+</body>
+</html>
