@@ -110,7 +110,81 @@
   .msg.ok{color:var(--green);} .msg.err{color:var(--red);}
   .dirty{font-size:11.5px;color:var(--amber);font-weight:600;}
 
-  .ifaceseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+  .ifaceseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;}
+  @media (max-width:640px){.ifaceseg{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .sch-head{display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap;}
+  .schematoggle{all:unset;cursor:pointer;font-weight:700;}
+  .schematoggle:before{content:"▾ ";color:var(--cyan);}
+  .schematoggle[aria-expanded="false"]:before{content:"▸ ";}
+  .schematoggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px;}
+  .sch-sum{font-size:12px;font-weight:600;}
+  .sch-sum.ok{color:var(--green);} .sch-sum.bad{color:var(--red);}
+  .schemabox .sch-head{padding:10px 14px 0;} .schemabox.closed .sch-head{padding-bottom:10px;}
+  .manual{margin:-2px 0 10px;border-top:0;padding-top:0;}
+  .manual > summary{font-size:12px;padding:2px 0;}
+  .manbody{padding:8px 2px 2px;}
+  .manrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0;font-size:12px;}
+  .manrow label,.manbody label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);}
+  .manrow label,.manbody label.chk{white-space:nowrap;font-size:12px;}
+  .manbody input[type=checkbox]{width:14px;height:14px;margin:0;}
+  .manrow select,.manrow input[type=number]{font:inherit;font-size:12px;padding:4px 7px;}
+  .manrow input[type=number]{width:76px;}
+  #manCands{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+  #manCands .candt{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-dim);font-weight:700;}
+  #manCands button{text-align:left;font-size:12px;padding:6px 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;}
+  #manCands button .mono{font-family:var(--mono);color:var(--muted);font-size:11px;}
+  #manCands button .good{color:var(--green);font-size:11px;font-weight:700;}
+  .detbadge{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:9px 12px;border:1px dashed var(--border);border-radius:9px;background:var(--panel2);margin-bottom:10px;font-size:12.5px;}
+  .detbadge .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-dim);font-weight:700;}
+  .detbadge b{font-size:14px;} .detbadge .sub{color:var(--muted);font-size:11.5px;font-family:var(--mono);}
+  .detbadge.ok{border-style:solid;border-color:color-mix(in srgb,var(--cyan) 55%,transparent);} .detbadge.ok b{color:var(--cyan);}
+  .detbadge.bad{border-color:color-mix(in srgb,var(--red) 55%,transparent);} .detbadge.bad .k{color:var(--red);}
+  .detbadge select{font:inherit;padding:4px 8px;}
+  .ifaceseg button.autobtn[aria-pressed="true"]{border-style:solid;}
+  [hidden]{display:none !important;}
+  body[data-page="spec"] #viewSeg{display:none;}
+  [data-doc]{cursor:help;text-decoration:underline dotted var(--muted-dim);text-underline-offset:3px;}
+  [data-doc]:hover,[data-doc]:focus-visible{text-decoration-color:var(--blue);outline:none;color:var(--blue);}
+  #docPop{position:fixed;z-index:60;width:min(440px,calc(100vw - 24px));max-height:62vh;overflow:auto;background:var(--panel);
+    border:1px solid var(--blue);border-radius:11px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.30);font-size:12.5px;line-height:1.6;}
+  #docPop h5{margin:0 0 6px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;}
+  #docPop h5 .mono,.mono{font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--muted);}
+  #docPop .pin{float:right;font-size:11px;color:var(--muted-dim);}
+  #docPop .more{margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  #docPop .more button{font-size:11.5px;padding:4px 9px;}
+  .doctext p{margin:.35em 0;} .doctext ul{margin:.3em 0 .3em 1.15em;padding:0;} .doctext li{margin:.15em 0;}
+  .doctext .note{color:var(--muted);font-size:.94em;}
+  .doctext.empty{color:var(--muted-dim);}
+  .usedin{font-size:11.5px;color:var(--muted);margin-top:6px;word-break:break-word;}
+  .usedin code,.doctext code{font-family:var(--mono);font-size:11px;}
+
+  /* ---------- spec page ---------- */
+  .sp-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .sp-bar .grow{flex:1;min-width:200px;}
+  .sp-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .sp-nav a{font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);text-decoration:none;background:var(--panel);}
+  .sp-nav a:hover{color:var(--blue);border-color:var(--blue);}
+  .sp-sec{margin-bottom:26px;}
+  .sp-sec > h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700;display:flex;gap:8px;align-items:baseline;}
+  .sp-sec > h3 .cnt{font-family:var(--mono);color:var(--muted-dim);font-weight:500;}
+  .spbox{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:13px 15px;}
+  .spitem{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px 15px;margin-bottom:10px;scroll-margin-top:14px;}
+  .spitem.flash{box-shadow:0 0 0 2px var(--blue);}
+  .spitem h4{margin:0 0 6px;font-size:14px;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline;}
+  .spitem h4 .tag{font-family:var(--mono);font-size:11.5px;color:var(--blue);font-weight:600;}
+  .spitem h4 .dim{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400;}
+  .spbox,.spitem{overflow-x:auto;}
+  .sptable{font-family:var(--sans);width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0;}
+  .sptable th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-dim);padding:5px 8px;border-bottom:1px solid var(--border);}
+  .sptable td{font-family:var(--sans);padding:5px 8px;border-bottom:1px solid var(--border-soft);vertical-align:top;}
+  .sptable td.mono,.sptable td code{font-family:var(--mono) !important;font-size:11.5px;}
+  .sptable a,.spitem a.lnk{color:var(--blue);text-decoration:none;cursor:pointer;} .sptable a:hover,.spitem a.lnk:hover{text-decoration:underline;}
+  .sp-sec details{margin-top:6px;border-top:0;padding-top:0;}
+  .sp-sec details > summary{padding:7px 2px;border-bottom:1px solid var(--border-soft);text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--text);}
+  .sp-sec details > .doctext{padding:6px 4px 10px 18px;}
+  .spnote{font-size:11.5px;color:var(--muted-dim);margin-top:8px;line-height:1.6;}
+  .spempty{color:var(--muted-dim);font-size:13px;padding:14px 4px;}
+
   .ifaceseg button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:8px 9px;font-size:12px;}
   .ifaceseg button .sub{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--muted-dim);}
   .ifaceseg button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent-bg);color:var(--accent-fg);}
@@ -227,6 +301,10 @@
       <h1>메시지 바이너리 구조 분석기</h1>
     </div>
     <div class="topctl">
+      <div class="seg" id="pageSeg" role="tablist" aria-label="페이지">
+        <button role="tab" data-page="analyzer">분석기</button>
+        <button role="tab" data-page="spec">스펙</button>
+      </div>
       <div class="seg" id="viewSeg" role="tablist" aria-label="보기 방식">
         <button role="tab" data-view="tree">트리</button>
         <button role="tab" data-view="dash">대시보드</button>
@@ -241,10 +319,25 @@
   </header>
 
   <div class="layout">
+    <div id="analyzerPage">
     <section class="inputgrid">
       <div class="panel">
         <h2>입력</h2>
-        <div class="ifaceseg" id="ifaceSeg" role="group" aria-label="인터페이스"></div>
+        <div id="ifaceSeg" aria-live="polite"></div>
+        <details id="manualBox" class="manual">
+          <summary>수동 파싱 <span id="manState"></span></summary>
+          <div class="manbody">
+            <label class="chk"><input type="checkbox" id="manOn"> 수동 지정 사용 (자동 감지 끄기)</label>
+            <div class="manrow">
+              <label>인터페이스 <select id="manIface"></select></label>
+              <label>메시지 <select id="manMsg"></select></label>
+              <label>시작 offset <input type="number" id="manOff" min="0" max="4096" value="0"> bytes</label>
+              <label class="chk"><input type="checkbox" id="manNoHdr"> 헤더 없음 (TLV 파라미터만)</label>
+            </div>
+            <div class="hint">바이트가 밀렸거나 header가 깨져 자동 감지가 안 될 때 사용합니다. <b>시작 offset</b>은 앞쪽 불필요한 바이트를 건너뛰고, <b>메시지</b>를 고르면 header의 message_type 대신 그 메시지로 검증합니다. <b>헤더 없음</b>은 입력을 TLV 파라미터 나열로 보고 가상 header를 붙여 해석합니다. 값을 바꾸면 자동으로 켜집니다.</div>
+            <div id="manCands"></div>
+          </div>
+        </details>
         <textarea id="hexInput" spellcheck="false" placeholder="hex 문자열 입력 (공백·줄바꿈·0x·콤마 허용)&#10;Ctrl+Enter 로 분석"></textarea>
         <div class="row">
           <button class="primary" id="parseBtn">분석하기</button>
@@ -297,7 +390,11 @@
       </div>
       <footer class="note" id="footerNote"></footer>
     </main>
+    </div>
+
+    <section id="specPage" hidden></section>
   </div>
+  <div id="docPop" role="dialog" aria-label="스펙 설명" hidden></div>
 </div>
 
 <script>
@@ -542,6 +639,11 @@ const INTERFACES = {
 };
 
 
+const SPEC_DOCS = {"ecmg_scs":{"params":{"ac_delay_start":"this parameter shall be used in place of the delay start parameter for the first Crypto period following a change in AC.","ac_delay_stop":"this parameter shall be used in place of the delay stop parameter for the last Crypto period preceding a change in AC.","access_criteria":"this parameter contains CA system specific information of undefined length and format, needed by the ECMG to build an ECM. It can be, for example, a pointer to an access criterion in an ECMG database, or a list of relevant access criteria items in an encapsulated TLV format. This parameter contains the information related to the CP indicated in the CW_provision message. The presence and contents of the access criteria parameter are the result of CA system supplier requirements.","access_criteria_transfer_mode":"this 1-byte parameter is a flag. If it equals 0, it indicates that the access_criteria parameter is required in the CW_provision message only when the contents of this parameter change. If it equals 1, it indicates that the ECMG requires the access_criteria parameter be present in each CW_provision message.","cp_cw_combination":"this parameter is the concatenation of the Crypto period number the control word is attached to and the control word itself. The parity (odd or even) of the Crypto Period number is equal to the parity of the corresponding control word (see ETR 289 [i.4]). This parameter is typically 10 byte long.","cp_duration":"this parameter indicates the actual duration of a particular Crypto period for a particular stream when it differs from the nominal_CP_duration value (see definition below).","cp_number":"an identifier to a Crypto period. This parameter indicates the Crypto period number a message is attached to. This is relevant for the following messages:\n• CW_provision; and\n• ECM_response.","cw_encryption":"this parameter enables encrypting of control words over the SCS ⇔ ECMG interface. If the parameter is included in the CW_provision message, control word scrambling is invoked; if omitted, CWs are being issued in the clear. This parameter may include sub-parameters according to the used encrypting method. It may be used by the CW security method described in annex D or by an equivalent method.","cw_per_msg":"the number of control words needed by the ECMG per control word provision message. If this value is \"y\" and lead_CW is \"x\", each control word provision message attached to Crypto period \"n\" will contain all control words from period (n+1+x-y) to period (n+x). Control words are carried with their Crypto period number by means of the CP_CW_combination parameter. In most existing CA systems CW_per_msg is 1 or 2. See also lead_CW.\nFor example, if an ECMG requires the current and next control word to generate an ECM, it shall by definition specify at least one lead_CW. However, since it may buffer its own control words, it can set CW_per_msg to one. By doing this, it always receives the control word for the next Crypto Period and accessing the control word for the current Crypto Period from memory (a previous provision message). Alternatively, it may specify 2 CW_per_msg and have both control words available at ECM generation time. This eliminates the need for ECMG buffering and can be advantageous for a hot backup to take over, since each provision message includes all control words required.\nAn SCS shall minimally support CW_per_msg values 1 and 2.","delay_start":"this signed integer represents the amount of time between the start of a Crypto Period, and the start of the broadcasting of the ECM attached to this period. If it is positive, it means that the ECM shall be delayed with respect to the start of the Crypto Period. If negative, it means that the ECM shall be broadcast ahead of this time. This parameter is communicated by the ECMG to the SCS during the channel setup.","delay_stop":"this signed integer represents the amount of time between the end of a Crypto Period, and the end of the broadcasting of the ECM attached to this period. If it is positive, it means that the end of the ECM broadcast shall be delayed with respect to the end of the Crypto Period. If negative, it means that the ECM broadcast shall be ended ahead of time. This parameter is communicated by the ECMG to the SCS during the channel setup.","ecm_channel_id":"the ECM_channel_id is allocated by the SCS and uniquely identifies an ECM channel across all connected ECMGs.","ecm_id":"the ECM_id is allocated by the head-end and uniquely identifies an ECM stream for a Super_CAS_id. The combination of the « ECM » type, the Super_CAS_id and the ECM_id identifies uniquely an ECM stream in the whole system. The unique identifier principle is described in clause 8.2.7.","ecm_datagram":"the actual ECM message to be passed by the SCS to the MUX. According to the value of section_TSpkt_flag, the ECM_datagram can be either a series of transport packets (of 188 byte length), an MPEG-2 section, or an arbitrary length datagram in accordance with the IP Datacast over DVB-H Service Purchase and Protection specification [26] (refer to annex N). The ECM datagram can have a zero length, meaning that there is no ECM to be broadcast for the crypto period. The ECM datagram shall comply with ETR 289 [i.4].","ecm_rep_period":"this integer represents the period in milliseconds for the repetition of data (e.g. ECMs).","ecm_stream_id":"this identifier uniquely identifies an ECM stream within a channel. It is allocated by the SCS prior to stream setup.","error_status":"see clause 5.6.","error_information":"this optional parameter contains user defined data completing the information provided by error_status. It can be an ASCII text or the parameter ID value of a faulty parameter for example.","lead_cw":"the number of control words required in advance to build an ECM. If this value is \"x\" the ECMG requires control words up to Crypto Period number \"n+x\" to build the ECM attached to Crypto period \"n\". In most existing CA systems lead_CW is 0 or 1. See also CW_per_msg.\nFor example, if the ECMG requires the current and next control word to generate an ECM, lead_CW would be 1. In other words, it defines the most future control word required for ECM generation.\nAn SCS shall minimally support lead_CW values 0 and 1.","max_comp_time":"this parameter is communicated by the ECMG to the SCS during channel setup. It is the worst case time needed by an ECMG to compute an ECM when all the streams in a channel are being used. This time is typically used by the SCS to decide when to time-out on the ECM_response message. This value shall be lower than the min_CP_duration parameter of the same channel_status message.","max_streams":"maximum number of simultaneous opened streams supported by an ECMG on a channel. This parameter is communicated from the ECMG to the SCS during the channel setup. A value of 0 means that this maximum is not known.","min_cp_duration":"this parameter is communicated at channel setup by the ECMG to the SCS to indicate the minimum supported amount of time a control word shall be active before it can be changed. This value shall be greater than the max_comp_time parameter of the same channel_status message.","nominal_cp_duration":"this parameter indicates the nominal duration of Crypto periods for the particular stream. It means that all the Crypto periods related to this stream will have this duration, except for the purpose of event alignments and error handling. This parameter is set up by the SCS (see annex H).\nIn addition, the nominal Crypto period duration (Nominal_CP_duration) and the actual Crypto-period (CP_duration) shall in any case be greater than or equal to:\n• all the min_CP_duration specified by the ECMGs during Channel_set-up;\n• all the max_comp_time values specified by the ECMGs during channel set-up, plus typical network latencies.","section_tspkt_flag":"this parameter defines the format of the ECM carried on this interface:\n• 0x00: the ECMs carried on the interface are in MPEG-2 section format;\n• 0x01: the ECMs carried on the interface are in MPEG-2 transport stream packet format, all TS packets shall be 188 byte long, any other payload length being considered as an error; it is the head-end's responsibility to fill the PID field in TS packet header;\n• 0x02: the ECMs carried on this interface are arbitrary length ECMs/KSMs in accordance with the IP Datacast Service Purchase and Protection specification [26] (refer to annex N);\n• other values: DVB reserved.","super_cas_id":"the Super_CAS_id is a 32-bit identifier formed by the concatenation of the CA_system_id (16 bit) and the CA_subsystem_id (16 bit). It shall identify uniquely a (set of) ECMG(s) for a given SCS, see clause 4.3.1. The CA_subsystem_id is defined by the user, it is private.","transition_delay_start":"this parameter shall be used in place of the delay start parameter for the first crypto period following a clear to scrambled transition.","transition_delay_stop":"this parameter shall be used in place of the delay stop parameter for the last crypto period preceding a scrambled to clear transition."},"msgs":{"channel_setup":"The channel_setup message (message_type = 0x0001) is sent by the SCS to setup a channel once the TCP connection has been established, as described in clause 5.1.2. It shall contain the Super_CAS_id parameter, to indicate to the ECMG to which CA system and subsystem the channel is intended (indeed, there could be several Super_CAS_ids handled by a single ECMG host).","channel_test":"The channel_test message (message_type = 0x0002) can be sent at any moment by either side to check:\n• the channel is in an error free situation;\n• the TCP connection is still alive.\nThe peer shall reply with a channel_status message if the channel is free of errors, or a channel_error message if errors occurred.","channel_status":"The channel_status message (message_type = 0x0003) is a reply to the channel_setup message or the channel_test message (see clauses 5.1.2 and 5.1.6).\nWhen the message is a response to a setup, the values of the parameters are those requested by the ECMG. All these parameter values will be valid during the whole lifetime of the channel, for all the streams running on it.\nWhen the message is a response to a test, the values of the parameters shall be those currently valid in the channel.","channel_close":"The channel_close message (message_type = 0x0004) is sent by the SCS to indicate the channel is to be closed.","channel_error":"A channel_error message (message type = 0x0005) is sent by the recipient of a channel_test message or by the ECMG at any time to indicate that an unrecoverable channel level error occurred. A table of possible error conditions can be found in clause 5.6.","stream_setup":"The stream_setup message (message type = 0x0101) is sent by the SCS to setup a stream once the channel has been established, as described in clause 5.1.3.","stream_test":"The stream_test message (message_type = 0x0102) is used to request a stream_status message for the given ECM_channel_id and ECM_stream_id. The stream_test message can be sent at any moment by either entity. The peer shall reply with a stream_status message if the stream is free of errors, or a stream_error message if errors occurred.","stream_status":"The stream_status message (message_type = 0x0103) is a reply to the stream_setup message or the stream_test message.\nWhen the message is a response to a setup, the value of the access_criteria_transfer_mode parameter is the one requested by the ECMG.\nWhen the message is a response to a test, the values of the parameters shall be those currently valid in the stream.","stream_close_request":"The ECM_stream_id is sent by the SCS in the stream_close_request message (message type = 0x0104) to indicate which of the streams in a channel is due for closure.","stream_close_response":"The ECM_stream_id is sent by the ECMG in the stream_close_response message (message type = 0x0105) to indicate which of the streams in a channel is closing.","stream_error":"A stream_error message (message type = 0x0106) is sent by the recipient of a stream_test message or by the ECMG at any time to indicate that an unrecoverable stream level error occurred. A table of possible error conditions can be found in clause 5.6.","cw_provision":"CW_provision message (message_type 0x201) is sent by the SCS to the ECMG and serves as a request to compute an ECM. The value of the CP_number parameter is the Crypto period number of the requested ECM. The control words are carried by this message with their associated Crypto period numbers in the CP_CW_combination parameter, according to the value of lead_CW and CW_per_msg as defined during the channel setup. For instance, if lead_CW = 1 and CW_per_msg = 2, the CW_provision message for Crypto period N shall contain control words for Crypto periods N and N+1.\nThe SCS is not allowed to send a CW_provision message before having received the ECM_response message for the previous Crypto periods, except if there has been a time-out expiration, or an error message (in which case the way this error is handled is left to the discretion of the SCS manufacturer).\nThe specific CWs that are passed in the CP_CW_combination to the ECMG via the CW_provision message are derived from the values of lead_CW and CW_per_msg. The following table shows a number of different values these parameters can take to achieve different ECMG requirements.\nThese graphs depict which CWs has to be passed for a specific CP, based on the different methods listed above. For any given CP, X-axis, the corresponding CW is portrayed on the Y-axis. In the CW_provision message, the boxed CWs are the set of CP_CW_combination that has to be passed.\nFigure 2: Lead_CW to CW_per_msg relationship","ecm_response":"The ECM_response message (message_type 0x202) is a reply to the CW_provision message. It carries the ECM datagram, computed by the ECMG, from the information provided by the CW_provision message (and possibly from other CA specific information). The value of the CP_number parameter shall be the same in the replied ECM_response message as in the previous incoming CW_provision message (on that stream).\nThe time-out for the ECM_response message shall be computed by the SCS from the max_comp_time value defined during channel setup, and the typical network delays."},"sections":[{"clause":"5.1","title":"Interface principles","text":""},{"clause":"5.1.1","title":"Channel and Stream specific messages","text":"This interface shall carry the following channel messages defined further in clause 5.4:\n• Channel_setup.\n• Channel_test.\n• Channel_status.\n• Channel_close.\n• Channel_error.\nand the following stream messages defined further in clause 5.5:\n• Stream_setup.\n• Stream_test.\n• Stream_status.\n• Stream_close_request.\n• Stream_close_response.\n• Stream_error.\n• CW_provision.\n• ECM_response.\nFor this interface, the SCS is the client and the ECMG is the server. The SCS has a prior knowledge of the mapping between Super_CAS_ids and the IP addresses and port numbers of the ECMGs. When a new ECM stream is requested by the EIS for a given Super_CAS_id value, the SCS will open a new stream with the appropriate ECMG. This might require the opening of a new channel (which involves the opening of a new TCP connection).\nWhen a new ECM stream is created in a transport stream, a new ECM_id shall be assigned to it by the head-end, according to the operational context (ECM stream creation or ECMG replacement). The value of the ECM_id parameter remains unmodified as long as the ECM stream exists. The combination {« ECM » type + Super_CAS_id + ECM_id} identifies uniquely this new ECM stream in the whole system.\nNOTE:      There can be several ECMGs associated with the same Super_CAS_id value (e.g. for performance or redundancy reasons). In such a case the SCS should be able to choose with which ECMG the connection will be opened, based on either a redundancy policy or resource available."},{"clause":"5.1.2","title":"Channel establishment","text":"There is always one (and only one) channel per TCP connection. Once the TCP connection is established, the SCS sends a channel_setup message to the ECMG. In case of success the ECMG replies by sending back a channel_status message.\nIn case of a rejection or a failure during channel setup the ECMG replies with a channel_error message. This means that the channel has not been opened by the ECMG and the SCS shall close the TCP connection."},{"clause":"5.1.3","title":"Stream establishment","text":"The SCS sends a stream_setup message to the ECMG. In case of success the ECMG replies by sending back a stream_status message. In case of a rejection or a failure the ECMG replies with a stream_error message.\nOnce the connection, channel and stream have been correctly established the ECM will be transferred. It can be transferred as sections or as TS packets. The ECMG indicates at channel setup which kind of data object will be used.\nOnce the connection, channel and stream have been correctly established, ECMs will be transferred to the SCS as a response to the CW_provision message."},{"clause":"5.1.4","title":"Stream closure","text":"Stream closure is always initiated by the SCS. This can occur when an ECM stream is no longer needed or in the case of an error. This is done by means of a stream_close_request message. A stream_close_response message indicates the stream has been closed."},{"clause":"5.1.5","title":"Channel closure","text":"Channel closure can occur when the channel is no longer needed or in case of error (detected by SCS or reported by ECMG). This is done by means of a channel_close message sent by the SCS. Subsequently, the connection shall be closed by both sides."},{"clause":"5.1.6","title":"Channel/Stream testing and status","text":"At any moment either component can send a channel_test/stream_test message to check the integrity of a channel/stream. In response to this message the receiving component shall reply with either a channel/stream status message or a channel/stream error message."},{"clause":"5.1.7","title":"Unexpected communication loss","text":"Both SCS and ECMG shall be able to handle an unexpected communication loss (either on the connection, channel or stream level).\nEach component, when suspecting a possible communication loss (e.g. a 10 second silent period), should check the communication status by sending a test message and expecting to receive a status message. If the status message is not received in a given time (implementation specific) the communication path should be re-established."},{"clause":"5.1.8","title":"Handling data inconsistencies","text":"If the ECMG detects an inconsistency it shall send an error message to the SCS. If the SCS receives such a message or detects an inconsistency it may close the connection. The SCS (as the client) will then (re-)establish the connection, channel and (if applicable) streams.\nThe occurrence of a user defined or unknown parameter_type or message_type shall not be considered as an inconsistency."},{"clause":"5.4","title":"Channel specific Messages","text":""},{"clause":"5.5","title":"Stream specific messages","text":""},{"clause":"5.6","title":"Error status","text":"NOTE:      TCP connection level errors are beyond the scope of the present document. Only channel, stream and application level errors are dealt with. These errors occur during the lifetime of a TCP connection.\nThere are two different error messages on these interfaces. The channel_error message for channel wide errors and the stream_error message for stream specific errors. These messages are sent by the ECMG to the SCS. When the ECMG reports an error to the SCS, it is up to the SCS to decide the most appropriate step to be taken. However \"unrecoverable error\" explicitly means that the channel or stream (depending on the message used) has to be closed. Most of the error status listed in the table 6 cannot occur in normal operation. They are mainly provided to facilitate the integration and debugging phase."},{"clause":"5.7","title":"Security in ECMG ⇔ SCS protocol","text":"The control words conveyed in the CP_CW_combination parameter within the CW_provision message constitute the clear cryptographic keys that are used to directly scramble content. Knowledge of these keys by unauthorized agents can result in the compromise of the security of the broadcast service. Therefore it is incumbent upon all Simulcrypt participants to employ effective and appropriate methods to preserve the confidentiality of the control words traversing this interface. One approach is to use only an inherently secure network for the ECMG ⇔ SCS interface. Another is to use a control word encryption scheme such as the one recommended in annex D of the present document to deliver the CW to the ECMG in a secure manner. In any case, the security of the CW on this interface shall be maintained so that unauthorized interception is prevented."}]},"emmg_mux":{"params":{"bandwidth":"this parameter is used in stream_BW_request and stream_BW_allocation messages to indicate the requested bit rate or the allocated bit rate respectively. It is the responsibility of the EMMG/PDG to maintain the bit rate generated within the limits specified by the MUX when the bandwidth allocation method is used (optional). It should be noted that the EMMG/PDG will operate from 0 kbit/s to the negotiated rate. The EMMG/PDG will not exceed the negotiated rate. If the bandwidth allocation method is not used the responsibility of bit rate control is not defined in the present document.","client_id":"the client_id is a 32-bit identifier. It shall identify uniquely an EMMG/PDG across all the EMMGs/PDGs connected to a given MUX. To facilitate uniqueness of this value, the following rules apply:\n• in the case of EMMs or other CA related data, the two first bytes of the client_id should be equal to the two bytes of the corresponding CA_system_id;\n• in other cases a value allocated by DVB for this purpose should be used.","data_stream_id":"this identifier uniquely identifies an EMM/private data stream within a channel.","data_channel_id":"this identifier uniquely identifies an EMM/private data channel within a client_id.","data_id":"the data_id is allocated by the CAS and uniquely identifies an EMM/private data stream of a client_id. The combination of the client_id and the data_id identifies uniquely an EMM/private data stream in the whole system. The unique identifier principle is described in clause 8.2.7.","data_type":"type of data carried in the datagram in the stream:\n• 0x00: EMM;\n• 0x01: private data;\n• 0x02: DVB reserved (ECM);\n• other values: DVB reserved.","datagram":"this is the EMM/private data. According to the value of section_TSpkt_flag the Datagram can be transferred in either section format, TS packet format, or an arbitrary length datagram in accordance with the IP Datacast over DVB-H Service Purchase and Protection specification [26] (refer to annex N).","error_status":"see clause 6.2.6.","error_information":"this optional parameter contains user defined data completing the information provided by error_status. It can be an ASCII text or the parameter ID value of a faulty parameter for example.","section_tspkt_flag":"this parameter defines the format of the EMMs or of the private datagrams carried on this interface:\n• 0x00: the EMMs or private datagrams are in MPEG-2 section format;\n• 0x01: the EMMs or private datagrams are in MPEG-2 transport stream packet format; all TS packets shall be 188 byte long, any other payload length being considered as an error; it is the head-end's responsibility to fill the PID field in TS packet header;\n• 0x02: the EMMs carried on this interface are arbitrary length EMMs/KMMs in accordance with the IP Datacast Service Purchase and Protection specification [26] (refer to annex N);\n• other values: DVB reserved."},"msgs":{"channel_setup":"The channel_setup message (message_type = 0x0011) is sent by the EMMG/PDG to the MUX to setup a channel once the TCP connection has been established, as described in clause 6.2.1.2. It shall contain the client_id parameter indicating to the MUX the EMMG/PDG that is opening the channel.","channel_test":"The channel_test message (message_type = 0x0012) can be sent at any moment by either side to check:\n• the channel is in an error free situation;\n• the TCP connection is alive.\nThe peer shall reply with a channel_status message if the channel is free of errors, or a channel_error message if errors occurred.","channel_status":"The channel_status message (message_type = 0x0013) is a reply to the channel_setup message or the channel_test message (see clauses 6.2.1.2 and 6.2.1.7). All the parameters listed above are mandatory.\nWhen the message is a response to a set-up, the values of the parameters are those requested by the EMMG/PDG and currently stored in the MUX. All these parameter values will be valid during the whole life time of the channel, for all the streams running on it.\nWhen the message is a response to a test, the values of the parameters shall be those currently valid in the channel.","channel_close":"The channel_close message (message_type = 0x0014) is sent by the EMMG/PDG to indicate the channel is to be closed.","channel_error":"A channel_error message (message type = 0x0015) is sent by the recipient of a channel_test message or by the MUX at any time to indicate that an unrecoverable channel level error occurred. A table of possible error conditions can be found in clause 6.2.6.","stream_setup":"The stream_setup message (message_type = 0x0111) is sent by the EMMG/PDG to setup a stream once the channel has been established, as described in clause 6.2.1.3.","stream_test":"The stream_test message (message_type = 0x0112) is used to request a stream_status message for the given client_id, data_channel_id and data_stream_id. The stream_test message can be sent at any moment by either entity. The peer shall reply with a stream_status message if the stream is free of errors, or a stream_error message if errors occurred.","stream_status":"The stream_status message (message_type = 0x0113) is a reply to the stream_setup message or the stream_test message.\nThe values of the parameters shall be those currently valid in the stream.","stream_close_request":"The stream_close_request message (message_type = 0x0114) is sent by the EMMG/PDG to indicate the stream is to be closed.","stream_close_response":"The stream_close_response message (message_type = 0x0115) is sent by the MUX indicating the stream that is being closed.","stream_error":"A stream_error message (message type = 0x0116) is sent by the recipient of a stream_test message or by the MUX at any time to indicate that an unrecoverable stream level error occurred. A table of possible error conditions can be found in clause 6.2.6.","stream_bw_request":"The stream_BW_request message (message type = 0x0117) is always sent by the EMMG/PDG and can be used in two ways.\nIf the bandwidth parameter is present the message is a request for the indicated amount of bandwidth.\nIf the bandwidth parameter is not present the message is just a request for information about the currently allocated bandwidth. The MUX shall always reply to this message with a stream_BW_allocation message.","stream_bw_allocation":"The stream_BW_allocation message (message type = 0x0118) is used to inform the EMMG/PDG about the bandwidth allocated. This can be a response to a stream_BW_request message or as a notification of a change in bandwidth initiated by the MUX. The message is always sent by the MUX.\nIf the bandwidth parameter is not present it means that the allocated bandwidth is not known.\nNOTE:      The bandwidth allocation message may indicate a different bandwidth than was requested (this could be less).","data_provision":"The data_provision message is used by the EMMG/PDG to send, on a given data_stream_id, the datagram (in the case of EMMG this is EMM data).\nIn the TCP-based protocol, the data_provision message shall include the data_channel_id and data_stream_id parameters. In the UDP-based protocol (see clause 6.3), the data_provision message shall not include the data_channel_id and data_stream_id parameters."},"sections":[{"clause":"6.2.1","title":"Interface principles","text":""},{"clause":"6.2.1.1","title":"Channel and Stream specific messages","text":"The interface shall carry the following channel messages defined further in clause 6.2.4:\n• Channel_setup\n• Channel_test\n• Channel_status\n• Channel_close\n• Channel_error\nand the following stream messages defined further in clause 6.2.5:\n• Stream_setup\n• Stream_test\n• Stream_status\n• Stream_close_request\n• Stream_close_response\n• Stream_error\n• Data_provision\nFor this interface, the EMMG/PDG is the client and the MUX is the server. In this TCP-based protocol, all messages are sent using TCP."},{"clause":"6.2.1.2","title":"Channel establishment","text":"The EMMG/PDG sends a channel_setup message to the MUX. In case of success the MUX replies by sending back a channel_status message.\nIn case of a rejection or a failure during channel setup the MUX replies with a channel_error message. This means that the channel has not been opened by the MUX and the EMMG/PDG shall close the TCP connection."},{"clause":"6.2.1.3","title":"Stream establishment","text":"The EMMG/PDG sends a stream_setup message to the MUX. In case of success the MUX replies by sending back a stream_status message. In case of a rejection or a failure the MUX replies with a stream_error message.\nWhen a new EMM/private data stream is created in a transport stream, a new data_id shall be assigned to it by the CAS, according to the operational context (EMM/private data stream creation or EMMG/PDG replacement). The value of the data_id parameter remains unmodified as long as the EMM/private data stream exists. The combination {stream type + client_id + data_id} identifies uniquely this new EMM/private data stream in the whole system.\nOnce the connection, channel and stream have been correctly established the EMMs/private data will be transferred. They can be transferred as sections or as TS packets. The EMMG/PDG indicates at channel setup which kind of data object will be used. The EMMs/private data shall be inserted in the transport stream in the same order as they are provided by the EMMG/PDG."},{"clause":"6.2.1.4","title":"Bandwidth allocation","text":"The interface allows bandwidth negotiation between the EMMG/PDG and the MUX. This is not mandatory. During stream setup the EMMG/PDG will request the optimal bandwidth for that stream. The MUX will then respond with the bandwidth that has been allocated for that stream. The EMMG/PDG can, at a later time, request an adjustment in the bandwidth allocation. The MUX could also initiate an allocation change, without any request from the EMMG/PDG."},{"clause":"6.2.1.5","title":"Stream closure","text":"Stream closure is always initiated by the EMMG/PDG. This can occur when an EMM/private data stream is no longer needed. This is done by means of a stream_close_request message. A stream_close_response message indicates the stream has been closed."},{"clause":"6.2.1.6","title":"Channel closure","text":"Channel closure can occur when the channel is no longer needed or in case of error (detected by EMMG/PDG or reported by MUX). This is done by means of a channel_close message sent by the EMMG/PDG. Subsequently, the connection shall be closed by both sides."},{"clause":"6.2.1.7","title":"Channel/Stream testing and status","text":"At any moment either component can send a channel_test/stream_test message to check the integrity of a channel/stream. In response to this message the receiving component shall reply with either a channel/stream status message or a channel/stream error message."},{"clause":"6.2.1.8","title":"Unexpected connection loss","text":"Both EMMG/PDG and MUX shall be able to handle an unexpected communication loss (either on the connection, channel or stream level).\nEach component, when suspecting a possible communication loss (e.g. a 10 second silent period), should check the communication status by sending a test message and expecting to receive a status message. If the status message is not received in a given time (implementation specific) the communication path should be re-established."},{"clause":"6.2.1.9","title":"Handling data inconsistencies","text":"If the MUX detects an inconsistency it shall send an error message to the EMMG/PDG. If the EMMG/PDG receives such a message or detects an inconsistency it should close the connection. The EMMG/PDG (as the client) will then (re-) establish the connection, channel and (if applicable) streams.\nThe occurrence of a user defined or unknown parameter_type or message_type shall not be considered as an inconsistency."},{"clause":"6.2.4","title":"Channel specific messages","text":""},{"clause":"6.2.5","title":"Stream specific messages","text":""},{"clause":"6.2.6","title":"Error status","text":"NOTE:      TCP connection level errors are beyond the scope of the present document. Only channel, stream and application level errors are dealt with. These errors occur during the lifetime of a TCP connection.\nThere are two different error messages on that interface. The channel_error message for channel wide errors, and the stream_error message for stream specific errors. These messages are sent by the MUX to the EMMG/PDG. When the MUX reports an error to the EMMG/PDG, it is up to the EMMG/PDG to decide the most appropriate step to be taken. However \"unrecoverable error\" explicitly means that the channel or stream (depending on the message used) has to be closed. Most error status listed in table 8 cannot occur in normal operation. They are mainly provided to facilitate the integration and debugging phase."}]},"eis_scs":{"params":{"ac_changed_flag":"This parameter signals a change of the Access Criteria associated to one particular ECM stream. It shall be used to indicate to the SCS to use the AC_delay values from an ECMG for the first CP.","access_criteria":"This parameter contains CA system specific information of variable length and format, needed by the ECMG to build an ECM.","activation_pending_flag":"This parameter shall indicate that the SCG_provision message was queued on the SCS until the activation time.","activation_time":"This parameter specifies the exact time a crypto-period transition shall take place in 10 ms resolution. If it is associated with a creation or deletion of a SCG, it specifically denotes the moment when the change of the scrambling status occurs.\nThis value is in coordinated universal time (UTC) format. For example:\n• { 00 0B 00 08 07 CF 03 1B 0F 1E 00 3C} = March 27, 1999 15:30:00 600 ms\nThe manner this parameter can be used is informatively illustrated in annex G.","component_flag":"This parameter shall indicate if the SCS supports SCG definitions based on component_IDs. If set to TRUE, the EIS may send SCG_provision messages with Component_IDs as content resources.","component_id":"This parameter uniquely identifies an elementary stream within the transport stream identified by the transport_stream_ID parameter. This abstracts the EIS from knowing the transport level details of the system.","cp_duration_flag":"This parameter shall indicate if the SCS supports the recommended crypto-period duration value provisioning or not.\n• \"FALSE\" indicates that the SCS is not able to process any crypto-period values it receives.\n• \"TRUE\" indicates that the SCS is able to process the recommended crypto-period value associated to each SCG.","ecm_group":"This parameter shall contain all the information to bind an ECM stream to a CA provider. This information includes super_CAS_ID, ECM_ID, and access_criteria.","ecm_id":"This parameter shall uniquely identify an ECM stream within a CA system. This abstracts the CA system from knowing the transport level details of the system.","eis_channel_id":"This parameter shall uniquely identify the TCP connection between the EIS and the SCS.","error_description":"This parameter shall provide an ASCII text string to assist in the description of the error condition.","error_information":"This parameter shall provide additional information to indicate the error condition.","error_status":"This parameter shall provide a unique identifier to indicate the error condition.","max_scg":"This parameter shall identify the total number of SCG definitions supported on the SCS.","original_network_id":"This parameter, in combination with the transport_stream_ID parameter, shall uniquely identify the MPEG transport stream within the network. Refer to EN 300 468 [1] for more information.","recommended_cp_duration":"This parameter indicates the value of the crypto-period duration desired by the EIS for the associated SCG.","service_id":"This parameter shall uniquely identify the DVB service within the transport as specified in EN 300 468 [1].","service_flag":"This parameter shall indicate if the SCS supports SCG definitions based on service_IDs. If set to TRUE, the EIS may send SCG_provision_messages with service_IDs as content resources.","scg_id":"This parameter shall uniquely identify a Scrambling Control Group (SCG) within the system. Each SCG may contain a collection of programs or elementary streams and one or more ECM group. The SCG_ID is used by both the EIS and the SCS to reference the SCG.","scg_reference_id":"This parameter shall provide the EIS with a mechanism to uniquely identify the provisioning for a SCG group. This value shall not be modified by the SCS for any purpose. The exact semantic of this identifier is EIS implementation dependant and can be ignored by the SCS.","scg_current_reference_id":"The SCG_reference_ID associated with the currently active SCG.","scg_nominal_cp_duration":"The SCG_nominal_CP_duration indicates the nominal Crypto_Period duration set by the SCS for a particular SCG.","scg_pending_reference_id":"This SCG_reference_ID associated with the queued SCG.","super_cas_id":"This parameter shall consist of the CAS_ID and a sub-ID. It binds an ECM_ID to a particular ECMG on the SCS. Refer to ETR 162 [i.2] for more information.","transport_stream_id":"This parameter, in combination with the original_network_ID parameter, shall uniquely identify the MPEG transport stream within the network. Refer to EN 300 468 [1] for more information."},"msgs":{"channel_setup":"The channel_setup message (message_type = 0x0401) is sent from the EIS to the SCS when the connection is first opened. Once a channel has been established, this message shall not be sent.\nThe SCS shall respond with a channel_status message or, in the case of EIS_Channel_ID already being in use, with a channel_error message.","channel_test":"A channel_test message (message_type = 0x0402) may be sent by either the EIS or SCS to check if the connection is still alive and error free.\nThe peer shall respond with a channel_status message if the channel is free of errors, or a channel_error message. If the peer does not respond within a reasonable amount of time, the sender may assume the connection is no longer valid and it may close the connection.","channel_status":"The channel_status message (message_type = 0x0403) is sent in response to a channel_setup message, channel_test message or a channel_reset message.\nThis message defines the channel parameters between the EIS and the SCS.\nIf the SCS supports service level SCG definitions, service_flag shall be set to TRUE.\nIf the SCS supports Elementary Stream (ES) level SCG definitions, component_flag shall be set to TRUE.\nThe SCS may support both service level SCG definitions and ES level SCG definitions simultaneously.\nThe CP_duration_flag indicates if the SCS is able to process the recommended crypto-period values in the SCG_provision message.","channel_close":"A channel_close message (message_type = 0x0404) shall be sent by the EIS to indicate the channel is to be closed.\nNo more messages shall be exchanged between the SCS and the EIS.","channel_reset":"A channel_reset message (message_type = 0x0406) may be sent by the EIS to perform SCG-deprovisioning of all the previous provisions sent to the SCS. SCS shall consider all the SCG deprovisioned and the SCS may remove them all from its internal bookkeeping. In addition, all the components of these deprovisioned SCG shall not be scrambled anymore.\nIf no tranport_stream_ID parameter is present, this message concerns all the SCGs currently managed by the SCS.\nIf transport_stream_ID values are provided, this message concerns only the SCGs related to one of the transport stream identified by one of these values.\nIf activation_time is present, the deprovisioning shall be triggered at the activation_time. If no activation_time is provided the deprovisioning will be performed immediately.\nUntil a new SCG_provision message is sent to the SCS by the EIS, the SCS shall return no SCG_ID in the SCG_list_response message responding to a possible SCG_list_request message.\nThe SCS shall respond with a channel_status message if the channel is free of errors, or a channel_error message.","channel_error":"A channel_error message (message_type = 0x0405) is sent by the recipient of a channel_test message or by the SCS at any time to indicate that an unrecoverable channel level error occurred. A table to possible error conditions can be found in clause 10.7.","scg_provision":"A SCG_provision message (message_type = 0x0408) is sent by the EIS to the SCS to create, modify or de-provisioned a SCG:\n• when the SCG identified in the message is created, the concerned services or components are scrambled and associated ECM are generated and broadcast;\n• when the SCG is modified, new services or components in this SCG are scrambled and associated to current ECM(s); deleted services or components in this SCG are not scrambled anymore;\n• when the SCG identified in the message is de-provisioned, the concerned services or components are not scrambled anymore and generation and broadcast of associated ECM are stopped.\nThe SCS shall respond by a SCG_status message or a SCG_error message. The response is sent immediately by the SCS even if the SCG_provision message refers to an activation_time.\nWhen several SCG_provision messages refer to different SCG but at the same activation_time, the SCS shall decide for an error occurring in the definition of the SCGs only after the activation time.\nEach SCG provisioning message shall contain a transport_stream_ID and an original_network_ID to identify the reference of the output transport stream for which the content resources are defined.\nThe SCG_reference_ID may contain an identifier used by the EIS to uniquely reference a provisioning group. This value shall not be modified by the SCS for any purpose. The EIS may choose to use it as a unique identifier across the whole system or within an SCG_ID. For instance, a usual utilization for the EIS of this identifier may be to make the distinction between two different versions of the same SCG.\nIf activation_time is present, the SCS shall queue the provision message until the specified activation time. Only one SCG provision message for a particular SCG_ID may be queued at a time. If another message is queued when a new message is posted with or without activation_time parameter, the new message will replace the old message in the queue.\nThe EIS shall send a provision message containing an activation_time to the SCS at least one CP duration before a scheduled transition. This allows the SCS to regenerate some or all of the ECMs. In that case, the SCS may extend a Crypto-Period (CP) to achieve the desired activation time. But it shall never shorten a CP to hit an activation time.\nIf the EIS sends a provision message with an activation_time less than one CP duration, the SCS shall return an error notifying the EIS that the requested activation_time could not be achieved. The SCS shall however accept the provisioning message.\nIf the EIS sends a SCG_provision message with an activation_time less than one CP duration or with no activation time, the SCS shall process it as soon as possible. And only in such a situation and in the case of access criteria change of existing SCG, the SCS is allowed to shorten the duration of the current CP. However, it shall never shorten it to a time lower than all the min_CP_duration values specified at Channel_setup by the ECMGs connected to the SCS and involved by this SCG.\nECM_Group is defined in clause 10.4.\nIf there are no content resource identifier, namely neither component_id nor service_id parameter, and no ECM_Group items specified in the message then the SCS shall consider the SCG deprovisioned and the SCS shall remove it from its internal bookkeeping. If activation_time is present, the deprovision shall be triggered at the activation_time. If no activation_time is provided the deprovisioning will performed immediately. When an SCG has been deprovisioned, the SCS shall no longer return SCG_ID in response to an SCG_list_request message.\nIf the SCG contains one or more ECM_Group items and no content resource identifier, the SCS shall return an error and discard the provisioning message. If there was an active SCG, it shall remain in effect.\nIf the SCG contains one or more content resource identifiers and no ECM_Group items then the SCS shall return an error and discard the provisioning message. If there was an active SCG, it shall remain in effect.\nIf a service_ID is removed from an SCG, all content streams within that service shall no longer be scrambled.\nIf a component_ID is removed from an SCG, that elementary stream shall no longer be scrambled.\nIf an ECM_Group is removed from the SCG, then that ECM stream shall no longer be associated with the SCG and the transition_delay_stop value, as defined by the ECMG SCS protocol, shall be used to specify the end of that ECM broadcast.\nIf an ECM_Group is added to the SCG, then that ECM stream shall use the transition_delay_start defined by the ECMG SCS protocol to specify the beginning of its ECM broadcast.\nIf a scrambling state transition occurs, then a transition_delay_stop or transition_delay_start, as defined by the ECMG SCS protocol, shall be used for each ECM Group within the SCG. Scrambling state transitions include both scrambled-to-clear and clear-to-scrambled transitions.\nThe SCS shall respond with an SCG_status or SCG_error message. It is recommended the SCS rapidly responds. If the SCS does not respond quickly enough to multiple messages the EIS requests, the TCP connection will eventually back up and delay subsequent messages from being transmitted.\nA service_ID may only be sent from the EIS to the SCS if the SCS had set the service_flag in the channel_status message to TRUE.\nA component_ID may only be sent from the EIS to the SCS if the SCS had set the Component_flag in the channel_status message to TRUE.\nAt the option of the SCS, both service_ID and Component_ID may be used in the same SCG_provision message. Individual elementary streams may be used by more than one program. The method of coordination is not defined.\nThe recommended_CP_duration should always be considered by the SCS as a recommendation only when setting the actual crypto-period duration of the related SCG and since the choice of this value depends eventually also on the different min_CP_duration values returned by each involved ECMGs. The way the SCS shall manage this value is detailed in annex H.\nIf the CP_duration_flag was set to FALSE in the channel_status message. The SCS shall ignore this value if provided.","scg_test":"The SCG_test message (message_type = 0x0409) may be sent by the EIS to verify the status of a SCG.\nThe SCS shall respond with a SCG_status message, if the channel and SCG are error free. Otherwise an SCG_error message is sent.","scg_status":"A SCG_status message (message_type = 0x040A) is sent by the SCS in response to a SCG _provision, or SCG_test message from the EIS in which there was no error. If there were an error, the SCS would respond with a SCG_error message defined in clause 10.6.6.\nThe SCG_nominal_CP_duration parameter shall be present only if an SCG_current_reference_ID is present. The SCG_nominal_CP_duration indicates the nominal crypto-period duration used by the SCS for the SCG identified by both the SCG_id and the SCG_current_reference_ID i.e. the active version of the SCG.\nIf the SCS does not know yet the SCG_nominal_CP_duration value at the time when the SCG_status message must be returned, the SCS may omit it.","scg_list_request":"The SCG_list_request message (message_type = 0x040C) may be sent by the EIS to request the list of SCG_Ids active on the SCS.\nThe SCS shall respond with a SCG_list_response message if the channel is error free. Otherwise a channel error message is sent.","scg_list_response":"A SCG_list_response message (message_type = 0x040D) is sent in response to a SCG_list_request message. This message defines the stored SCG_ID values provisioned on the SCS.\nStored SCG_Ids are defined as having one or more resources and are either active or pending based on the SCG activation_time.","scg_error":"The SCG_error (message_type = 0x040B) message is sent by the SCS in response to a SCG_ provision, or SCG_test message from the EIS where the SCG is in an error state.\nA table of possible error conditions can be found in clause 10.7."},"sections":[{"clause":"10.1","title":"Overview","text":"This clause defines how the Event Information Scheduler (EIS) shall communicate with the Simulcrypt Synchronizer (SCS) to provide Scrambling Control Group (SCG) definitions and access criteria transitions knowing that the SCGs of an SCS shall be configured by one and only one EIS.\nThe EIS has many functions, one of which is to provide the SCS with the SCGs, each defining the service(s) and/or elementary stream(s) to be scrambled using a common Control Word (CW) key. The EIS also manages each CA system for each Entitlement Control Message (ECM) stream and schedules access criteria transition for each stream on the SCS. The SCS combines the access criteria with each new CW and requests an ECM from Entitlement Control Message Generator. For each Crypto Period (CP), the SCS sends the CW to the scrambler and the ECM(s) to the multiplexer for broadcast.\nAccording to the interface between the ECMG and the SCS as specified in clause 5, ECM_ID is passed between the SCS and the ECMG to uniquely identify an ECM stream within a Super CAS ID for the entire system. The ECM_ID decouples the ECM stream from the actual ECM PID and allows the CAS to abstract itself from the MPEG-2 transport level.\nIn addition to the ECM stream, the EIS must also provide the SCS with a definition of the content elementary streams to be scrambled within the SCG. The obvious solution is to use the service_ID as defined in EN 300 468 [1]. But DVB does not restrict all elementary stream within a program to be scrambled with the same CW key. To utilize this flexibility, it may be necessary for the EIS to specify the logical identifier of one particular component instead of the service_ID. For this reason, the SCS may allow SCG definitions to contain component_ID (logical identifier referencing a particular elementary stream i.e. a particular component of a service) level definitions in addition to Service_ID.\nNevertheless it is not the scope of the present document to specify the exact mechanisms used by the SCS and/or the MUX to get the information needed to perform the mapping between these logical identifiers such as the component_ID or the service_id, and MPEG-2 transport level references, namely the PIDs of the related elementary streams in the TS. This is deemed as being implementation dependant. As an example, the SCS and/or the MUX could get this information from the MUXCONFIG knowing that the interface between the EIS and the MUXCONFIG would be used to make the link from a logical service plan to the related physical resources. But, these different protocols are out of the scope of the present document.\nThe SCS has a prior knowledge of the mapping between super_CAS_IDs and the IP addresses and port numbers of the ECMGs. When a new ECM stream is requested by the EIS for a given super_CAS_ID value, the SCS will open a new stream with the appropriate ECMG. This might require the opening of a new channel (which involves the opening of a new TCP connection)."},{"clause":"10.2","title":"Interface principles","text":""},{"clause":"10.2.1","title":"Channel specific messages","text":"This interface shall support the following channel messages:\n• channel_setup;\n• channel_test;\n• channel_status;\n• channel_close;\n• channel_reset;\n• channel_error."},{"clause":"10.2.2","title":"Scrambling Control Group (SCG) specific messages","text":"This interface shall support the following SCG messages:\n• SCG_provision;\n• SCG_test;\n• SCG_status;\n• SCG_error;\n• SCG_list_request;\n• SCG_list_response.\nFor this interface, the EIS is the client and the SCS is the server.\nThe EIS has prior knowledge of the mapping between each SCS, its IP address and port number, and the transport(s) controlled by the SCS.\nThere can be several SCSs within the network, each controlling a subset of the transport space in the system. Additionally, more that one SCS may be configured for the same transport to provide redundancy."},{"clause":"10.2.3","title":"Channel establishment","text":"There is always one (and only one) channel per TCP connection. Once the TCP connection is established, the EIS sends a channel_setup message to the SCS.\nIn the case of success, the SCS replies with a channel_status message.\nIn the case of a rejection or failure during channel set-up the SCS replies with a channel_error message. This means that the channel is not established and the EIS shall close the TCP connection."},{"clause":"10.2.4","title":"Scrambling Control Group provisioning","text":"Based on the channel_status message received from the Simulcrypt Synchronizer (SCS) during channel establishment, the EIS can provision the SCS with the proper SCG definitions.\nThere are three modes supported by the SCS:\n• service level definitions;\n• elementary stream (component_ID) level definitions;\n• mix of service level and ES level definitions.\nIf the SCS supports only service level definitions, the EIS shall only use the service_ID in the SCG_provision message to define groups.\nIf the SCS supports only elementary stream level definitions, the EIS shall only use the component_ID in the SCG_provision message to define groups.\nIf the SCS supports both service level definitions and ES level definitions, the EIS may use either service_ID or component_ID to define groups.\nIn all cases, the EIS must ensure that the definition of an SCG active at a certain time does not conflict with the definition of any other SCGs active at the same time."},{"clause":"10.2.5","title":"Channel closure","text":"Channel closure can occur when the channel is no longer needed or in case of error (detected by EIS or reported by SCS). This is done by means of a channel_close message sent by the EIS. Subsequently, both sides shall close the connection.\nNow, if the connection is broken between the EIS and the SCS, the SCS shall consider the Channel as closed.\nNevertheless, even if the Channel is closed or in the case when the connection between the EIS and the SCS is broken, the SCS shall keep on managing previously transmitted SCGs and preserve their respective scrambling statuses."},{"clause":"10.2.6","title":"Channel testing and status","text":"After a channel has been established, either the EIS or the SCS may send a channel_test message to check the integrity of a channel. In response to this message the receiving component shall reply with a channel_status message or channel_error message."},{"clause":"10.2.7","title":"Scrambling Control Group testing and status","text":"After a channel has been established, the EIS may send a SCG_test message to check the status of a SCG. In response to this message the SCS shall reply with a SCG_status message or SCG_error message."},{"clause":"10.2.8","title":"Unexpected communication loss","text":"Both EIS and SCS shall be able to handle an unexpected communication loss (either on the connection or channel level).\nEach component, when suspecting a possible communication loss, should check the communication status by sending a test message. If a status message is not received in a given time (implementation specific) the communication path should be re-established."},{"clause":"10.2.9","title":"Handling data inconsistencies","text":"If the SCS detects an inconsistency it shall send an error message to the EIS. After receiving the error message, the EIS may close the connection. The EIS (as the client) may then re-establish the connection."},{"clause":"10.2.10","title":"Error management","text":"Error processing in EIS/SCS protocol shall be performed in a similar way as described in TR 102 035 [i.6] for all other connection-based protocols."},{"clause":"10.5","title":"Channel specific messages","text":"Each message denotes the direction the message may be passed:\n• EIS⇒SCS - EIS may send this message to SCS only;\n• EIS⇐SCS - SCS may send this message to EIS only;\n• EIS⇔SCS - This message may be sent by either EIS or SCS."},{"clause":"10.6","title":"SCG specific messages","text":""},{"clause":"10.6.3.1","title":"Response to a provisioning message","text":"The following conditions apply if the SCS is responding to a SCG _provision message:\n• If SCG_reference_ID and no activation_time were provided in the provision message, the SCG_current_reference_ID value shall be set to the value received by the provision. The SCG_nominal_CP_duration value shall indicate the nominal CP duration allocated to this SCG.\n• If both SCG_reference_ID and activation_time were provided in the provision message, SCG_pending_reference_ID shall be set to the value received in the provision message.\n• If the provision message results in the SCS pending the provision request until some activation_time in the future, the activation_pending_flag shall be set to TRUE, otherwise it shall be set to FALSE."},{"clause":"10.6.3.2","title":"Response to a test message","text":"The following conditions apply if the SCS is responding to a SCG_test message:\n• If SCG_reference_ID exists in the current SCG, SCG_current_reference_ID shall be set to its value. The SCG_nominal_CP_duration value shall indicate the nominal CP duration allocated to this SCG.\n• If there is a pending SCG and it has an SCG_reference_ID, SCG_pending_reference_ID shall be set to its value.\n• If there is a SCG group queued then activation_pending_flag shall be set to TRUE, otherwise it shall be set to FALSE."},{"clause":"10.6.3.3","title":"Management of the SCG_nominal_CP_duration parameter","text":"In the SCG_status message, via the SCG_nominal_CP_duration parameter, the SCS provides the value of the nominal crypto-period allocated to the currently valid SCG, namely the value of the crypto-period duration for the SCG which is active at the moment when either the SCG _provision message or the SCG_test message being replied by this SCG_status message is received. If no SCG is active at this moment, SCG_nominal_CP_duration parameter shall be missing.\nAccordingly, in the case when the EIS sends an SCG_provision message containing an activation time, the value of the CP duration which will be possibly provided in the SCG_status message replied by the SCS, will not be the one allocated to the SCG given in this SCG_provision message but the one of the current active SCG if any.\nNow, if the EIS wishes to know the actual CP duration allocated to the SCG provisioned in this SCG provision message, it shall first actually wait that this new SCG becomes active, that is to say that the activation time occurs. After, it shall explicitly request to get this value of the SCS in sending a new SCG_test message being replied by a new SCG_status message where the new SCG has now become active and as a consequence, for which the SCS may now provide the requested CP duration value."},{"clause":"10.6.7","title":"ECM_Group: CompoundTLV","text":"The ECM_Group contains all the necessary information to generate ECMs for a particular ECM stream.\nECM_ID is defined by DVB ETR 162 [i.2] and uniquely identifies an ECM stream. The combination of ECM_ID and Super_CAS_ID uniquely identifies each ECM stream within the whole system.\nThe access_criteria parameter is required when the access criteria content changes. If the access_criteria parameter is a pointer to access criteria content, e.g. a database, this parameter is required when the referenced content changes.\nIn an SCG_provision message providing a new version of an SCG, the EIS shall always set the ac_changed_flag of the related ECM_groups to TRUE if this ECM_group is a new one or if its access criteria have been changed.\nIf the ac_changed_flag is TRUE then the SCS shall apply the appropriate ac_delay values for this ECM stream for the first CP. This shall disable the SCS ability to detect a change in the access criteria."},{"clause":"10.7","title":"Error status","text":"NOTE:      TCP connection level errors are beyond the scope of the present document.\nThere are two different error messages on this interface; the channel_error message and the SCG_error message. The channel_error message is used to communicate a channel-level error. The SCG_error message is returned specifically for SCG provisioning and includes additional information to identify the SCG_ID.\nIt is up to the SCS to determine the most appropriate step to be taken for each error. However, \"unrecoverable error\" explicitly means that the channel has to be closed. Most of the errors listed below can not occur in normal operation. They are mainly provided to facilitate the integration and debugging phase.\nA resource is defined as a service, an elementary stream or an ECM stream."}]}};
+const SPEC_DOCS_KO = {"ecmg_scs":{"params":{"ac_delay_start":"Access Criteria(AC)가 변경된 직후 첫 번째 Crypto Period에는 delay_start parameter 대신 이 parameter를 사용해야 한다.","ac_delay_stop":"AC가 변경되기 직전 마지막 Crypto Period에는 delay_stop parameter 대신 이 parameter를 사용해야 한다.","access_criteria":"ECM을 만들기 위해 ECMG가 필요로 하는 CA system 고유 정보로, 길이와 형식이 정해져 있지 않다. 예를 들어 ECMG database 안의 access criterion을 가리키는 pointer이거나, encapsulated TLV 형식으로 된 관련 access criteria 항목의 목록일 수 있다. 이 parameter에는 CW_provision message에 표시된 CP와 관련된 정보가 들어 있다. access_criteria parameter의 존재 여부와 내용은 CA system 공급업체의 요구사항에 따라 결정된다.","access_criteria_transfer_mode":"1-byte flag parameter이다. 값이 0이면 access_criteria parameter는 그 내용이 바뀔 때에만 CW_provision message에 있어야 한다는 뜻이다. 값이 1이면 ECMG가 모든 CW_provision message에 access_criteria parameter가 있기를 요구한다는 뜻이다.","cp_cw_combination":"이 parameter는 control word가 속한 Crypto Period 번호와 control word 자체를 이어 붙인 것이다. Crypto Period 번호의 parity(odd 또는 even)는 대응하는 control word의 parity와 같다(ETR 289 [i.4] 참조). 이 parameter는 보통 10 byte 길이이다.","cp_duration":"특정 stream의 특정 Crypto Period의 실제 길이가 nominal_CP_duration 값(아래 정의 참조)과 다를 때, 그 실제 길이를 나타낸다.","cp_number":"Crypto Period를 가리키는 identifier이다. message가 속한 Crypto Period 번호를 나타낸다. 다음 message에 해당한다.\n• CW_provision, 그리고\n• ECM_response.","cw_encryption":"SCS ⇔ ECMG interface에서 control word를 암호화할 수 있게 하는 parameter이다. CW_provision message에 이 parameter가 포함되면 control word scrambling이 적용되고, 생략되면 CW가 clear로 전달된다. 사용하는 암호화 방식에 따라 sub-parameter를 포함할 수 있다. annex D에 기술된 CW security method 또는 그와 동등한 방식에서 사용할 수 있다.","cw_per_msg":"ECMG가 control word provision message 하나당 필요로 하는 control word의 수이다. 이 값이 \"y\"이고 lead_CW가 \"x\"이면, Crypto Period \"n\"에 속한 각 control word provision message는 (n+1+x-y)번째부터 (n+x)번째 Crypto Period까지의 모든 control word를 담는다. control word는 CP_CW_combination parameter를 통해 해당 Crypto Period 번호와 함께 전달된다. 기존 CA system 대부분에서 CW_per_msg는 1 또는 2이다. lead_CW도 참조.\n예를 들어 ECMG가 ECM을 만들 때 현재 control word와 다음 control word가 필요하면, 정의상 lead_CW를 최소 1 이상으로 지정해야 한다. 다만 ECMG가 자체적으로 control word를 buffering할 수 있으므로 CW_per_msg를 1로 둘 수도 있다. 이 경우 ECMG는 항상 다음 Crypto Period의 control word를 받고, 현재 Crypto Period의 control word는 memory(이전 provision message)에서 가져온다. 또는 CW_per_msg를 2로 지정해서 ECM 생성 시점에 두 control word를 모두 확보할 수도 있다. 이렇게 하면 ECMG가 buffering할 필요가 없고, 각 provision message에 필요한 control word가 모두 들어 있으므로 hot backup이 인계받을 때에도 유리하다.\nSCS는 최소한 CW_per_msg 값 1과 2를 지원해야 한다.","delay_start":"Crypto Period가 시작되는 시점과, 그 period에 속한 ECM의 broadcasting이 시작되는 시점 사이의 시간을 나타내는 signed integer이다. 양수이면 ECM이 Crypto Period 시작보다 늦게 나가야 한다는 뜻이고, 음수이면 ECM이 그 시점보다 앞서 broadcast되어야 한다는 뜻이다. 이 parameter는 channel setup 중에 ECMG가 SCS에 전달한다.","delay_stop":"Crypto Period가 끝나는 시점과, 그 period에 속한 ECM의 broadcasting이 끝나는 시점 사이의 시간을 나타내는 signed integer이다. 양수이면 ECM broadcast의 종료가 Crypto Period 종료보다 늦어야 한다는 뜻이고, 음수이면 ECM broadcast가 미리 종료되어야 한다는 뜻이다. 이 parameter는 channel setup 중에 ECMG가 SCS에 전달한다.","ecm_channel_id":"ECM_channel_id는 SCS가 할당하며, 연결된 모든 ECMG에 걸쳐 ECM channel을 고유하게 식별한다.","ecm_id":"ECM_id는 head-end가 할당하며, 하나의 Super_CAS_id 안에서 ECM stream을 고유하게 식별한다. « ECM » type, Super_CAS_id, ECM_id의 조합이 시스템 전체에서 ECM stream을 고유하게 식별한다. unique identifier 원칙은 clause 8.2.7에 기술되어 있다.","ecm_datagram":"SCS가 MUX로 전달할 실제 ECM message이다. section_TSpkt_flag 값에 따라 ECM_datagram은 transport packet 연속(188 byte 길이), MPEG-2 section, 또는 IP Datacast over DVB-H Service Purchase and Protection specification [26](annex N 참조)에 따른 임의 길이의 datagram이 될 수 있다. ECM datagram의 길이가 0일 수도 있으며, 이는 해당 crypto period에 broadcast할 ECM이 없다는 뜻이다. ECM datagram은 ETR 289 [i.4]를 따라야 한다.","ecm_rep_period":"데이터(예: ECM)의 repetition 주기를 millisecond 단위로 나타내는 integer이다.","ecm_stream_id":"channel 안에서 ECM stream을 고유하게 식별하는 identifier이다. stream setup 전에 SCS가 할당한다.","error_status":"clause 5.6 참조.","error_information":"error_status를 보완하는 사용자 정의 데이터를 담는 optional parameter이다. 예를 들어 ASCII text이거나 문제가 된 parameter의 parameter ID 값일 수 있다.","lead_cw":"ECM을 만들기 위해 미리 필요한 control word의 수이다. 이 값이 \"x\"이면, ECMG는 Crypto Period \"n\"에 속한 ECM을 만들기 위해 Crypto Period 번호 \"n+x\"까지의 control word를 요구한다. 기존 CA system 대부분에서 lead_CW는 0 또는 1이다. CW_per_msg도 참조.\n예를 들어 ECMG가 ECM 생성에 현재 control word와 다음 control word를 필요로 하면 lead_CW는 1이 된다. 즉 ECM 생성에 필요한 가장 먼 미래의 control word를 정의한다.\nSCS는 최소한 lead_CW 값 0과 1을 지원해야 한다.","max_comp_time":"channel setup 중에 ECMG가 SCS에 전달하는 parameter이다. channel 안의 모든 stream이 사용 중일 때 ECMG가 ECM 하나를 계산하는 데 걸리는 worst case 시간이다. SCS는 보통 이 시간을 이용해 ECM_response message의 time-out 시점을 정한다. 이 값은 같은 channel_status message의 min_CP_duration parameter보다 작아야 한다.","max_streams":"하나의 channel에서 ECMG가 지원하는 동시 open stream의 최대 개수이다. 이 parameter는 channel setup 중에 ECMG가 SCS에 전달한다. 값이 0이면 최대값을 알 수 없다는 뜻이다.","min_cp_duration":"channel setup 시 ECMG가 SCS에 전달하는 parameter로, control word가 변경되기 전에 active 상태를 유지해야 하는 최소 시간을 나타낸다. 이 값은 같은 channel_status message의 max_comp_time parameter보다 커야 한다.","nominal_cp_duration":"특정 stream에 대한 Crypto Period의 nominal 길이를 나타낸다. event alignment와 error handling을 위한 경우를 제외하고, 이 stream과 관련된 모든 Crypto Period는 이 길이를 갖는다는 뜻이다. 이 parameter는 SCS가 설정한다(annex H 참조).\n또한 nominal Crypto Period 길이(Nominal_CP_duration)와 실제 Crypto Period 길이(CP_duration)는 어떤 경우에도 다음 값들보다 크거나 같아야 한다.\n• Channel_set-up 중에 ECMG들이 지정한 모든 min_CP_duration\n• channel set-up 중에 ECMG들이 지정한 모든 max_comp_time 값에 일반적인 network latency를 더한 값","section_tspkt_flag":"이 interface로 전달되는 ECM의 형식을 정의하는 parameter이다.\n• 0x00: interface로 전달되는 ECM이 MPEG-2 section 형식이다.\n• 0x01: interface로 전달되는 ECM이 MPEG-2 transport stream packet 형식이다. 모든 TS packet은 188 byte 길이여야 하며, 다른 payload 길이는 error로 간주한다. TS packet header의 PID field를 채우는 것은 head-end의 책임이다.\n• 0x02: 이 interface로 전달되는 ECM/KSM이 IP Datacast Service Purchase and Protection specification [26](annex N 참조)에 따른 임의 길이이다.\n• 그 외 값: DVB reserved.","super_cas_id":"Super_CAS_id는 CA_system_id(16 bit)와 CA_subsystem_id(16 bit)를 이어 붙인 32-bit identifier이다. 주어진 SCS에 대해 ECMG(들)의 집합을 고유하게 식별해야 한다(clause 4.3.1 참조). CA_subsystem_id는 사용자가 정의하며 private이다.","transition_delay_start":"clear에서 scrambled로 전환된 직후 첫 번째 crypto period에는 delay_start parameter 대신 이 parameter를 사용해야 한다.","transition_delay_stop":"scrambled에서 clear로 전환되기 직전 마지막 crypto period에는 delay_stop parameter 대신 이 parameter를 사용해야 한다."},"msgs":{"channel_setup":"channel_setup message(message_type = 0x0001)는 clause 5.1.2에 기술된 대로 TCP connection이 수립된 뒤, SCS가 channel을 setup하기 위해 보낸다. 이 channel이 어느 CA system과 subsystem을 위한 것인지 ECMG에 알려 주기 위해 Super_CAS_id parameter를 반드시 포함해야 한다(하나의 ECMG host가 여러 Super_CAS_id를 처리할 수 있기 때문이다).","channel_test":"channel_test message(message_type = 0x0002)는 어느 쪽에서든 언제라도 보낼 수 있으며, 다음을 확인하기 위한 것이다.\n• channel이 error 없는 상태인지\n• TCP connection이 아직 살아 있는지\n상대방은 channel에 error가 없으면 channel_status message로, error가 발생했으면 channel_error message로 응답해야 한다.","channel_status":"channel_status message(message_type = 0x0003)는 channel_setup message 또는 channel_test message에 대한 응답이다(clause 5.1.2 및 5.1.6 참조).\nsetup에 대한 응답일 때 parameter 값은 ECMG가 요청한 값이다. 이 parameter 값들은 channel의 전체 lifetime 동안, 그 위에서 동작하는 모든 stream에 대해 유효하다.\ntest에 대한 응답일 때 parameter 값은 channel에서 현재 유효한 값이어야 한다.","channel_close":"channel_close message(message_type = 0x0004)는 channel을 닫아야 함을 알리기 위해 SCS가 보낸다.","channel_error":"channel_error message(message type = 0x0005)는 channel_test message를 받은 쪽, 또는 ECMG가 언제든지 보내서 복구할 수 없는 channel level error가 발생했음을 알린다. 가능한 error 조건의 표는 clause 5.6에 있다.","stream_setup":"stream_setup message(message type = 0x0101)는 clause 5.1.3에 기술된 대로 channel이 수립된 뒤, SCS가 stream을 setup하기 위해 보낸다.","stream_test":"stream_test message(message_type = 0x0102)는 주어진 ECM_channel_id와 ECM_stream_id에 대한 stream_status message를 요청하는 데 사용한다. stream_test message는 어느 쪽에서든 언제라도 보낼 수 있다. 상대방은 stream에 error가 없으면 stream_status message로, error가 발생했으면 stream_error message로 응답해야 한다.","stream_status":"stream_status message(message_type = 0x0103)는 stream_setup message 또는 stream_test message에 대한 응답이다.\nsetup에 대한 응답일 때 access_criteria_transfer_mode parameter의 값은 ECMG가 요청한 값이다.\ntest에 대한 응답일 때 parameter 값은 stream에서 현재 유효한 값이어야 한다.","stream_close_request":"SCS는 stream_close_request message(message type = 0x0104)에 ECM_stream_id를 실어 보내, channel 안의 어느 stream을 닫을 예정인지 알린다.","stream_close_response":"ECMG는 stream_close_response message(message type = 0x0105)에 ECM_stream_id를 실어 보내, channel 안의 어느 stream이 닫히는 중인지 알린다.","stream_error":"stream_error message(message type = 0x0106)는 stream_test message를 받은 쪽, 또는 ECMG가 언제든지 보내서 복구할 수 없는 stream level error가 발생했음을 알린다. 가능한 error 조건의 표는 clause 5.6에 있다.","cw_provision":"CW_provision message(message_type 0x201)는 SCS가 ECMG에 보내며, ECM 계산을 요청하는 역할을 한다. CP_number parameter의 값은 요청한 ECM의 Crypto period 번호이다. control word는 이 message에 CP_CW_combination parameter로, 해당 Crypto period 번호와 함께 실려 전달되며, channel setup 중에 정해진 lead_CW와 CW_per_msg 값에 따라 달라진다. 예를 들어 lead_CW = 1이고 CW_per_msg = 2이면, Crypto period N에 대한 CW_provision message는 Crypto period N과 N+1의 control word를 담아야 한다.\nSCS는 이전 Crypto period들에 대한 ECM_response message를 받기 전에는 CW_provision message를 보낼 수 없다. 다만 time-out이 만료되었거나 error message가 온 경우는 예외이며, 이때 error를 처리하는 방식은 SCS 제조사의 재량에 맡긴다.\nCW_provision message를 통해 ECMG에 CP_CW_combination으로 전달되는 구체적인 CW는 lead_CW와 CW_per_msg 값으로부터 결정된다. 아래 표는 ECMG의 여러 요구사항을 충족하기 위해 이 parameter들이 가질 수 있는 값의 예를 보여 준다.\n• 예: ECMG가 이전 CW Provision message에서 받은 현재 CW를 buffering한다.\n• 예: ECMG가 각 CW Provision message에서 SCS로부터 두 CW를 모두 받는다.\n아래 그래프는 위의 여러 방식에 따라, 특정 CP에 대해 어떤 CW를 전달해야 하는지 보여 준다. 임의의 CP(X축)에 대응하는 CW는 Y축에 표시된다. CW_provision message에서 상자로 표시된 CW들이 전달해야 하는 CP_CW_combination 집합이다.\nFigure 2: Lead_CW와 CW_per_msg의 관계","ecm_response":"ECM_response message(message_type 0x202)는 CW_provision message에 대한 응답이다. ECMG가 CW_provision message가 제공한 정보(그리고 경우에 따라 다른 CA 고유 정보)로부터 계산한 ECM datagram을 담는다. 응답하는 ECM_response message의 CP_number parameter 값은 (해당 stream에서) 앞서 들어온 CW_provision message의 값과 같아야 한다.\nECM_response message의 time-out은 SCS가 channel setup 중에 정해진 max_comp_time 값과 일반적인 network delay로부터 계산해야 한다."},"sections":{"5.1":{"title":"Interface 원칙","text":""},"5.1.1":{"title":"Channel 및 Stream 전용 message","text":"이 interface는 clause 5.4에 정의된 다음 channel message들을 전달해야 한다.\n• Channel_setup\n• Channel_test\n• Channel_status\n• Channel_close\n• Channel_error\n그리고 clause 5.5에 정의된 다음 stream message들을 전달해야 한다.\n• Stream_setup\n• Stream_test\n• Stream_status\n• Stream_close_request\n• Stream_close_response\n• Stream_error\n• CW_provision\n• ECM_response\n이 interface에서 SCS는 client이고 ECMG는 server이다. SCS는 Super_CAS_id와 ECMG의 IP address 및 port number 사이의 mapping을 사전에 알고 있다. 주어진 Super_CAS_id 값에 대해 EIS가 새 ECM stream을 요청하면, SCS는 적절한 ECMG와 새 stream을 연다. 이를 위해 새 channel을 열어야 할 수도 있으며(이는 새 TCP connection을 여는 것을 뜻한다), 그렇게 된다.\ntransport stream에 새 ECM stream이 만들어지면, 운영 context(ECM stream 생성 또는 ECMG 교체)에 따라 head-end가 새 ECM_id를 할당해야 한다. ECM_id parameter 값은 그 ECM stream이 존재하는 동안 바뀌지 않는다. {« ECM » type + Super_CAS_id + ECM_id}의 조합이 시스템 전체에서 이 새 ECM stream을 고유하게 식별한다.\nNOTE: 같은 Super_CAS_id 값에 여러 ECMG가 연결될 수 있다(예: 성능 또는 redundancy 목적). 이 경우 SCS는 redundancy policy 또는 사용 가능한 resource에 따라 어느 ECMG와 connection을 열지 선택할 수 있어야 한다."},"5.1.2":{"title":"Channel 수립","text":"TCP connection 하나당 channel은 항상 하나뿐이다. TCP connection이 수립되면 SCS가 ECMG에 channel_setup message를 보낸다. 성공하면 ECMG가 channel_status message로 응답한다.\nchannel setup 중에 거부되거나 실패하면 ECMG는 channel_error message로 응답한다. 이는 ECMG가 channel을 열지 않았다는 뜻이며, SCS는 TCP connection을 닫아야 한다."},"5.1.3":{"title":"Stream 수립","text":"SCS가 ECMG에 stream_setup message를 보낸다. 성공하면 ECMG가 stream_status message로 응답한다. 거부되거나 실패하면 ECMG는 stream_error message로 응답한다.\nconnection, channel, stream이 모두 올바르게 수립되면 ECM이 전달된다. ECM은 section 또는 TS packet으로 전달할 수 있다. 어떤 종류의 data object를 사용할지는 ECMG가 channel setup 시 알려 준다.\nconnection, channel, stream이 모두 올바르게 수립된 뒤에는, CW_provision message에 대한 응답으로 ECM이 SCS에 전달된다."},"5.1.4":{"title":"Stream 종료","text":"Stream 종료는 항상 SCS가 시작한다. ECM stream이 더 이상 필요 없거나 error가 발생한 경우에 일어날 수 있다. stream_close_request message로 수행하며, stream_close_response message는 stream이 닫혔음을 나타낸다."},"5.1.5":{"title":"Channel 종료","text":"channel이 더 이상 필요 없거나 error(SCS가 감지했거나 ECMG가 보고한)가 발생한 경우 channel 종료가 일어날 수 있다. SCS가 보내는 channel_close message로 수행한다. 이후 connection은 양쪽에서 닫아야 한다."},"5.1.6":{"title":"Channel/Stream 테스트와 status","text":"언제든지 어느 component든 channel_test/stream_test message를 보내 channel/stream의 무결성을 확인할 수 있다. 이 message를 받은 component는 channel/stream status message 또는 channel/stream error message 중 하나로 응답해야 한다."},"5.1.7":{"title":"예기치 않은 communication 손실","text":"SCS와 ECMG는 모두 (connection, channel, stream level 어디에서든) 예기치 않은 communication 손실을 처리할 수 있어야 한다.\n각 component는 communication 손실이 의심될 때(예: 10초간 silent period) test message를 보내고 status message를 받기를 기대함으로써 communication 상태를 확인해야 한다. 정해진 시간(구현에 따라 다름) 안에 status message를 받지 못하면 communication path를 다시 수립해야 한다."},"5.1.8":{"title":"Data inconsistency 처리","text":"ECMG가 inconsistency를 감지하면 SCS에 error message를 보내야 한다. SCS는 그런 message를 받거나 inconsistency를 감지하면 connection을 닫을 수 있다. 그러면 SCS(client)가 connection, channel, 그리고 (해당하는 경우) stream을 (재)수립한다.\n사용자 정의 또는 알 수 없는 parameter_type이나 message_type이 나타나는 것은 inconsistency로 간주하지 않는다."},"5.4":{"title":"Channel 전용 message","text":""},"5.5":{"title":"Stream 전용 message","text":""},"5.6":{"title":"Error status","text":"NOTE: TCP connection level error는 이 문서의 범위를 벗어난다. channel, stream, application level error만 다룬다. 이 error들은 TCP connection이 유지되는 동안 발생한다.\n이 interface에는 두 가지 error message가 있다. channel 전체에 걸친 error를 위한 channel_error message와, 특정 stream의 error를 위한 stream_error message이다. 이 message들은 ECMG가 SCS에 보낸다. ECMG가 SCS에 error를 보고하면, 가장 적절한 조치를 정하는 것은 SCS의 몫이다. 다만 \"unrecoverable error\"는 (사용한 message에 따라) channel 또는 stream을 반드시 닫아야 한다는 것을 명시적으로 뜻한다. table 6에 나열된 error status의 대부분은 정상 동작에서는 발생할 수 없으며, 주로 integration과 debugging 단계를 돕기 위해 제공된다."},"5.7":{"title":"ECMG ⇔ SCS protocol의 보안","text":"CW_provision message의 CP_CW_combination parameter로 전달되는 control word는 content를 직접 scrambling하는 데 쓰이는 clear 상태의 암호 key이다. 권한 없는 쪽이 이 key를 알게 되면 broadcast service의 보안이 훼손될 수 있다. 따라서 모든 Simulcrypt 참여자는 이 interface를 지나는 control word의 기밀성을 지키기 위해 효과적이고 적절한 방법을 사용해야 한다. 한 가지 방법은 ECMG ⇔ SCS interface에 본질적으로 안전한 network만 사용하는 것이다. 다른 방법은 이 문서의 annex D에서 권장하는 것과 같은 control word 암호화 방식을 사용해 CW를 ECMG에 안전하게 전달하는 것이다. 어느 경우든 이 interface에서 CW의 보안은 권한 없는 가로채기를 막을 수 있도록 유지되어야 한다."}}},"emmg_mux":{"params":{"bandwidth":"stream_BW_request 및 stream_BW_allocation message에서 각각 요청한 bit rate 또는 할당된 bit rate를 나타내는 데 사용하는 parameter이다. bandwidth allocation method를 사용할 때(optional), MUX가 지정한 한도 안에서 생성 bit rate를 유지하는 것은 EMMG/PDG의 책임이다. EMMG/PDG는 0 kbit/s부터 협상된 rate까지 동작하며, 협상된 rate를 초과해서는 안 된다는 점에 유의해야 한다. bandwidth allocation method를 사용하지 않으면 bit rate 제어의 책임은 이 문서에서 정의하지 않는다.","client_id":"client_id는 32-bit identifier이다. 주어진 MUX에 연결된 모든 EMMG/PDG 사이에서 EMMG/PDG를 고유하게 식별해야 한다. 이 값의 uniqueness를 쉽게 하기 위해 다음 규칙을 적용한다.\n• EMM 또는 기타 CA 관련 data의 경우, client_id의 앞 두 byte는 해당 CA_system_id의 두 byte와 같아야 한다.\n• 그 밖의 경우에는 이 목적으로 DVB가 할당한 값을 사용해야 한다.","data_stream_id":"channel 안에서 EMM/private data stream을 고유하게 식별하는 identifier이다.","data_channel_id":"client_id 안에서 EMM/private data channel을 고유하게 식별하는 identifier이다.","data_id":"data_id는 CAS가 할당하며, client_id의 EMM/private data stream을 고유하게 식별한다. client_id와 data_id의 조합이 시스템 전체에서 EMM/private data stream을 고유하게 식별한다. unique identifier 원칙은 clause 8.2.7에 기술되어 있다.","data_type":"stream의 datagram에 담긴 data의 type이다.\n• 0x00: EMM\n• 0x01: private data\n• 0x02: DVB reserved (ECM)\n• 그 외 값: DVB reserved","datagram":"EMM/private data이다. section_TSpkt_flag 값에 따라 Datagram은 section 형식, TS packet 형식, 또는 IP Datacast over DVB-H Service Purchase and Protection specification [26](annex N 참조)에 따른 임의 길이의 datagram으로 전달될 수 있다.","error_status":"clause 6.2.6 참조.","error_information":"error_status를 보완하는 사용자 정의 data를 담는 optional parameter이다. 예를 들어 ASCII text이거나 문제가 된 parameter의 parameter ID 값일 수 있다.","section_tspkt_flag":"이 interface로 전달되는 EMM 또는 private datagram의 형식을 정의하는 parameter이다.\n• 0x00: EMM 또는 private datagram이 MPEG-2 section 형식이다.\n• 0x01: EMM 또는 private datagram이 MPEG-2 transport stream packet 형식이다. 모든 TS packet은 188 byte 길이여야 하며, 다른 payload 길이는 error로 간주한다. TS packet header의 PID field를 채우는 것은 head-end의 책임이다.\n• 0x02: 이 interface로 전달되는 EMM이 IP Datacast Service Purchase and Protection specification [26](annex N 참조)에 따른 임의 길이의 EMM/KMM이다.\n• 그 외 값: DVB reserved."},"msgs":{"channel_setup":"channel_setup message(message_type = 0x0011)는 clause 6.2.1.2에 기술된 대로 TCP connection이 수립된 뒤, EMMG/PDG가 MUX에 channel을 setup하기 위해 보낸다. channel을 여는 EMMG/PDG를 MUX에 알려 주는 client_id parameter를 반드시 포함해야 한다.","channel_test":"channel_test message(message_type = 0x0012)는 어느 쪽에서든 언제라도 보낼 수 있으며, 다음을 확인하기 위한 것이다.\n• channel이 error 없는 상태인지\n• TCP connection이 살아 있는지\n상대방은 channel에 error가 없으면 channel_status message로, error가 발생했으면 channel_error message로 응답해야 한다.","channel_status":"channel_status message(message_type = 0x0013)는 channel_setup message 또는 channel_test message에 대한 응답이다(clause 6.2.1.2 및 6.2.1.7 참조). 위에 나열된 parameter는 모두 mandatory이다.\nset-up에 대한 응답일 때 parameter 값은 EMMG/PDG가 요청해서 현재 MUX에 저장되어 있는 값이다. 이 parameter 값들은 channel의 전체 life time 동안, 그 위에서 동작하는 모든 stream에 대해 유효하다.\ntest에 대한 응답일 때 parameter 값은 channel에서 현재 유효한 값이어야 한다.","channel_close":"channel_close message(message_type = 0x0014)는 channel을 닫아야 함을 알리기 위해 EMMG/PDG가 보낸다.","channel_error":"channel_error message(message type = 0x0015)는 channel_test message를 받은 쪽, 또는 MUX가 언제든지 보내서 복구할 수 없는 channel level error가 발생했음을 알린다. 가능한 error 조건의 표는 clause 6.2.6에 있다.","stream_setup":"stream_setup message(message_type = 0x0111)는 clause 6.2.1.3에 기술된 대로 channel이 수립된 뒤, EMMG/PDG가 stream을 setup하기 위해 보낸다.","stream_test":"stream_test message(message_type = 0x0112)는 주어진 client_id, data_channel_id, data_stream_id에 대한 stream_status message를 요청하는 데 사용한다. stream_test message는 어느 쪽에서든 언제라도 보낼 수 있다. 상대방은 stream에 error가 없으면 stream_status message로, error가 발생했으면 stream_error message로 응답해야 한다.","stream_status":"stream_status message(message_type = 0x0113)는 stream_setup message 또는 stream_test message에 대한 응답이다.\nparameter 값은 stream에서 현재 유효한 값이어야 한다.","stream_close_request":"stream_close_request message(message_type = 0x0114)는 stream을 닫아야 함을 알리기 위해 EMMG/PDG가 보낸다.","stream_close_response":"stream_close_response message(message_type = 0x0115)는 MUX가 보내며, 닫히는 중인 stream을 알린다.","stream_error":"stream_error message(message type = 0x0116)는 stream_test message를 받은 쪽, 또는 MUX가 언제든지 보내서 복구할 수 없는 stream level error가 발생했음을 알린다. 가능한 error 조건의 표는 clause 6.2.6에 있다.","stream_bw_request":"stream_BW_request message(message type = 0x0117)는 항상 EMMG/PDG가 보내며 두 가지 방식으로 사용할 수 있다.\nbandwidth parameter가 있으면, 표시된 양의 bandwidth를 요청하는 message이다.\nbandwidth parameter가 없으면, 현재 할당된 bandwidth에 대한 정보만 요청하는 message이다. MUX는 이 message에 항상 stream_BW_allocation message로 응답해야 한다.","stream_bw_allocation":"stream_BW_allocation message(message type = 0x0118)는 할당된 bandwidth를 EMMG/PDG에 알리는 데 사용한다. stream_BW_request message에 대한 응답이거나, MUX가 시작한 bandwidth 변경의 통지일 수 있다. 이 message는 항상 MUX가 보낸다.\nbandwidth parameter가 없으면 할당된 bandwidth를 알 수 없다는 뜻이다.\nNOTE: bandwidth allocation message는 요청한 것과 다른 bandwidth를 나타낼 수 있다(요청보다 적을 수 있다).","data_provision":"data_provision message는 EMMG/PDG가 주어진 data_stream_id로 datagram(EMMG의 경우 EMM data)을 보내는 데 사용한다.\nTCP 기반 protocol에서는 data_provision message에 data_channel_id와 data_stream_id parameter를 반드시 포함해야 한다. UDP 기반 protocol(clause 6.3 참조)에서는 data_provision message에 data_channel_id와 data_stream_id parameter를 포함해서는 안 된다."},"sections":{"6.2.1":{"title":"Interface 원칙","text":""},"6.2.1.1":{"title":"Channel 및 Stream 전용 message","text":"이 interface는 clause 6.2.4에 정의된 다음 channel message들을 전달해야 한다.\n• Channel_setup\n• Channel_test\n• Channel_status\n• Channel_close\n• Channel_error\n그리고 clause 6.2.5에 정의된 다음 stream message들을 전달해야 한다.\n• Stream_setup\n• Stream_test\n• Stream_status\n• Stream_close_request\n• Stream_close_response\n• Stream_error\n• Data_provision\n이 interface에서 EMMG/PDG는 client이고 MUX는 server이다. 이 TCP 기반 protocol에서는 모든 message를 TCP로 보낸다."},"6.2.1.2":{"title":"Channel 수립","text":"EMMG/PDG가 MUX에 channel_setup message를 보낸다. 성공하면 MUX가 channel_status message로 응답한다.\nchannel setup 중에 거부되거나 실패하면 MUX는 channel_error message로 응답한다. 이는 MUX가 channel을 열지 않았다는 뜻이며, EMMG/PDG는 TCP connection을 닫아야 한다."},"6.2.1.3":{"title":"Stream 수립","text":"EMMG/PDG가 MUX에 stream_setup message를 보낸다. 성공하면 MUX가 stream_status message로 응답한다. 거부되거나 실패하면 MUX는 stream_error message로 응답한다.\ntransport stream에 새 EMM/private data stream이 만들어지면, 운영 context(EMM/private data stream 생성 또는 EMMG/PDG 교체)에 따라 CAS가 새 data_id를 할당해야 한다. data_id parameter 값은 그 EMM/private data stream이 존재하는 동안 바뀌지 않는다. {stream type + client_id + data_id}의 조합이 시스템 전체에서 이 새 EMM/private data stream을 고유하게 식별한다.\nconnection, channel, stream이 모두 올바르게 수립되면 EMM/private data가 전달된다. section 또는 TS packet으로 전달할 수 있다. 어떤 종류의 data object를 사용할지는 EMMG/PDG가 channel setup 시 알려 준다. EMM/private data는 EMMG/PDG가 제공한 순서와 같은 순서로 transport stream에 삽입되어야 한다."},"6.2.1.4":{"title":"Bandwidth allocation","text":"이 interface는 EMMG/PDG와 MUX 사이의 bandwidth 협상을 허용한다. 필수는 아니다. stream setup 중에 EMMG/PDG는 그 stream에 최적인 bandwidth를 요청하고, MUX는 그 stream에 할당된 bandwidth로 응답한다. EMMG/PDG는 이후에 bandwidth allocation의 조정을 요청할 수 있다. MUX도 EMMG/PDG의 요청 없이 allocation 변경을 시작할 수 있다."},"6.2.1.5":{"title":"Stream 종료","text":"Stream 종료는 항상 EMMG/PDG가 시작한다. EMM/private data stream이 더 이상 필요 없을 때 일어날 수 있다. stream_close_request message로 수행하며, stream_close_response message는 stream이 닫혔음을 나타낸다."},"6.2.1.6":{"title":"Channel 종료","text":"channel이 더 이상 필요 없거나 error(EMMG/PDG가 감지했거나 MUX가 보고한)가 발생한 경우 channel 종료가 일어날 수 있다. EMMG/PDG가 보내는 channel_close message로 수행한다. 이후 connection은 양쪽에서 닫아야 한다."},"6.2.1.7":{"title":"Channel/Stream 테스트와 status","text":"언제든지 어느 component든 channel_test/stream_test message를 보내 channel/stream의 무결성을 확인할 수 있다. 이 message를 받은 component는 channel/stream status message 또는 channel/stream error message 중 하나로 응답해야 한다."},"6.2.1.8":{"title":"예기치 않은 connection 손실","text":"EMMG/PDG와 MUX는 모두 (connection, channel, stream level 어디에서든) 예기치 않은 communication 손실을 처리할 수 있어야 한다.\n각 component는 communication 손실이 의심될 때(예: 10초간 silent period) test message를 보내고 status message를 받기를 기대함으로써 communication 상태를 확인해야 한다. 정해진 시간(구현에 따라 다름) 안에 status message를 받지 못하면 communication path를 다시 수립해야 한다."},"6.2.1.9":{"title":"Data inconsistency 처리","text":"MUX가 inconsistency를 감지하면 EMMG/PDG에 error message를 보내야 한다. EMMG/PDG는 그런 message를 받거나 inconsistency를 감지하면 connection을 닫아야 한다. 그러면 EMMG/PDG(client)가 connection, channel, 그리고 (해당하는 경우) stream을 (재)수립한다.\n사용자 정의 또는 알 수 없는 parameter_type이나 message_type이 나타나는 것은 inconsistency로 간주하지 않는다."},"6.2.4":{"title":"Channel 전용 message","text":""},"6.2.5":{"title":"Stream 전용 message","text":""},"6.2.6":{"title":"Error status","text":"NOTE: TCP connection level error는 이 문서의 범위를 벗어난다. channel, stream, application level error만 다룬다. 이 error들은 TCP connection이 유지되는 동안 발생한다.\n이 interface에는 두 가지 error message가 있다. channel 전체에 걸친 error를 위한 channel_error message와, 특정 stream의 error를 위한 stream_error message이다. 이 message들은 MUX가 EMMG/PDG에 보낸다. MUX가 EMMG/PDG에 error를 보고하면, 가장 적절한 조치를 정하는 것은 EMMG/PDG의 몫이다. 다만 \"unrecoverable error\"는 (사용한 message에 따라) channel 또는 stream을 반드시 닫아야 한다는 것을 명시적으로 뜻한다. table 8에 나열된 error status의 대부분은 정상 동작에서는 발생할 수 없으며, 주로 integration과 debugging 단계를 돕기 위해 제공된다."}}},"eis_scs":{"params":{"ac_changed_flag":"특정 ECM stream에 연결된 Access Criteria(AC)가 변경되었음을 알리는 parameter이다. 첫 번째 CP에 대해 ECMG의 AC_delay 값을 사용하라고 SCS에 알리는 데 사용해야 한다.","access_criteria":"ECM을 만들기 위해 ECMG가 필요로 하는 CA system 고유 정보를 담는 parameter이다. 길이와 형식은 가변이다.","activation_pending_flag":"SCG_provision message가 activation time까지 SCS에서 queue에 대기 중임을 나타내야 하는 parameter이다.","activation_time":"crypto-period 전환이 일어나야 하는 정확한 시각을 10 ms 단위로 지정하는 parameter이다. SCG의 생성 또는 삭제와 연관된 경우, scrambling 상태가 바뀌는 시점을 구체적으로 나타낸다.\n이 값은 coordinated universal time(UTC) 형식이다. 예:\n• { 00 0B 00 08 07 CF 03 1B 0F 1E 00 3C} = March 27, 1999 15:30:00 600 ms\n이 parameter를 사용하는 방식은 annex G에 참고용으로 설명되어 있다.","component_flag":"SCS가 component_ID 기반의 SCG 정의를 지원하는지 나타내야 하는 parameter이다. TRUE로 설정되면 EIS는 Component_ID를 content resource로 하는 SCG_provision message를 보낼 수 있다.","component_id":"transport_stream_ID parameter로 식별되는 transport stream 안에서 elementary stream을 고유하게 식별하는 parameter이다. 이를 통해 EIS가 system의 transport level 세부 사항을 알 필요가 없게 된다.","cp_duration_flag":"SCS가 권장 crypto-period 길이 값의 provisioning을 지원하는지 여부를 나타내야 하는 parameter이다.\n• \"FALSE\"는 SCS가 받은 crypto-period 값을 처리할 수 없다는 뜻이다.\n• \"TRUE\"는 SCS가 각 SCG에 연결된 권장 crypto-period 값을 처리할 수 있다는 뜻이다.","ecm_group":"ECM stream을 CA provider에 연결하는 데 필요한 모든 정보를 담아야 하는 parameter이다. 이 정보에는 super_CAS_ID, ECM_ID, access_criteria가 포함된다.","ecm_id":"CA system 안에서 ECM stream을 고유하게 식별해야 하는 parameter이다. 이를 통해 CA system이 system의 transport level 세부 사항을 알 필요가 없게 된다.","eis_channel_id":"EIS와 SCS 사이의 TCP connection을 고유하게 식별해야 하는 parameter이다.","error_description":"error 조건을 설명하는 데 도움이 되는 ASCII text string을 제공해야 하는 parameter이다.","error_information":"error 조건을 나타내는 추가 정보를 제공해야 하는 parameter이다.","error_status":"error 조건을 나타내는 unique identifier를 제공해야 하는 parameter이다.","max_scg":"SCS가 지원하는 SCG 정의의 전체 개수를 나타내야 하는 parameter이다.","original_network_id":"transport_stream_ID parameter와 함께 network 안에서 MPEG transport stream을 고유하게 식별해야 하는 parameter이다. 자세한 내용은 EN 300 468 [1] 참조.","recommended_cp_duration":"해당 SCG에 대해 EIS가 원하는 crypto-period 길이 값을 나타내는 parameter이다.","service_id":"EN 300 468 [1]에 규정된 대로 transport 안에서 DVB service를 고유하게 식별해야 하는 parameter이다.","service_flag":"SCS가 service_ID 기반의 SCG 정의를 지원하는지 나타내야 하는 parameter이다. TRUE로 설정되면 EIS는 service_ID를 content resource로 하는 SCG_provision message를 보낼 수 있다.","scg_id":"system 안에서 Scrambling Control Group(SCG)을 고유하게 식별해야 하는 parameter이다. 각 SCG는 program 또는 elementary stream의 집합과 하나 이상의 ECM group을 포함할 수 있다. SCG_ID는 EIS와 SCS가 모두 SCG를 참조하는 데 사용한다.","scg_reference_id":"EIS가 SCG group의 provisioning을 고유하게 식별할 수 있는 mechanism을 제공해야 하는 parameter이다. 이 값은 SCS가 어떤 목적으로도 수정해서는 안 된다. 이 identifier의 정확한 semantic은 EIS 구현에 따라 다르며 SCS는 무시해도 된다.","scg_current_reference_id":"현재 active 상태인 SCG에 연결된 SCG_reference_ID.","scg_nominal_cp_duration":"SCG_nominal_CP_duration은 특정 SCG에 대해 SCS가 설정한 nominal Crypto_Period 길이를 나타낸다.","scg_pending_reference_id":"queue에 대기 중인 SCG에 연결된 SCG_reference_ID.","super_cas_id":"CAS_ID와 sub-ID로 구성되어야 하는 parameter이다. ECM_ID를 SCS의 특정 ECMG에 연결한다. 자세한 내용은 ETR 162 [i.2] 참조.","transport_stream_id":"original_network_ID parameter와 함께 network 안에서 MPEG transport stream을 고유하게 식별해야 하는 parameter이다. 자세한 내용은 EN 300 468 [1] 참조."},"msgs":{"channel_setup":"channel_setup message(message_type = 0x0401)는 connection이 처음 열릴 때 EIS가 SCS에 보낸다. channel이 수립된 뒤에는 이 message를 보내서는 안 된다.\nSCS는 channel_status message로 응답해야 하며, EIS_Channel_ID가 이미 사용 중인 경우에는 channel_error message로 응답해야 한다.","channel_test":"channel_test message(message_type = 0x0402)는 connection이 아직 살아 있고 error가 없는지 확인하기 위해 EIS 또는 SCS 어느 쪽이든 보낼 수 있다.\n상대방은 channel에 error가 없으면 channel_status message로, 그렇지 않으면 channel_error message로 응답해야 한다. 상대방이 합리적인 시간 안에 응답하지 않으면 보낸 쪽은 connection이 더 이상 유효하지 않다고 가정하고 connection을 닫을 수 있다.","channel_status":"channel_status message(message_type = 0x0403)는 channel_setup message, channel_test message, 또는 channel_reset message에 대한 응답으로 보낸다.\n이 message는 EIS와 SCS 사이의 channel parameter를 정의한다.\nSCS가 service level SCG 정의를 지원하면 service_flag를 TRUE로 설정해야 한다.\nSCS가 Elementary Stream(ES) level SCG 정의를 지원하면 component_flag를 TRUE로 설정해야 한다.\nSCS는 service level SCG 정의와 ES level SCG 정의를 동시에 지원할 수도 있다.\nCP_duration_flag는 SCS가 SCG_provision message의 권장 crypto-period 값을 처리할 수 있는지 나타낸다.","channel_close":"channel_close message(message_type = 0x0404)는 channel을 닫아야 함을 알리기 위해 EIS가 보내야 한다.\n이후 SCS와 EIS 사이에는 더 이상 message를 주고받아서는 안 된다.","channel_reset":"channel_reset message(message_type = 0x0406)는 SCS에 이전에 보낸 모든 provision에 대해 SCG-deprovisioning을 수행하기 위해 EIS가 보낼 수 있다. SCS는 모든 SCG가 deprovision된 것으로 간주해야 하며, 내부 bookkeeping에서 모두 제거해도 된다. 또한 deprovision된 이 SCG들의 모든 component는 더 이상 scrambling되어서는 안 된다.\ntransport_stream_ID parameter가 없으면 이 message는 SCS가 현재 관리하는 모든 SCG에 해당한다.\ntransport_stream_ID 값이 제공되면, 이 message는 그 값들 중 하나로 식별되는 transport stream 중 하나와 관련된 SCG에만 해당한다.\nactivation_time이 있으면 deprovisioning은 activation_time에 시작되어야 한다. activation_time이 없으면 deprovisioning은 즉시 수행된다.\nEIS가 새 SCG_provision message를 SCS에 보낼 때까지, SCS는 SCG_list_request message에 대한 SCG_list_response message에서 어떤 SCG_ID도 반환해서는 안 된다.\nSCS는 channel에 error가 없으면 channel_status message로, 그렇지 않으면 channel_error message로 응답해야 한다.","channel_error":"channel_error message(message_type = 0x0405)는 channel_test message를 받은 쪽, 또는 SCS가 언제든지 보내서 복구할 수 없는 channel level error가 발생했음을 알린다. 가능한 error 조건의 표는 clause 10.7에 있다.","scg_provision":"SCG_provision message(message_type = 0x0408)는 EIS가 SCS에 보내서 SCG를 create, modify, 또는 de-provision한다.\n• message에서 식별된 SCG가 create되면, 해당 service 또는 component는 scrambling되고 관련 ECM이 생성되어 broadcast된다.\n• SCG가 modify되면, 이 SCG에 새로 포함된 service 또는 component는 scrambling되어 현재 ECM에 연결되고, 이 SCG에서 삭제된 service 또는 component는 더 이상 scrambling되지 않는다.\n• message에서 식별된 SCG가 de-provision되면, 해당 service 또는 component는 더 이상 scrambling되지 않고 관련 ECM의 생성과 broadcast가 중지된다.\nSCS는 SCG_status message 또는 SCG_error message로 응답해야 한다. SCG_provision message가 activation_time을 참조하더라도 SCS는 응답을 즉시 보낸다.\n여러 SCG_provision message가 서로 다른 SCG를 참조하지만 activation_time이 같을 때, SCS는 SCG 정의에서 발생한 error를 activation time이 지난 뒤에야 판단해야 한다.\n각 SCG provisioning message는 content resource가 정의되는 output transport stream의 reference를 식별하기 위해 transport_stream_ID와 original_network_ID를 반드시 포함해야 한다.\nSCG_reference_ID에는 EIS가 provisioning group을 고유하게 참조하는 데 사용하는 identifier가 들어갈 수 있다. 이 값은 SCS가 어떤 목적으로도 수정해서는 안 된다. EIS는 이를 시스템 전체 또는 SCG_ID 안에서의 unique identifier로 사용할 수 있다. 예를 들어 EIS가 이 identifier를 흔히 쓰는 용도는 같은 SCG의 서로 다른 두 version을 구분하는 것이다.\nactivation_time이 있으면 SCS는 지정된 activation time까지 provision message를 queue에 대기시켜야 한다. 특정 SCG_ID에 대한 SCG provision message는 한 번에 하나만 queue에 있을 수 있다. 다른 message가 queue에 있는 상태에서 activation_time parameter의 유무와 관계없이 새 message가 도착하면, 새 message가 queue의 기존 message를 대체한다.\nEIS는 activation_time이 담긴 provision message를 예정된 transition보다 최소 한 CP duration 전에 SCS에 보내야 한다. 그래야 SCS가 ECM의 일부 또는 전부를 다시 생성할 수 있다. 이 경우 SCS는 원하는 activation time에 맞추기 위해 Crypto-Period(CP)를 늘릴 수 있다. 그러나 activation time에 맞추기 위해 CP를 줄여서는 안 된다.\nEIS가 한 CP duration보다 짧은 activation_time으로 provision message를 보내면, SCS는 요청한 activation_time을 달성할 수 없었다는 error를 EIS에 반환해야 한다. 그렇더라도 SCS는 provisioning message를 수락해야 한다.\nEIS가 한 CP duration보다 짧은 activation_time으로, 또는 activation time 없이 SCG_provision message를 보내면 SCS는 이를 가능한 한 빨리 처리해야 한다. 이런 경우, 그리고 기존 SCG의 access criteria가 변경된 경우에만 SCS는 현재 CP의 duration을 줄일 수 있다. 다만 이 SCG와 관련되어 SCS에 연결된 ECMG들이 Channel_setup에서 지정한 모든 min_CP_duration 값보다 짧게 줄여서는 안 된다.\nECM_Group은 clause 10.4에 정의되어 있다.\nmessage에 content resource identifier(즉 component_id나 service_id parameter)도 없고 ECM_Group 항목도 없으면, SCS는 SCG가 deprovision된 것으로 간주하고 내부 bookkeeping에서 제거해야 한다. activation_time이 있으면 deprovision은 activation_time에 시작되어야 한다. activation_time이 없으면 deprovisioning은 즉시 수행된다. SCG가 deprovision된 뒤에는 SCS가 SCG_list_request message에 대한 응답으로 해당 SCG_ID를 더 이상 반환해서는 안 된다.\nSCG에 ECM_Group 항목이 하나 이상 있는데 content resource identifier가 없으면, SCS는 error를 반환하고 provisioning message를 폐기해야 한다. active 상태의 SCG가 있었다면 그대로 유효해야 한다.\nSCG에 content resource identifier가 하나 이상 있는데 ECM_Group 항목이 없으면, SCS는 error를 반환하고 provisioning message를 폐기해야 한다. active 상태의 SCG가 있었다면 그대로 유효해야 한다.\nSCG에서 service_ID가 제거되면 그 service 안의 모든 content stream은 더 이상 scrambling되어서는 안 된다.\nSCG에서 component_ID가 제거되면 그 elementary stream은 더 이상 scrambling되어서는 안 된다.\nSCG에서 ECM_Group이 제거되면 그 ECM stream은 더 이상 SCG와 연결되지 않으며, ECM broadcast의 종료를 지정하기 위해 ECMG SCS protocol에 정의된 transition_delay_stop 값을 사용해야 한다.\nSCG에 ECM_Group이 추가되면 그 ECM stream은 ECM broadcast의 시작을 지정하기 위해 ECMG SCS protocol에 정의된 transition_delay_start를 사용해야 한다.\nscrambling 상태 transition이 일어나면, SCG 안의 각 ECM Group에 대해 ECMG SCS protocol에 정의된 transition_delay_stop 또는 transition_delay_start를 사용해야 한다. scrambling 상태 transition에는 scrambled-to-clear와 clear-to-scrambled가 모두 포함된다.\nSCS는 SCG_status 또는 SCG_error message로 응답해야 한다. SCS가 신속하게 응답하는 것이 권장된다. EIS가 요청한 여러 message에 SCS가 충분히 빠르게 응답하지 않으면 TCP connection이 결국 밀려서 이후 message의 전송이 지연된다.\nservice_ID는 SCS가 channel_status message에서 service_flag를 TRUE로 설정한 경우에만 EIS가 SCS에 보낼 수 있다.\ncomponent_ID는 SCS가 channel_status message에서 Component_flag를 TRUE로 설정한 경우에만 EIS가 SCS에 보낼 수 있다.\nSCS의 선택에 따라 같은 SCG_provision message에서 service_ID와 Component_ID를 함께 사용할 수 있다. 개별 elementary stream은 둘 이상의 program에서 사용될 수 있다. 이를 조율하는 방법은 정의되어 있지 않다.\nrecommended_CP_duration은 관련 SCG의 실제 crypto-period duration을 정할 때 SCS가 항상 권장 사항으로만 취급해야 한다. 이 값의 선택은 연관된 각 ECMG가 반환하는 서로 다른 min_CP_duration 값에도 좌우되기 때문이다. SCS가 이 값을 처리하는 방법은 annex H에 자세히 설명되어 있다.\nchannel_status message에서 CP_duration_flag가 FALSE로 설정되었다면 SCS는 이 값이 제공되어도 무시해야 한다.","scg_test":"SCG_test message(message_type = 0x0409)는 SCG의 상태를 확인하기 위해 EIS가 보낼 수 있다.\nchannel과 SCG에 error가 없으면 SCS는 SCG_status message로 응답해야 한다. 그렇지 않으면 SCG_error message를 보낸다.","scg_status":"SCG_status message(message_type = 0x040A)는 EIS가 보낸 SCG_provision 또는 SCG_test message에 error가 없었을 때 SCS가 응답으로 보낸다. error가 있었다면 SCS는 clause 10.6.6에 정의된 SCG_error message로 응답한다.\nSCG_nominal_CP_duration parameter는 SCG_current_reference_ID가 있을 때만 있어야 한다. SCG_nominal_CP_duration은 SCG_id와 SCG_current_reference_ID로 식별되는 SCG, 즉 active 버전의 SCG에 대해 SCS가 사용하는 nominal crypto-period duration을 나타낸다.\nSCG_status message를 반환해야 하는 시점에 SCS가 아직 SCG_nominal_CP_duration 값을 모르면 SCS는 이를 생략할 수 있다.","scg_list_request":"SCG_list_request message(message_type = 0x040C)는 SCS에서 active 상태인 SCG_Id의 목록을 요청하기 위해 EIS가 보낼 수 있다.\nchannel에 error가 없으면 SCS는 SCG_list_response message로 응답해야 한다. 그렇지 않으면 channel error message를 보낸다.","scg_list_response":"SCG_list_response message(message_type = 0x040D)는 SCG_list_request message에 대한 응답으로 보낸다. 이 message는 SCS에 provisioning되어 저장된 SCG_ID 값들을 정의한다.\n저장된 SCG_Id는 하나 이상의 resource를 가진 것으로 정의되며, SCG activation_time에 따라 active 또는 pending 상태이다.","scg_error":"SCG_error message(message_type = 0x040B)는 EIS가 보낸 SCG_provision 또는 SCG_test message에서 SCG가 error 상태일 때 SCS가 응답으로 보낸다.\n가능한 error 조건의 표는 clause 10.7에 있다."},"sections":{"10.1":{"title":"개요","text":"이 clause는 Event Information Scheduler(EIS)가 Simulcrypt Synchronizer(SCS)와 통신하여 Scrambling Control Group(SCG) 정의와 access criteria transition을 제공하는 방법을 규정한다. 하나의 SCS의 SCG는 오직 하나의 EIS만이 구성해야 한다.\nEIS에는 여러 기능이 있으며, 그중 하나는 SCS에 SCG를 제공하는 것이다. 각 SCG는 공통 Control Word(CW) key로 scrambling할 service 및/또는 elementary stream을 정의한다. EIS는 또한 Entitlement Control Message(ECM) stream별로 각 CA system을 관리하고, SCS에서 각 stream의 access criteria transition을 스케줄링한다. SCS는 access criteria를 새 CW와 결합하여 Entitlement Control Message Generator에 ECM을 요청한다. 각 Crypto Period(CP)마다 SCS는 CW를 scrambler로, ECM을 multiplexer로 보내 broadcast한다.\nclause 5에 규정된 ECMG와 SCS 사이의 interface에 따라, ECM_ID가 SCS와 ECMG 사이에서 전달되어 전체 system에서 Super CAS ID 안의 ECM stream을 고유하게 식별한다. ECM_ID는 ECM stream을 실제 ECM PID와 분리하며, CAS가 MPEG-2 transport level로부터 자신을 추상화할 수 있게 해 준다.\nECM stream 외에도 EIS는 SCG 안에서 scrambling할 content elementary stream의 정의도 SCS에 제공해야 한다. 가장 분명한 방법은 EN 300 468 [1]에 정의된 service_ID를 사용하는 것이다. 그러나 DVB는 한 program 안의 모든 elementary stream을 같은 CW key로 scrambling하도록 제한하지 않는다. 이 유연성을 활용하려면 EIS가 service_ID 대신 특정 component 하나의 logical identifier를 지정해야 할 수 있다. 이 때문에 SCS는 SCG 정의에 Service_ID뿐 아니라 component_ID(특정 elementary stream, 즉 service의 특정 component를 가리키는 logical identifier) level 정의를 포함하도록 허용할 수 있다.\n그렇더라도 component_ID나 service_id 같은 이 logical identifier와 MPEG-2 transport level reference(즉 TS 안의 관련 elementary stream의 PID) 사이의 mapping에 필요한 정보를 SCS 및/또는 MUX가 얻는 정확한 mechanism을 규정하는 것은 이 문서의 범위가 아니다. 이는 구현에 따라 달라지는 것으로 본다. 예를 들어 SCS 및/또는 MUX는 이 정보를 MUXCONFIG에서 얻을 수 있으며, EIS와 MUXCONFIG 사이의 interface가 logical service plan을 관련 physical resource에 연결하는 데 쓰인다고 알려져 있다. 그러나 이러한 다른 protocol들은 이 문서의 범위 밖이다.\nSCS는 super_CAS_ID와 ECMG의 IP address 및 port number 사이의 mapping을 사전에 알고 있다. 주어진 super_CAS_ID 값에 대해 EIS가 새 ECM stream을 요청하면, SCS는 적절한 ECMG와 새 stream을 연다. 이를 위해 새 channel을 열어야 할 수도 있으며(이는 새 TCP connection을 여는 것을 뜻한다), 그렇게 된다."},"10.2":{"title":"Interface 원칙","text":""},"10.2.1":{"title":"Channel 전용 message","text":"이 interface는 다음 channel message들을 지원해야 한다.\n• channel_setup\n• channel_test\n• channel_status\n• channel_close\n• channel_reset\n• channel_error"},"10.2.2":{"title":"Scrambling Control Group(SCG) 전용 message","text":"이 interface는 다음 SCG message들을 지원해야 한다.\n• SCG_provision\n• SCG_test\n• SCG_status\n• SCG_error\n• SCG_list_request\n• SCG_list_response\n이 interface에서 EIS는 client이고 SCS는 server이다.\nEIS는 각 SCS, 그 IP address와 port number, 그리고 그 SCS가 제어하는 transport(들) 사이의 mapping을 사전에 알고 있다.\nnetwork 안에는 여러 SCS가 있을 수 있으며, 각 SCS는 system의 transport space 중 일부를 제어한다. 또한 redundancy를 위해 같은 transport에 둘 이상의 SCS가 구성될 수 있다."},"10.2.3":{"title":"Channel 수립","text":"TCP connection 하나당 channel은 항상 하나뿐이다. TCP connection이 수립되면 EIS가 SCS에 channel_setup message를 보낸다.\n성공하면 SCS는 channel_status message로 응답한다.\nchannel set-up 중에 거부되거나 실패하면 SCS는 channel_error message로 응답한다. 이는 channel이 수립되지 않았다는 뜻이며, EIS는 TCP connection을 닫아야 한다."},"10.2.4":{"title":"Scrambling Control Group provisioning","text":"channel 수립 중에 Simulcrypt Synchronizer(SCS)로부터 받은 channel_status message에 따라, EIS는 SCS에 적절한 SCG 정의를 provisioning할 수 있다.\nSCS가 지원하는 mode는 세 가지이다.\n• service level 정의\n• elementary stream(component_ID) level 정의\n• service level과 ES level 정의의 혼합\nSCS가 service level 정의만 지원하면, EIS는 SCG_provision message에서 group을 정의할 때 service_ID만 사용해야 한다.\nSCS가 elementary stream level 정의만 지원하면, EIS는 SCG_provision message에서 group을 정의할 때 component_ID만 사용해야 한다.\nSCS가 service level 정의와 ES level 정의를 모두 지원하면, EIS는 group을 정의할 때 service_ID 또는 component_ID 중 어느 것이든 사용할 수 있다.\n어느 경우든 EIS는 특정 시점에 active인 SCG의 정의가 같은 시점에 active인 다른 SCG의 정의와 충돌하지 않도록 보장해야 한다."},"10.2.5":{"title":"Channel 종료","text":"channel이 더 이상 필요 없거나 error(EIS가 감지했거나 SCS가 보고한)가 발생한 경우 channel 종료가 일어날 수 있다. EIS가 보내는 channel_close message로 수행한다. 이후 양쪽 모두 connection을 닫아야 한다.\nEIS와 SCS 사이의 connection이 끊어지면 SCS는 Channel이 닫힌 것으로 간주해야 한다.\n그렇더라도 Channel이 닫혔거나 EIS와 SCS 사이의 connection이 끊어진 경우에도, SCS는 이전에 전송받은 SCG를 계속 관리하고 각 SCG의 scrambling 상태를 유지해야 한다."},"10.2.6":{"title":"Channel 테스트와 status","text":"channel이 수립된 뒤에는 EIS와 SCS 어느 쪽이든 channel_test message를 보내 channel의 무결성을 확인할 수 있다. 이 message를 받은 component는 channel_status message 또는 channel_error message로 응답해야 한다."},"10.2.7":{"title":"Scrambling Control Group 테스트와 status","text":"channel이 수립된 뒤에는 EIS가 SCG_test message를 보내 SCG의 상태를 확인할 수 있다. 이 message에 대해 SCS는 SCG_status message 또는 SCG_error message로 응답해야 한다."},"10.2.8":{"title":"예기치 않은 communication 손실","text":"EIS와 SCS는 모두 (connection 또는 channel level에서) 예기치 않은 communication 손실을 처리할 수 있어야 한다.\n각 component는 communication 손실이 의심될 때 test message를 보내 communication 상태를 확인해야 한다. 정해진 시간(구현에 따라 다름) 안에 status message를 받지 못하면 communication path를 다시 수립해야 한다."},"10.2.9":{"title":"Data inconsistency 처리","text":"SCS가 inconsistency를 감지하면 EIS에 error message를 보내야 한다. error message를 받은 뒤 EIS는 connection을 닫을 수 있다. 그러면 EIS(client)가 connection을 다시 수립할 수 있다."},"10.2.10":{"title":"Error 관리","text":"EIS/SCS protocol의 error 처리는 다른 모든 connection 기반 protocol에 대해 TR 102 035 [i.6]에 설명된 것과 비슷한 방식으로 수행해야 한다."},"10.5":{"title":"Channel 전용 message","text":"각 message에는 전달될 수 있는 방향이 표시된다.\n• EIS⇒SCS: EIS만 SCS로 이 message를 보낼 수 있다.\n• EIS⇐SCS: SCS만 EIS로 이 message를 보낼 수 있다.\n• EIS⇔SCS: EIS와 SCS 어느 쪽이든 이 message를 보낼 수 있다."},"10.6":{"title":"SCG 전용 message","text":""},"10.6.3.1":{"title":"Provisioning message에 대한 응답","text":"SCS가 SCG_provision message에 응답할 때 다음 조건이 적용된다.\n• provision message에 SCG_reference_ID는 있고 activation_time은 없었다면, SCG_current_reference_ID 값은 provision으로 받은 값으로 설정해야 한다. SCG_nominal_CP_duration 값은 이 SCG에 할당된 nominal CP duration을 나타내야 한다.\n• provision message에 SCG_reference_ID와 activation_time이 모두 있었다면, SCG_pending_reference_ID는 provision message로 받은 값으로 설정해야 한다.\n• provision message의 결과로 SCS가 미래의 어떤 activation_time까지 provision 요청을 pending 상태로 두게 되면 activation_pending_flag를 TRUE로 설정해야 하고, 그렇지 않으면 FALSE로 설정해야 한다."},"10.6.3.2":{"title":"Test message에 대한 응답","text":"SCS가 SCG_test message에 응답할 때 다음 조건이 적용된다.\n• 현재 SCG에 SCG_reference_ID가 있으면 SCG_current_reference_ID를 그 값으로 설정해야 한다. SCG_nominal_CP_duration 값은 이 SCG에 할당된 nominal CP duration을 나타내야 한다.\n• pending 상태의 SCG가 있고 그것에 SCG_reference_ID가 있으면 SCG_pending_reference_ID를 그 값으로 설정해야 한다.\n• queue에 대기 중인 SCG group이 있으면 activation_pending_flag를 TRUE로 설정해야 하고, 그렇지 않으면 FALSE로 설정해야 한다."},"10.6.3.3":{"title":"SCG_nominal_CP_duration parameter의 관리","text":"SCS는 SCG_status message의 SCG_nominal_CP_duration parameter를 통해 현재 유효한 SCG에 할당된 nominal crypto-period 값을 제공한다. 즉, 이 SCG_status message가 응답하는 SCG_provision message 또는 SCG_test message를 받은 시점에 active인 SCG의 crypto-period duration 값이다. 그 시점에 active인 SCG가 없으면 SCG_nominal_CP_duration parameter는 없어야 한다.\n따라서 EIS가 activation time이 담긴 SCG_provision message를 보낸 경우, SCS가 응답하는 SCG_status message에 (제공된다면) 들어 있는 CP duration 값은 그 SCG_provision message에 지정된 SCG에 할당된 값이 아니라, 현재 active인 SCG(있다면)의 값이다.\nEIS가 이 SCG provision message로 provisioning한 SCG에 실제로 할당된 CP duration을 알고 싶다면, 먼저 이 새 SCG가 active가 될 때까지, 즉 activation time이 올 때까지 기다려야 한다. 그 뒤 새 SCG_test message를 보내 이 값을 SCS에 명시적으로 요청해야 한다. 그러면 새 SCG가 이미 active이므로, SCS가 응답하는 새 SCG_status message에 요청한 CP duration 값이 제공될 수 있다."},"10.6.7":{"title":"ECM_Group: CompoundTLV","text":"ECM_Group은 특정 ECM stream의 ECM을 생성하는 데 필요한 모든 정보를 담는다.\nECM_ID는 DVB ETR 162 [i.2]에 정의되어 있으며 ECM stream을 고유하게 식별한다. ECM_ID와 Super_CAS_ID의 조합이 전체 system에서 각 ECM stream을 고유하게 식별한다.\naccess_criteria parameter는 access criteria 내용이 바뀔 때 필요하다. access_criteria parameter가 access criteria 내용(예: database)을 가리키는 pointer이면, 참조하는 내용이 바뀔 때 이 parameter가 필요하다.\nSCG의 새 version을 제공하는 SCG_provision message에서, EIS는 관련 ECM_group이 새로 추가된 것이거나 access criteria가 변경된 것이면 해당 ECM_group의 ac_changed_flag를 항상 TRUE로 설정해야 한다.\nac_changed_flag가 TRUE이면 SCS는 이 ECM stream의 첫 번째 CP에 대해 적절한 ac_delay 값을 적용해야 한다. 이는 SCS가 access criteria의 변경을 감지하는 기능을 무력화한다."},"10.7":{"title":"Error status","text":"NOTE: TCP connection level error는 이 문서의 범위를 벗어난다.\n이 interface에는 channel_error message와 SCG_error message의 두 가지 error message가 있다. channel_error message는 channel level error를 전달하는 데 사용한다. SCG_error message는 SCG provisioning에 대해 특별히 반환되며, SCG_ID를 식별하는 추가 정보를 포함한다.\n각 error에 대해 가장 적절한 조치를 정하는 것은 SCS의 몫이다. 다만 \"unrecoverable error\"는 channel을 반드시 닫아야 한다는 것을 명시적으로 뜻한다. 아래에 나열된 error의 대부분은 정상 동작에서는 발생할 수 없으며, 주로 integration과 debugging 단계를 돕기 위해 제공된다.\nresource는 service, elementary stream, 또는 ECM stream으로 정의된다."}}}};
+const GENERIC_DOCS = {"protocol_version":"An 8 bit field identifying the protocol version. It shall have the value according to table 2.\n• ECMG ⇔ SCS: 0x03\n• EMMG ⇔ MUX: 0x03\n• (P)SIG ⇔ MUX: 0x04\n• EIS ⇔ SCS: 0x04\nNOTE: Protocol version 0x05 on the ECMG ⇔ SCS and EMMG ⇔ MUX interface is specifically for use with \"IP Datacasting over DVB-H\" and is described in annex N.","message_type":"16-bit field identifying the type of the message. The list of message type values is defined in table 3. Unknown message types shall be ignored by the receiving entity.","message_length":"16-bit field specifies the number of bytes in the message immediately following the message_length field.","parameter_type":"16-bit field specifies the type of the following parameter. The list of parameter type values is defined in the interface specific clauses of the present document. Unknown parameters shall be ignored by the receiving entity. The data associated with that parameter will be discarded and the remaining message processed.","parameter_length":"16-bit field specifies the number of bytes of the following parameter_value field.","parameter_value":"variable length field specifies the actual value of the parameter. Its semantics is specific to the parameter type value.\nNOTE 1: For parameters with a size two or more bytes the first byte to be transmitted will be the most significant byte.\nNOTE 2: Parameters do not need to be ordered within the generic message.\nNOTE 3: The Boolean value \"TRUE\" is represented with the byte value 0x01, while the Boolean value \"FALSE\" is represented with the byte value 0x00."};
+const GENERIC_DOCS_KO = {"protocol_version":"protocol version을 식별하는 8 bit field이다. 값은 table 2를 따라야 한다.\n• ECMG ⇔ SCS: 0x03\n• EMMG ⇔ MUX: 0x03\n• (P)SIG ⇔ MUX: 0x04\n• EIS ⇔ SCS: 0x04\nNOTE: ECMG ⇔ SCS 및 EMMG ⇔ MUX interface의 protocol version 0x05는 \"IP Datacasting over DVB-H\" 전용이며 annex N에 기술되어 있다.","message_type":"message의 type을 식별하는 16-bit field이다. message type 값의 목록은 table 3에 정의되어 있다. 알 수 없는 message type은 수신측이 무시해야 한다.","message_length":"message_length field 바로 뒤에 이어지는 message의 byte 수를 나타내는 16-bit field이다.","parameter_type":"뒤따르는 parameter의 type을 나타내는 16-bit field이다. parameter type 값의 목록은 이 문서의 interface별 clause에 정의되어 있다. 알 수 없는 parameter는 수신측이 무시해야 한다. 그 parameter와 관련된 data는 버려지고 message의 나머지가 계속 처리된다.","parameter_length":"뒤따르는 parameter_value field의 byte 수를 나타내는 16-bit field이다.","parameter_value":"parameter의 실제 값을 나타내는 가변 길이 field이다. 그 semantic은 parameter type 값에 따라 정해진다.\nNOTE 1: 2 byte 이상의 크기를 갖는 parameter는 가장 먼저 전송되는 byte가 most significant byte이다.\nNOTE 2: parameter는 generic message 안에서 순서대로 놓일 필요가 없다.\nNOTE 3: Boolean 값 \"TRUE\"는 byte 값 0x01로, \"FALSE\"는 byte 값 0x00으로 나타낸다."};
+
 
 /* =========================================================================
    Common helpers
@@ -570,6 +672,16 @@ function signedFromBytes(bytes){
   let v = numFromBytes(bytes); const bits = bytes.length*8;
   if(v >= Math.pow(2,bits-1)) v -= Math.pow(2,bits);
   return v;
+}
+for(const k in INTERFACES) INTERFACES[k].key = k;
+/* data-doc attribute for elements that have spec text (shown in popover / linked to spec page) */
+function dd(kind, key, name){
+  if(name==null) return '';
+  const ln = String(name).toLowerCase();
+  let ok = false;
+  if(kind==='g') ok = !!GENERIC_DOCS[ln];
+  else if(SPEC_DOCS[key]) ok = kind==='p' ? !!SPEC_DOCS[key].params[ln] : !!SPEC_DOCS[key].msgs[ln];
+  return ok ? ' data-doc="'+kind+':'+key+':'+esc(name)+'" tabindex="0"' : '';
 }
 function parseCountSpec(spec){
   if(spec==="1") return [1,1]; if(spec==="0..1") return [0,1];
@@ -609,7 +721,7 @@ function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
   return {params};
 }
 
-function parseMessage(bytes, iface){
+function parseMessage(bytes, iface, opts){
   const warnings = [];
   if(bytes.length < 5) throw new Error('바이트 수가 '+bytes.length+'개뿐입니다. 헤더(protocol_version+message_type+message_length)만도 최소 5바이트가 필요합니다.');
   const protocol_version = bytes[0];
@@ -631,9 +743,13 @@ function parseMessage(bytes, iface){
       p.nested = sub.params;
     }
   }
-  const msgDef = iface.msgDefs[toHex4(message_type)];
-  if(!msgDef) warnings.push('message_type '+toHex4(message_type)+'은(는) '+iface.label+' 스키마(Table 3)에 없습니다. 다른 인터페이스를 선택해야 하는 건 아닌지 확인하세요.');
-  return {protocol_version, message_type, message_length, params, trailing, warnings, totalBytes: bytes.length, payloadEnd, msgDef};
+  let msgDefId = toHex4(message_type), msgDef = iface.msgDefs[msgDefId], forced = false;
+  if(opts && opts.forceMsg && iface.msgDefs[opts.forceMsg]){
+    forced = opts.forceMsg !== msgDefId;
+    if(forced) warnings.push('헤더의 message_type '+msgDefId+' 대신 수동 지정한 '+iface.msgDefs[opts.forceMsg].name+' ('+opts.forceMsg+') 스키마로 검증합니다.');
+    msgDefId = opts.forceMsg; msgDef = iface.msgDefs[msgDefId];
+  } else if(!msgDef) warnings.push('message_type '+msgDefId+'은(는) '+iface.label+' 스키마(Table 3)에 없습니다. 아래 "수동 파싱"으로 인터페이스·메시지·시작 offset을 직접 지정해 보세요.');
+  return {protocol_version, message_type, message_length, params, trailing, warnings, totalBytes: bytes.length, payloadEnd, msgDef, msgDefId, forced};
 }
 
 function decodeValue(value, def, errorDefs){
@@ -677,7 +793,7 @@ function validateSchema(schemaDefs, actualParams, paramDefs){
     const actual = counts[ptypeHex]||0;
     const ok = actual>=min && actual<=max;
     const pname = (paramDefs[ptypeHex]||{}).name || ptypeHex;
-    chips.push({ok, text: pname+' ('+ptypeHex+')', need: countLabel(spec), got: actual});
+    chips.push({ok, name: pname, text: pname+' ('+ptypeHex+')', need: countLabel(spec), got: actual});
   }
   const extras = Object.keys(counts).filter(k=>!knownTypes.has(k));
   return {chips, extras};
@@ -696,7 +812,7 @@ function treeLine(depth, isLast, ancestorsLast){
 function paramLineHtml(p, iface){
   const def = iface.paramDefs[toHex4(p.ptype)];
   const name = def ? def.name : '(사전에 없음)';
-  let s = '<span class="n-tag">T:'+toHex4(p.ptype)+'</span> <span class="n-key">('+esc(name)+')</span> '
+  let s = '<span class="n-tag">T:'+toHex4(p.ptype)+'</span> <span class="n-key">(<span'+(def?dd('p',iface.key,def.name):'')+'>'+esc(name)+'</span>)</span> '
         + '<span class="n-type">L:'+p.plen+' bytes</span> <span class="n-type">V:</span>';
   if(def && def.decode === 'ecmgroup'){
     s += '<span class="n-type">compoundTLV</span>';
@@ -715,6 +831,26 @@ function paramLineHtml(p, iface){
   return s;
 }
 
+function schemaHead(parsed, iface, sv){
+  const bad = sv.chips.filter(c=>!c.ok);
+  const n = bad.length + sv.extras.length;
+  let sum = '';
+  if(!state.schemaOpen){
+    if(!n) sum = '<span class="sch-sum ok">✓ 전체 정상 ('+sv.chips.length+'개 항목 충족)</span>';
+    else {
+      const names = bad.map(c=>esc(c.name)+' (필요 '+esc(c.need)+' / 실제 '+c.got+')')
+        .concat(sv.extras.map(e=>esc((iface.paramDefs[e]||{}).name||e)+' (스키마에 없음)'));
+      sum = '<span class="sch-sum bad">⚠ '+n+'건 비정상 — '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'건':'')+'</span>';
+    }
+  }
+  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+'">스키마 검증 — '
+    + esc(parsed.msgDef.name)+' ('+(parsed.msgDefId||toHex4(parsed.message_type))+', '+esc(parsed.msgDef.dir)+')</button>'+sum+'</div>';
+}
+document.addEventListener('click', ev=>{
+  if(!(ev.target.closest && ev.target.closest('[data-schema-toggle]'))) return;
+  state.schemaOpen = !state.schemaOpen; saveSettings();
+  if(state.result){ renderTree(state.result.bytes, state.result.parsed, state.result.iface); renderDash(state.result.bytes, state.result.parsed, state.result.iface); }
+});
 function renderTree(bytes, parsed, iface){
   const lines = [];
   const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
@@ -731,11 +867,11 @@ function renderTree(bytes, parsed, iface){
   const headerFields = [
     ['protocol_version','1 byte', parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')'
         + (parsed.protocol_version!==iface.protocolVersion ? '  <span class="n-bad">⚠ 기대값 0x'+toHex2(iface.protocolVersion)+'</span>' : '')],
-    ['message_type','2 bytes', toHex4(parsed.message_type)+'  <span class="n-tag">'+esc(msgName)+'</span>'+(msgDir?' <span class="n-dim">· '+esc(msgDir)+'</span>':'')],
+    ['message_type','2 bytes', toHex4(parsed.message_type)+'  <span class="n-tag"'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(parsed.forced?' <span class="n-bad">⚠ 수동 지정</span>':'')+(msgDir?' <span class="n-dim">· '+esc(msgDir)+'</span>':'')],
     ['message_length','2 bytes', String(parsed.message_length)]
   ];
   headerFields.forEach((f,i)=>{
-    lines.push(treeLine(2,i===headerFields.length-1,[isLastHeader,false]) + '<span class="n-key">'+f[0]+'</span> <span class="n-type">('+f[1]+')</span> = <span class="n-val">'+f[2]+'</span>');
+    lines.push(treeLine(2,i===headerFields.length-1,[isLastHeader,false]) + '<span class="n-key"><span'+dd('g','-',f[0])+'>'+f[0]+'</span></span> <span class="n-type">('+f[1]+')</span> = <span class="n-val">'+f[2]+'</span>');
   });
 
   lines.push(treeLine(1,isLastParams,[false]) + '<span class="n-key">parameters</span> <span class="n-type">('+totalParams+'개)</span>');
@@ -763,11 +899,12 @@ function renderTree(bytes, parsed, iface){
 
   let schemaHtml = '';
   if(parsed.msgDef){
-    const {chips, extras} = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
-    let out = '스키마 검증 — '+esc(parsed.msgDef.name)+' ('+toHex4(parsed.message_type)+', '+esc(parsed.msgDef.dir)+')\n';
-    for(const c of chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' '+esc(c.text)+' — 필요: '+c.need+' / 실제: '+c.got+'\n';
+    const sv = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
+    const {chips, extras} = sv;
+    let out = '';
+    for(const c of chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+'</span> — 필요: '+c.need+' / 실제: '+c.got+'\n';
     if(extras.length) out += '  <span class="bad">⚠ 스키마에 없는 파라미터:</span> '+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')')).join(', ')+'\n';
-    schemaHtml = '<div class="schemabox"><pre>'+out+'</pre></div>';
+    schemaHtml = '<div class="schemabox'+(state.schemaOpen?'':' closed')+'">'+schemaHead(parsed, iface, sv)+(state.schemaOpen?'<pre>'+out+'</pre>':'')+'</div>';
   }
   $('treePane').innerHTML =
     '<div class="panelabel">텍스트 트리</div>'
@@ -793,7 +930,7 @@ function dashParamValueCell(p, iface){
       const sname = sdef ? sdef.name : '(사전에 없음)';
       const sdecoded = sdef ? decodeValue(sp.value, sdef, iface.errorDefs) : null;
       const sh = hexOf(sp.value, 32);
-      detail += '<tr><td>'+sp.offset+'</td><td>'+toHex4(sp.ptype)+' · len='+sp.plen+'</td><td>'+esc(sname)+'</td><td><span class="valhex">'+(esc(sh.text)||'(empty)')+'</span>'
+      detail += '<tr><td>'+sp.offset+'</td><td>'+toHex4(sp.ptype)+' · len='+sp.plen+'</td><td><span'+(sdef?dd('p',iface.key,sdef.name):'')+'>'+esc(sname)+'</span></td><td><span class="valhex">'+(esc(sh.text)||'(empty)')+'</span>'
         + (sdecoded ? '<br><span class="decoded">'+esc(sdecoded)+'</span>' : '')
         + (sp.lenMismatch ? '<br><span class="flagbad">⚠ 길이 불일치</span>' : '')
         + '</td></tr>';
@@ -817,9 +954,9 @@ function renderDash(bytes, parsed, iface){
   const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
   let html = '<div class="panelabel">대시보드</div>';
   html += '<div class="cards">'
-    + '<div class="card ver"><div class="label">protocol_version</div><div class="value">'+parsed.protocol_version+'</div><div class="sub">0x'+toHex2(parsed.protocol_version)+' · 기대값 0x'+toHex2(iface.protocolVersion)+'</div></div>'
-    + '<div class="card type"><div class="label">message_type</div><div class="value">'+toHex4(parsed.message_type)+'</div><div class="sub">'+esc(msgName)+(msgDir?(' · '+esc(msgDir)):'')+'</div></div>'
-    + '<div class="card len"><div class="label">message_length</div><div class="value">'+parsed.message_length+'</div><div class="sub">payload bytes</div></div>'
+    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+parsed.protocol_version+'</div><div class="sub">0x'+toHex2(parsed.protocol_version)+' · 기대값 0x'+toHex2(iface.protocolVersion)+'</div></div>'
+    + '<div class="card type"><div class="label"><span'+dd('g','-','message_type')+'>message_type</span></div><div class="value">'+toHex4(parsed.message_type)+'</div><div class="sub"><span'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(msgDir?(' · '+esc(msgDir)):'')+(parsed.forced?' · <b style="color:var(--red)">수동 지정</b>':'')+'</div></div>'
+    + '<div class="card len"><div class="label"><span'+dd('g','-','message_length')+'>message_length</span></div><div class="value">'+parsed.message_length+'</div><div class="sub">payload bytes</div></div>'
     + '<div class="card"><div class="label">전체 바이트</div><div class="value">'+parsed.totalBytes+'</div><div class="sub">파라미터 '+parsed.params.filter(p=>!p.incomplete).length+'개</div></div>'
     + '</div>';
 
@@ -834,18 +971,19 @@ function renderDash(bytes, parsed, iface){
     + '</div><div class="bytemap"><div class="bmrow" id="bmrow"></div></div></div>';
 
   if(parsed.msgDef){
-    const {chips, extras} = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
-    html += '<div class="section"><div class="section-title">스키마 검증 — '+esc(parsed.msgDef.name)+' ('+toHex4(parsed.message_type)+', '+esc(parsed.msgDef.dir)+')</div><div class="schema">';
-    for(const c of chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'">'+(c.ok?'✓':'⚠')+' '+esc(c.text)+' <span class="cnt">필요: '+c.need+' · 실제: '+c.got+'</span></span>';
+    const sv = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
+    const {chips, extras} = sv;
+    html += '<div class="section"><div class="section-title">'+schemaHead(parsed, iface, sv)+'</div><div class="schema"'+(state.schemaOpen?'':' hidden')+'>';
+    for(const c of chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+' <span class="cnt">필요: '+c.need+' · 실제: '+c.got+'</span></span>';
     html += '</div>';
-    if(extras.length) html += '<div class="hint" style="color:var(--rose)">스키마에 없는 추가 파라미터: '+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')')).join(', ')+'</div>';
+    if(extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+'>스키마에 없는 추가 파라미터: '+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')')).join(', ')+'</div>';
     html += '</div>';
   }
 
   html += '<div class="section"><div class="section-title">파싱 결과 (TLV)</div><div class="tablewrap"><table><thead><tr><th>Offset</th><th>필드</th><th>이름</th><th>Value / 상세</th></tr></thead><tbody>';
-  html += '<tr class="headerrow" data-seg="hdr"><td>0</td><td><span class="tag ver">ver</span></td><td>protocol_version</td><td>'+parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')</td></tr>';
-  html += '<tr class="headerrow" data-seg="hdr"><td>1</td><td><span class="tag type">type</span></td><td>message_type</td><td>'+toHex4(parsed.message_type)+' <span class="name">'+esc(msgName)+(msgDir?(' · '+esc(msgDir)):'')+'</span></td></tr>';
-  html += '<tr class="headerrow" data-seg="hdr"><td>3</td><td><span class="tag len">len</span></td><td>message_length</td><td>'+parsed.message_length+' bytes</td></tr>';
+  html += '<tr class="headerrow" data-seg="hdr"><td>0</td><td><span class="tag ver">ver</span></td><td><span'+dd('g','-','protocol_version')+'>protocol_version</span></td><td>'+parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')</td></tr>';
+  html += '<tr class="headerrow" data-seg="hdr"><td>1</td><td><span class="tag type">type</span></td><td><span'+dd('g','-','message_type')+'>message_type</span></td><td>'+toHex4(parsed.message_type)+' <span class="name"><span'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(msgDir?(' · '+esc(msgDir)):'')+'</span></td></tr>';
+  html += '<tr class="headerrow" data-seg="hdr"><td>3</td><td><span class="tag len">len</span></td><td><span'+dd('g','-','message_length')+'>message_length</span></td><td>'+parsed.message_length+' bytes</td></tr>';
   for(const p of parsed.params){
     if(p.incomplete){
       html += '<tr class="trailrow"><td>'+p.offset+'</td><td>—</td><td>불완전한 데이터</td><td><span class="valhex">'+esc(hexStr(p.raw))+'</span></td></tr>';
@@ -854,7 +992,7 @@ function renderDash(bytes, parsed, iface){
     const cls = p.idx % 2 === 0 ? 'p0' : 'p1';
     const def = iface.paramDefs[toHex4(p.ptype)];
     html += '<tr class="paramrow '+cls+'" data-seg="param-'+p.idx+'"><td>'+p.offset+'</td><td><span class="tag '+cls+'">TLV #'+p.idx+'</span></td><td>'+toHex4(p.ptype)+' · len='+p.plen
-      + '<span class="name">'+esc(def?def.name:'(사전에 없음)')+(def?(' · '+esc(def.type)):'')+'</span></td><td>'+dashParamValueCell(p, iface)+'</td></tr>';
+      + '<span class="name"><span'+(def?dd('p',iface.key,def.name):'')+'>'+esc(def?def.name:'(사전에 없음)')+'</span>'+(def?(' · '+esc(def.type)):'')+'</span></td><td>'+dashParamValueCell(p, iface)+'</td></tr>';
   }
   if(parsed.trailing && parsed.trailing.length>0){
     const hx = hexOf(parsed.trailing, 48);
@@ -928,7 +1066,7 @@ Store.init();
 
 const state = {
   iface: 'eis_scs', view: 'tree', theme: 'auto',
-  mgmtOpen: true, entries: [], activeId: null, filter: '', result: null
+  mgmtOpen: true, man: {on:false, iface:'eis_scs', msg:'', off:0, noHdr:false}, schemaOpen: true, lang: 'ko', auto: true, detected: null, page: 'analyzer', specIface: null, entries: [], activeId: null, filter: '', result: null
 };
 
 function loadSettings(){
@@ -937,12 +1075,17 @@ function loadSettings(){
   if(['tree','dash','both'].includes(s.view)) state.view = s.view;
   if(['auto','light','dark'].includes(s.theme)) state.theme = s.theme;
   state.mgmtOpen = s.mgmtOpen !== false;
+  state.auto = true;
+  state.schemaOpen = s.schemaOpen !== false;
+  if(s.lang==='en'||s.lang==='ko') state.lang = s.lang;
+  if(s.page==='spec') state.page = 'spec';
+  if(INTERFACES[s.specIface]) state.specIface = s.specIface;
   const ents = Store.get('entries', []);
   state.entries = Array.isArray(ents) ? ents.filter(e=>e && typeof e.id==='string' && typeof e.alias==='string' && typeof e.hex==='string' && INTERFACES[e.iface]) : [];
   return s;
 }
 function saveSettings(){
-  Store.set('settings', {iface: state.iface, view: state.view, theme: state.theme, mgmtOpen: state.mgmtOpen, draft: $('hexInput').value});
+  Store.set('settings', {iface: state.iface, view: state.view, theme: state.theme, mgmtOpen: state.mgmtOpen, schemaOpen: state.schemaOpen, lang: state.lang, auto: state.auto, page: state.page, specIface: state.specIface, draft: $('hexInput').value});
 }
 function saveEntries(){ Store.set('entries', state.entries); }
 
@@ -964,23 +1107,51 @@ function applyView(){
 }
 
 /* ---------- interface / examples ---------- */
-function renderIfaceButtons(){
-  const seg = $('ifaceSeg'); seg.innerHTML = '';
-  for(const key in INTERFACES){
-    const b = document.createElement('button');
-    b.setAttribute('aria-pressed', String(key===state.iface));
-    b.dataset.key = key;
-    b.innerHTML = '<span>'+esc(INTERFACES[key].label)+'</span><span class="sub">'+esc(INTERFACES[key].sub)+'</span>';
-    seg.appendChild(b);
+function detectIface(bytes){
+  if(bytes.length<3) return null;
+  const mt = toHex4((bytes[1]<<8)|bytes[2]);
+  const keys = Object.keys(INTERFACES);
+  const hits = keys.filter(k=>INTERFACES[k].msgDefs[mt]);
+  if(hits.length===1) return {key:hits[0], by:'message_type '+mt};
+  if(hits.length>1){
+    const pv = hits.filter(k=>INTERFACES[k].protocolVersion===bytes[0]);
+    if(pv.length===1) return {key:pv[0], by:'message_type '+mt+' + protocol_version'};
+    if(hits.includes(state.iface)) return {key:state.iface, by:'message_type '+mt+' (여러 인터페이스에 존재)'};
   }
+  const pvm = keys.filter(k=>INTERFACES[k].protocolVersion===bytes[0]);
+  if(pvm.length===1) return {key:pvm[0], by:'protocol_version 0x'+toHex2(bytes[0])+' (message_type 미등록)'};
+  return null;
+}
+function renderIfaceButtons(){
+  const seg = $('ifaceSeg');
+  const d = state.detected;
+  let html;
+  if(state.man.on){
+    const m = manClean(); const mi = INTERFACES[m.iface]; const md = m.msg && mi.msgDefs[m.msg];
+    html = '<div class="detbadge ok"><span class="k">수동 지정</span><b>'+esc(mi.label)+'</b><span class="sub">'+(md?esc(md.name)+' ('+m.msg+') · ':'header의 message_type · ')+'offset '+m.off+(m.noHdr?' · 헤더 없음':'')+'</span></div>';
+  } else if(d){
+    html = '<div class="detbadge ok"><span class="k">자동 감지</span><b>'+esc(INTERFACES[d.key].label)+'</b><span class="sub">'+esc(INTERFACES[d.key].sub)+' · '+esc(d.by)+' 기준</span></div>';
+  } else if(state.hasInput){
+    html = '<div class="detbadge bad"><span class="k">자동 감지 실패</span><span class="sub">message_type을 알 수 없고 protocol_version으로도 구분되지 않습니다. 아래 "수동 파싱"에서 직접 지정하세요.</span></div>';
+  } else {
+    html = '<div class="detbadge"><span class="k">자동 감지</span><span class="sub">hex를 입력하면 message_type으로 EIS / ECMG / EMMG 인터페이스를 자동으로 판별합니다.</span></div>';
+  }
+  seg.innerHTML = html;
+  renderManual();
   const iface = INTERFACES[state.iface];
-  $('ifaceHint').innerHTML = 'protocol_version 기대값 <b>0x'+toHex2(iface.protocolVersion)+'</b> · '+esc(iface.clause);
+  let hint = 'protocol_version 기대값 <b>0x'+toHex2(iface.protocolVersion)+'</b> · '+esc(iface.clause);
+  hint += '<br>점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.';
+  $('ifaceHint').innerHTML = hint;
   $('footerNote').innerHTML = '구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. '
     + 'ETSI TS 103 197 V1.5.1 '+esc(iface.clause)+'의 parameter_type 표, message_type 표(Table 3), error_status 표를 반영했습니다.';
   const sel = $('exampleSel');
   sel.innerHTML = '<option value="">예시 메시지 불러오기…</option>';
-  for(const k in iface.examples){
-    const o = document.createElement('option'); o.value = k; o.textContent = iface.exampleLabels[k] || k; sel.appendChild(o);
+  for(const k in INTERFACES){
+    const grp = document.createElement('optgroup'); grp.label = INTERFACES[k].label;
+    for(const ek in INTERFACES[k].examples){
+      const o = document.createElement('option'); o.value = k+'|'+ek; o.textContent = INTERFACES[k].exampleLabels[ek] || ek; grp.appendChild(o);
+    }
+    sel.appendChild(grp);
   }
 }
 
@@ -994,20 +1165,91 @@ function emptyPanes(msg){
   const m = '<div class="empty">'+esc(msg)+'</div>';
   $('treePane').innerHTML = m; $('dashPane').innerHTML = m;
 }
-function analyze(){
-  const iface = INTERFACES[state.iface];
-  const raw = $('hexInput').value;
-  saveSettings();
-  if(!raw.trim()){ setBanner(null); state.result = null; emptyPanes('인터페이스를 고르고 hex를 입력한 뒤 "분석하기"를 누르세요. 입력 하나로 트리와 대시보드를 함께 볼 수 있습니다.'); return; }
+function manClean(){
+  const m = state.man;
+  return {iface: INTERFACES[m.iface] ? m.iface : 'eis_scs', msg: (typeof m.msg==='string' ? m.msg : ''), off: Math.max(0, Math.min(4096, parseInt(m.off,10)||0)), noHdr: !!m.noHdr};
+}
+function buildParse(rawBytes, man, autoKey){
+  let bytes = Array.from(rawBytes), notes = [], opts = null, iface;
+  if(man){
+    iface = INTERFACES[man.iface];
+    const off = Math.min(man.off, bytes.length);
+    if(off>0){ bytes = bytes.slice(off); notes.push('앞 '+off+' 바이트를 건너뛰고 해석했습니다. 아래 offset은 건너뛴 위치(0)부터 센 값입니다.'); }
+    if(man.noHdr){
+      if(!man.msg || !iface.msgDefs[man.msg]) throw new Error('"헤더 없음" 모드에서는 메시지를 선택해야 합니다.');
+      const n = bytes.length, mt = parseInt(man.msg,16);
+      bytes = [iface.protocolVersion, (mt>>8)&255, mt&255, (n>>8)&255, n&255].concat(bytes);
+      notes.push('헤더 없음 모드: 입력 앞에 가상 header 5바이트(protocol_version 0x'+toHex2(iface.protocolVersion)+', message_type '+man.msg+', message_length '+n+')를 붙여 해석했습니다. offset 0~4는 실제 입력에 없는 가상 값입니다.');
+    } else if(man.msg) opts = {forceMsg: man.msg};
+  } else iface = INTERFACES[autoKey];
+  return {bytes, iface, parsed: parseMessage(bytes, iface, opts), notes};
+}
+function findHeaderCandidates(bytes){
+  const out = [], keys = Object.keys(INTERFACES), max = Math.min(bytes.length-5, 512);
+  for(let off=0; off<=max; off++){
+    const pv = bytes[off], mt = toHex4((bytes[off+1]<<8)|bytes[off+2]);
+    const len = (bytes[off+3]<<8)|bytes[off+4], remain = bytes.length-off-5;
+    if(len>remain) continue;
+    for(const k of keys){
+      const I = INTERFACES[k];
+      if(I.protocolVersion!==pv || !I.msgDefs[mt]) continue;
+      out.push({off, key:k, mt, name:I.msgDefs[mt].name, exact: len===remain});
+    }
+  }
+  out.sort((a,b)=>(b.exact-a.exact)||(a.off-b.off));
+  return out.slice(0,6);
+}
+function renderManual(){
+  const box = $('manualBox'); if(!box) return;
+  const m = manClean();
+  const ifs = $('manIface');
+  if(!ifs.options.length) ifs.innerHTML = Object.keys(INTERFACES).map(k=>'<option value="'+k+'">'+esc(INTERFACES[k].label)+'</option>').join('');
+  ifs.value = m.iface;
+  const ms = $('manMsg'), want = m.iface+'|'+Object.keys(INTERFACES[m.iface].msgDefs).length;
+  if(ms.dataset.for !== want){
+    ms.innerHTML = '<option value="">(header의 message_type 사용)</option>'
+      + Object.keys(INTERFACES[m.iface].msgDefs).map(id=>'<option value="'+id+'">'+esc(INTERFACES[m.iface].msgDefs[id].name)+' ('+id+')</option>').join('');
+    ms.dataset.for = want;
+  }
+  ms.value = m.msg;
+  $('manOn').checked = !!state.man.on; $('manNoHdr').checked = m.noHdr;
+  if(document.activeElement !== $('manOff')) $('manOff').value = String(m.off);
+  const failed = state.hasInput && !state.detected && !state.man.on;
+  $('manState').textContent = state.man.on ? '· 켜짐' : (failed ? '· ⚠ 자동 감지 실패' : '');
+  if(failed) box.open = true;
+  // header candidates (only when something looks off)
+  let cands = [];
   try{
-    const bytes = normalizeHex(raw);
-    const parsed = parseMessage(bytes, iface);
-    state.result = {bytes, parsed, iface};
-    setBanner(parsed.warnings.length ? 'warn' : null, parsed.warnings.map(w=>'⚠ '+w).join('\n'));
-    renderTree(bytes, parsed, iface);
-    renderDash(bytes, parsed, iface);
+    if(state.hasInput){
+      const raw = normalizeHex($('hexInput').value);
+      const r = state.result && state.result.parsed;
+      const suspect = failed || state.man.on || !r || !r.msgDef || (r.message_length + 5 !== r.totalBytes);
+      if(suspect) cands = findHeaderCandidates(Array.from(raw));
+    }
+  }catch(e){}
+  $('manCands').innerHTML = cands.length
+    ? '<div class="candt">header 후보 위치</div>'+cands.map((c,i)=>'<button type="button" data-cand="'+i+'"><b>offset '+c.off+'</b><span>'+esc(INTERFACES[c.key].label)+' · '+esc(c.name)+'</span><span class="mono">'+c.mt+'</span>'+(c.exact?'<span class="good">message_length 일치</span>':'<span class="mono">길이 이하</span>')+'</button>').join('')
+    : (state.hasInput && (failed||state.man.on) ? '<div class="hint">header로 보이는 위치를 찾지 못했습니다. 인터페이스와 메시지를 직접 고르고, 앞부분 header가 없다면 "헤더 없음"을 켜 보세요.</div>' : '');
+  box._cands = cands;
+}
+function analyze(){
+  const raw = $('hexInput').value;
+  if(!raw.trim()){ state.detected = null; state.hasInput = false; state.result = null; renderIfaceButtons(); saveSettings(); setBanner(null); emptyPanes('hex를 입력한 뒤 "분석하기"를 누르세요. 인터페이스는 message_type으로 자동 감지되며, 입력 하나로 트리와 대시보드를 함께 볼 수 있습니다.'); return; }
+  try{
+    const bytes0 = normalizeHex(raw);
+    state.hasInput = true;
+    if(state.man.on){ state.detected = null; state.iface = manClean().iface; }
+    else { state.detected = detectIface(bytes0); if(state.detected) state.iface = state.detected.key; }
+    const r = buildParse(bytes0, state.man.on ? manClean() : null, state.iface);
+    state.result = {bytes: r.bytes, parsed: r.parsed, iface: r.iface};
+    renderIfaceButtons(); updateDirty(); saveSettings();
+    const lines = r.notes.map(w=>'※ '+w).concat(r.parsed.warnings.map(w=>'⚠ '+w));
+    setBanner(lines.length ? 'warn' : null, lines.join('\n'));
+    renderTree(r.bytes, r.parsed, r.iface);
+    renderDash(r.bytes, r.parsed, r.iface);
   }catch(e){
-    state.result = null;
+    state.result = null; saveSettings();
+    try{ renderIfaceButtons(); }catch(_){}
     setBanner('error', '✕ '+e.message);
     emptyPanes('입력을 확인한 뒤 다시 시도하세요.');
   }
@@ -1055,7 +1297,7 @@ function saveNew(){
   if(!alias){ alias = autoAlias(); }
   else if(aliasTaken(alias, null)){ flash('saveMsg','이미 있는 별칭입니다. 다른 별칭을 쓰거나 목록에서 불러와 "덮어쓰기"를 누르세요.','err'); return; }
   const now = Date.now();
-  const entry = {id: uid(), alias, iface: state.iface, hex, createdAt: now, updatedAt: now};
+  const entry = {id: uid(), alias, iface: state.iface, hex, man: state.man.on ? manClean() : null, createdAt: now, updatedAt: now};
   state.entries.push(entry);
   state.activeId = entry.id;
   $('aliasInput').value = alias;
@@ -1070,7 +1312,7 @@ function overwrite(){
   if(!hex){ flash('saveMsg','입력이 비어 있어 덮어쓸 수 없습니다.','err'); return; }
   let alias = $('aliasInput').value.trim() || e.alias;
   if(aliasTaken(alias, e.id)){ flash('saveMsg','이미 있는 별칭입니다.','err'); return; }
-  e.alias = alias; e.hex = hex; e.iface = state.iface; e.updatedAt = Date.now();
+  e.alias = alias; e.hex = hex; e.iface = state.iface; e.man = state.man.on ? manClean() : null; e.updatedAt = Date.now();
   $('aliasInput').value = alias;
   saveEntries(); renderList(); updateDirty();
   flash('saveMsg','수정했습니다: '+alias,'ok');
@@ -1079,6 +1321,7 @@ function overwrite(){
 function loadEntry(id){
   const e = findEntry(id); if(!e) return;
   state.activeId = id; state.iface = e.iface;
+  state.man = e.man ? Object.assign({on:true}, e.man) : {on:false, iface:e.iface, msg:'', off:0, noHdr:false};
   renderIfaceButtons();
   $('hexInput').value = e.hex;
   $('aliasInput').value = e.alias;
@@ -1105,15 +1348,16 @@ function updateDirty(){
   $('overwriteBtn').disabled = !e;
   const mark = $('dirtyMark');
   if(!e){ mark.textContent = ''; return; }
-  const dirty = e.hex !== cleanHex($('hexInput').value) || e.iface !== state.iface || e.alias !== $('aliasInput').value.trim();
+  const dirty = e.hex !== cleanHex($('hexInput').value) || e.iface !== state.iface || e.alias !== $('aliasInput').value.trim()
+    || JSON.stringify(e.man||null) !== JSON.stringify(state.man.on ? manClean() : null);
   mark.textContent = dirty ? '● 저장본과 다름' : '';
 }
 
 function quickInfo(e){
   try{
     const bytes = normalizeHex(e.hex);
-    const p = parseMessage(bytes, INTERFACES[e.iface]);
-    return (p.msgDef ? p.msgDef.name : '알 수 없는 type') + ' · ' + bytes.length + 'B';
+    const r = buildParse(bytes, e.man || null, e.iface);
+    return (e.man ? '수동 · ' : '') + (r.parsed.msgDef ? r.parsed.msgDef.name : '알 수 없는 type') + ' · ' + bytes.length + 'B';
   }catch(err){ return '해석 불가'; }
 }
 function fmtDate(ts){
@@ -1153,7 +1397,12 @@ function importJson(text){
     const dup = state.entries.find(e=>e.alias.toLowerCase()===base.toLowerCase() && e.hex===hex && e.iface===r.iface);
     if(dup){ skipped++; continue; }
     const now = Date.now();
-    state.entries.push({id: uid(), alias: uniqueAlias(base, null), iface: r.iface, hex,
+    let man = null;
+    if(r.man && typeof r.man==='object' && INTERFACES[r.man.iface]){
+      const mm = (typeof r.man.msg==='string' && INTERFACES[r.man.iface].msgDefs[r.man.msg]) ? r.man.msg : '';
+      man = {iface: r.man.iface, msg: mm, off: Math.max(0, Math.min(4096, parseInt(r.man.off,10)||0)), noHdr: !!r.man.noHdr};
+    }
+    state.entries.push({id: uid(), alias: uniqueAlias(base, null), iface: r.iface, hex, man,
       createdAt: Number.isFinite(r.createdAt)?r.createdAt:now, updatedAt: Number.isFinite(r.updatedAt)?r.updatedAt:now});
     added++;
   }
@@ -1172,15 +1421,14 @@ $('themeSeg').addEventListener('click', ev=>{
   const b = ev.target.closest('button[data-theme]'); if(!b) return;
   state.theme = b.dataset.theme; applyTheme(); saveSettings();
 });
-$('ifaceSeg').addEventListener('click', ev=>{
-  const b = ev.target.closest('button[data-key]'); if(!b || b.dataset.key===state.iface) return;
-  state.iface = b.dataset.key; renderIfaceButtons(); updateDirty(); analyze();
-});
 $('exampleSel').addEventListener('change', ev=>{
-  const k = ev.target.value; if(!k) return;
+  const v = ev.target.value; if(!v) return;
+  const [ik, k] = v.split('|');
+  if(!INTERFACES[ik] || !INTERFACES[ik].examples[k]) return;
   state.activeId = null; $('aliasInput').value = '';
-  $('hexInput').value = INTERFACES[state.iface].examples[k];
-  analyze(); renderList(); updateDirty();
+  state.iface = ik; state.man.on = false;
+  $('hexInput').value = INTERFACES[ik].examples[k];
+  renderIfaceButtons(); analyze(); renderList(); updateDirty();
 });
 $('parseBtn').addEventListener('click', analyze);
 $('hexInput').addEventListener('keydown', ev=>{ if((ev.ctrlKey||ev.metaKey) && ev.key==='Enter'){ ev.preventDefault(); analyze(); } });
@@ -1188,7 +1436,22 @@ $('hexInput').addEventListener('input', updateDirty);
 $('aliasInput').addEventListener('input', updateDirty);
 $('clearBtn').addEventListener('click', ()=>{
   $('hexInput').value=''; $('aliasInput').value=''; $('exampleSel').value='';
-  state.activeId = null; analyze(); renderList(); updateDirty();
+  state.activeId = null; state.man.on = false; state.man.off = 0; state.man.msg = ''; state.man.noHdr = false; analyze(); renderList(); updateDirty();
+});
+function manChanged(auto){
+  if(auto) state.man.on = true;
+  if(state.man.on && !INTERFACES[state.man.iface]) state.man.iface = state.iface;
+  analyze();
+}
+$('manOn').addEventListener('change', ev=>{ state.man.on = ev.target.checked; if(state.man.on) state.man.iface = state.iface; analyze(); });
+$('manIface').addEventListener('change', ev=>{ state.man.iface = ev.target.value; state.man.msg = ''; manChanged(true); });
+$('manMsg').addEventListener('change', ev=>{ state.man.msg = ev.target.value; manChanged(true); });
+$('manOff').addEventListener('input', ev=>{ state.man.off = ev.target.value; manChanged(true); });
+$('manNoHdr').addEventListener('change', ev=>{ state.man.noHdr = ev.target.checked; manChanged(true); });
+$('manCands').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-cand]'); if(!b) return;
+  const c = ($('manualBox')._cands||[])[+b.dataset.cand]; if(!c) return;
+  state.man = {on:true, iface:c.key, msg:'', off:c.off, noHdr:false}; analyze();
 });
 $('mgmtToggle').addEventListener('click', ()=>{ state.mgmtOpen = !state.mgmtOpen; applyMgmt(); saveSettings(); });
 $('saveNewBtn').addEventListener('click', saveNew);
@@ -1228,6 +1491,288 @@ $('importBtn').addEventListener('click', ()=>{
   catch(e){ flash('backupMsg', e.message, 'err'); }
 });
 
+
+/* =========================================================================
+   Spec documentation: popover (analyzer) + built-in spec page
+   Source text: ETSI TS 103 197 V1.5.1 (2008-10), English original excerpts
+   ========================================================================= */
+function textHtml(txt){
+  if(!txt) return '<div class="doctext empty">이 항목에 대한 스펙 설명 문단이 없습니다.</div>';
+  let html = '', inList = false;
+  for(const line of txt.split('\n')){
+    if(line.startsWith('• ')){ if(!inList){ html += '<ul>'; inList = true; } html += '<li>'+esc(line.slice(2))+'</li>'; continue; }
+    if(inList){ html += '</ul>'; inList = false; }
+    html += '<p'+(/^NOTE\b/.test(line)?' class="note"':'')+'>'+esc(line)+'</p>';
+  }
+  if(inList) html += '</ul>';
+  return '<div class="doctext">'+html+'</div>';
+}
+function specText(kind, key, name){
+  const ln = String(name).toLowerCase();
+  if(kind==='g') return (state.lang==='ko' && GENERIC_DOCS_KO[ln]) || GENERIC_DOCS[ln] || '';
+  const bucket = kind==='p' ? 'params' : 'msgs';
+  return (state.lang==='ko' && SPEC_DOCS_KO[key] && SPEC_DOCS_KO[key][bucket][ln]) || SPEC_DOCS[key][bucket][ln] || '';
+}
+function secView(key, sec){
+  if(state.lang==='ko'){ const k = SPEC_DOCS_KO[key].sections[sec.clause]; if(k) return {clause:sec.clause, title:k.title, text:k.text}; }
+  return sec;
+}
+function findParamDef(key, name){
+  const ln = String(name).toLowerCase();
+  for(const id in INTERFACES[key].paramDefs){ const d = INTERFACES[key].paramDefs[id]; if(d.name.toLowerCase()===ln) return {id, def:d}; }
+  return null;
+}
+function findMsgDef(key, name){
+  const ln = String(name).toLowerCase();
+  for(const id in INTERFACES[key].msgDefs){ const d = INTERFACES[key].msgDefs[id]; if(d.name.toLowerCase()===ln) return {id, def:d}; }
+  return null;
+}
+function msgsUsingParam(key, id){
+  const out = [];
+  for(const mid in INTERFACES[key].msgDefs){
+    const md = INTERFACES[key].msgDefs[mid];
+    const hit = md.schema.find(x=>x[0].toLowerCase()===id.toLowerCase());
+    if(hit) out.push({mid, name: md.name, spec: hit[1]});
+  }
+  return out;
+}
+function docParts(kind, key, name){
+  const ln = String(name).toLowerCase();
+  if(kind==='g') return {title:name, sub:'공통 헤더/TLV 필드', text:specText('g','-',name), extra:''};
+  if(kind==='p'){
+    const f = findParamDef(key, name);
+    const iface = INTERFACES[key];
+    let sub = iface.label+(f?' · T:'+f.id+' · '+f.def.type+' · '+(f.def.len?f.def.len+' bytes':'가변 길이'):'');
+    let extra = '';
+    if(f){
+      const used = msgsUsingParam(key, f.id);
+      if(used.length) extra = '<div class="usedin">사용 메시지: '+used.map(u=>'<code>'+esc(u.name)+'</code> ('+esc(u.spec)+')').join(', ')+'</div>';
+    }
+    return {title:(f?f.def.name:name), sub, text:specText('p',key,name), extra};
+  }
+  const f = findMsgDef(key, name);
+  const iface = INTERFACES[key];
+  let extra = '';
+  if(f){
+    extra = '<div class="usedin">파라미터: '+f.def.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; return '<code>'+esc(pd?pd.name:x[0])+'</code> ('+esc(x[1])+')'; }).join(', ')+'</div>';
+  }
+  return {title:(f?f.def.name:name), sub: iface.label+(f?' · '+f.id+' · '+f.def.dir:''), text:specText('m',key,name), extra};
+}
+
+const pop = { el:null, pinned:false, target:null, showT:null, hideT:null };
+function popEl(){ return pop.el || (pop.el = $('docPop')); }
+function popPlace(target){
+  const el = popEl(); const r = target.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  el.style.left = '0px'; el.style.top = '0px';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.min(Math.max(12, r.left), vw - w - 12);
+  let top = r.bottom + 8;
+  if(top + h > vh - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+  top = Math.max(8, Math.min(top, vh - h - 8));
+  el.style.left = left+'px'; el.style.top = top+'px';
+}
+function popShow(target, pinned){
+  const [kind, key, ...rest] = target.dataset.doc.split(':'); const name = rest.join(':');
+  const p = docParts(kind, key, name);
+  const el = popEl();
+  el.innerHTML = '<h5><span>'+esc(p.title)+'</span><span class="mono">'+esc(p.sub)+'</span>'+(pinned?'<span class="pin" style="margin-left:auto">고정됨 · Esc/바깥 클릭으로 닫기</span>':'')+'</h5>'
+    + textHtml(p.text) + p.extra
+    + '<div class="more"><button type="button" data-open-spec="'+esc(kind+':'+key+':'+name)+'">스펙 페이지에서 보기 →</button>'
+    + '<button type="button" data-set-lang="'+(state.lang==='ko'?'en':'ko')+'">'+(state.lang==='ko'?'English 원문 보기':'한국어 보기')+'</button>'
+    + '<span class="mono">ETSI TS 103 197 V1.5.1'+(state.lang==='ko'?' 번역':' 원문 발췌')+'</span></div>';
+  el.hidden = false; pop.target = target; pop.pinned = !!pinned;
+  popPlace(target);
+}
+function popHide(force){
+  if(pop.pinned && !force) return;
+  clearTimeout(pop.showT); clearTimeout(pop.hideT);
+  const el = popEl(); el.hidden = true; pop.pinned = false; pop.target = null;
+}
+document.addEventListener('mouseover', ev=>{
+  const t = ev.target.closest && ev.target.closest('[data-doc]');
+  if(t){
+    clearTimeout(pop.hideT);
+    if(pop.pinned || pop.target===t) return;
+    clearTimeout(pop.showT); pop.showT = setTimeout(()=>popShow(t,false), 280);
+  } else if(ev.target.closest && ev.target.closest('#docPop')){
+    clearTimeout(pop.hideT);
+  }
+});
+document.addEventListener('mouseout', ev=>{
+  const t = ev.target.closest && (ev.target.closest('[data-doc]') || ev.target.closest('#docPop'));
+  if(!t) return;
+  clearTimeout(pop.showT);
+  if(!pop.pinned){ clearTimeout(pop.hideT); pop.hideT = setTimeout(()=>popHide(false), 220); }
+});
+document.addEventListener('click', ev=>{
+  const open = ev.target.closest && ev.target.closest('[data-open-spec]');
+  if(open){ const [k, key, ...r] = open.dataset.openSpec.split(':'); popHide(true); openSpec(k, key, r.join(':')); return; }
+  const lg = ev.target.closest && ev.target.closest('[data-set-lang]');
+  if(lg){ setLang(lg.dataset.setLang); return; }
+  if(ev.target.closest && ev.target.closest('#docPop')) return;
+  const t = ev.target.closest && ev.target.closest('[data-doc]');
+  if(t){
+    clearTimeout(pop.showT);
+    if(pop.pinned && pop.target===t){ popHide(true); return; }
+    popShow(t, true); return;
+  }
+  popHide(true);
+});
+document.addEventListener('keydown', ev=>{
+  if(ev.key==='Escape') popHide(true);
+  if(ev.key==='Enter' && ev.target.matches && ev.target.matches('[data-doc]')){ ev.preventDefault(); ev.target.click(); }
+});
+window.addEventListener('scroll', ()=>{ if(pop.target && !pop.el.hidden) popPlace(pop.target); }, true);
+window.addEventListener('resize', ()=>popHide(true));
+
+/* ---------- spec page ---------- */
+function setLang(l){
+  if(l!=='ko' && l!=='en') return;
+  state.lang = l; saveSettings();
+  if(pop.target && !$('docPop').hidden) popShow(pop.target, pop.pinned);
+  if(state.page==='spec'){ const y = window.scrollY; renderSpec(); applySpecFilter(); window.scrollTo(0,y); }
+}
+function spId(kind, key, name){ return 'sp-'+kind+'-'+key+'-'+String(name).toLowerCase().replace(/[^a-z0-9_]+/g,'_'); }
+function renderSpec(){
+  const key = state.specIface && INTERFACES[state.specIface] ? state.specIface : state.iface;
+  state.specIface = key;
+  const iface = INTERFACES[key], docs = SPEC_DOCS[key];
+  let h = '';
+  h += '<div class="sp-bar"><div class="seg" id="specIfaceSeg" role="group" aria-label="인터페이스">'
+    + Object.keys(INTERFACES).map(k=>'<button data-sk="'+k+'" aria-pressed="'+(k===key)+'">'+esc(INTERFACES[k].label)+'</button>').join('')
+    + '</div><div class="seg" id="specLangSeg" role="group" aria-label="언어">'
+    + '<button data-lang="ko" aria-pressed="'+(state.lang==='ko')+'">한국어</button><button data-lang="en" aria-pressed="'+(state.lang==='en')+'">English</button></div>'
+    + '<div class="grow"><input type="text" id="specFilter" placeholder="스펙 내 검색 (메시지·파라미터·설명 본문)" aria-label="스펙 검색"></div></div>';
+  h += '<div class="sp-nav"><a href="#sp-overview">개요</a><a href="#sp-messages">메시지</a><a href="#sp-params">파라미터</a><a href="#sp-errors">에러 코드</a><a href="#sp-excerpts">원문 발췌</a></div>';
+
+  // overview
+  h += '<div class="sp-sec" id="sp-overview"><h3>개요</h3><div class="spbox">'
+    + '<p style="margin:0 0 8px"><b>'+esc(iface.label)+'</b> · '+esc(iface.clause)+' · protocol_version <code>0x'+toHex2(iface.protocolVersion)+'</code></p>'
+    + '<table class="sptable"><thead><tr><th>필드</th><th>크기</th><th>설명</th></tr></thead><tbody>'
+    + ['protocol_version|1 byte','message_type|2 bytes','message_length|2 bytes','parameter_type|2 bytes','parameter_length|2 bytes','parameter_value|parameter_length bytes'].map(x=>{
+        const [n, sz] = x.split('|'); const first = specText('g','-',n).split('\n')[0];
+        return '<tr data-sp-text="'+esc((n+' '+first).toLowerCase())+'"><td class="mono"><span'+dd('g','-',n)+'>'+n+'</span></td><td class="mono">'+sz+'</td><td>'+esc(first)+'</td></tr>';
+      }).join('')
+    + '</tbody></table>'
+    + '<div class="spnote">메시지 = <code>[protocol_version][message_type][message_length][ (parameter_type, parameter_length, parameter_value) × N ]</code>. 2바이트 이상 값은 big-endian(MSB 먼저), Boolean TRUE=0x01 / FALSE=0x00. 파라미터는 순서 무관, 모르는 message_type·parameter_type은 수신측이 무시합니다.</div>'
+    + '<h4 style="margin:14px 0 6px;font-size:13px">protocol_version 값 (Table 2)</h4>'
+    + '<table class="sptable"><thead><tr><th>인터페이스</th><th>값</th></tr></thead><tbody>'
+    + '<tr><td>ECMG ⇔ SCS</td><td class="mono">0x03</td></tr><tr><td>EMMG ⇔ MUX</td><td class="mono">0x03</td></tr><tr><td>(P)SIG ⇔ MUX</td><td class="mono">0x04</td></tr><tr><td>EIS ⇔ SCS</td><td class="mono">0x04</td></tr></tbody></table>'
+    + '<div class="spnote">0x05는 ECMG/EMMG의 “IP Datacasting over DVB-H” 전용(annex N)이며 이 도구의 스키마 범위 밖입니다.</div>'
+    + '<h4 style="margin:14px 0 6px;font-size:13px">message_type 대역과 자동 감지 규칙</h4>'
+    + autoDetectTable()
+    + '</div></div>';
+
+  // messages
+  const mids = Object.keys(iface.msgDefs);
+  h += '<div class="sp-sec" id="sp-messages"><h3>메시지 <span class="cnt">'+mids.length+'</span></h3>';
+  for(const mid of mids){
+    const md = iface.msgDefs[mid]; const ln = md.name.toLowerCase();
+    const txt = specText('m', key, md.name);
+    h += '<div class="spitem" id="'+spId('m',key,md.name)+'" data-sp-text="'+esc((md.name+' '+mid+' '+md.dir+' '+txt).toLowerCase())+'">'
+      + '<h4><span>'+esc(md.name)+'</span><span class="tag">'+mid+'</span><span class="dim">'+esc(md.dir)+'</span></h4>'
+      + '<table class="sptable"><thead><tr><th>파라미터</th><th>T</th><th>개수</th></tr></thead><tbody>'
+      + md.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; const nm = pd?pd.name:x[0];
+          return '<tr><td>'+(pd && docs.params[nm.toLowerCase()] ? '<a data-goto="p:'+key+':'+esc(nm)+'">'+esc(nm)+'</a>' : esc(nm))+'</td><td class="mono">'+x[0]+'</td><td>'+esc(countLabel(x[1]))+' <span class="mono">('+esc(x[1])+')</span></td></tr>'; }).join('')
+      + '</tbody></table>'
+      + textHtml(txt) + '</div>';
+  }
+  h += '</div>';
+
+  // parameters
+  const pids = Object.keys(iface.paramDefs);
+  h += '<div class="sp-sec" id="sp-params"><h3>파라미터 <span class="cnt">'+pids.length+'</span></h3>';
+  for(const pid of pids){
+    const pd = iface.paramDefs[pid]; const ln = pd.name.toLowerCase();
+    const txt = specText('p', key, pd.name);
+    const used = msgsUsingParam(key, pid);
+    h += '<div class="spitem" id="'+spId('p',key,pd.name)+'" data-sp-text="'+esc((pd.name+' '+pid+' '+pd.type+' '+txt).toLowerCase())+'">'
+      + '<h4><span>'+esc(pd.name)+'</span><span class="tag">T:'+pid+'</span><span class="dim">'+esc(pd.type)+' · '+(pd.len?pd.len+' bytes':'가변 길이')+'</span></h4>'
+      + textHtml(txt)
+      + (used.length ? '<div class="usedin">사용 메시지: '+used.map(u=>'<a class="lnk" data-goto="m:'+key+':'+esc(u.name)+'">'+esc(u.name)+'</a> ('+esc(u.spec)+')').join(', ')+'</div>' : '')
+      + '</div>';
+  }
+  h += '</div>';
+
+  // errors
+  const ecodes = Object.keys(iface.errorDefs);
+  h += '<div class="sp-sec" id="sp-errors"><h3>에러 코드 (error_status) <span class="cnt">'+ecodes.length+'</span></h3><div class="spbox">'
+    + '<table class="sptable"><thead><tr><th>값</th><th>의미</th></tr></thead><tbody>'
+    + ecodes.map(c=>'<tr data-sp-text="'+esc((toHex4(+c)+' '+iface.errorDefs[c]).toLowerCase())+'"><td class="mono">'+toHex4(+c)+'</td><td>'+esc(iface.errorDefs[c])+'</td></tr>').join('')
+    + '</tbody></table><div class="spnote">표에 없는 값은 스펙상 DVB reserved 또는 사용자/CA 시스템 정의 영역입니다. (0x7000 이상은 별도 정의, 0x8000–0xFFFF 사용자 정의)</div></div></div>';
+
+  // excerpts
+  const secs = docs.sections.map(x=>secView(key, x)).filter(x=>x.text);
+  h += '<div class="sp-sec" id="sp-excerpts"><h3>원문 발췌 — 인터페이스 원칙·절차 <span class="cnt">'+secs.length+'</span></h3><div class="spbox">'
+    + secs.map(x=>'<details data-sp-text="'+esc((x.clause+' '+x.title+' '+x.text).toLowerCase())+'"><summary><span class="mono">'+esc(x.clause)+'</span> '+esc(x.title)+'</summary>'+textHtml(x.text)+'</details>').join('')
+    + '</div>'+(state.lang==='ko'
+      ? '<div class="spnote">위 설명은 ETSI TS 103 197 V1.5.1 (2008-10) 원문(영어)을 한국어로 옮긴 것입니다. AC, stream, channel 등 기술 용어는 번역하지 않고 영어 그대로 두었습니다. 표·그림은 생략되어 있고 번역 과정에서 뉘앙스가 달라질 수 있으니, 정확한 규정은 상단의 English 보기로 원문을 확인하세요. © ETSI.</div>'
+      : '<div class="spnote">The text above is an excerpt of the English original of ETSI TS 103 197 V1.5.1 (2008-10). Tables and figures are omitted; check the original document for the normative text. © ETSI.</div>')+'</div>';
+  h += '<div class="spempty" id="specNoHit" hidden>검색 결과가 없습니다.</div>';
+  $('specPage').innerHTML = h;
+}
+function autoDetectTable(){
+  const groups = {};
+  for(const k in INTERFACES) for(const mid in INTERFACES[k].msgDefs){
+    const v = parseInt(mid,16), g = k+'|'+(v>>4);
+    (groups[g] = groups[g] || {key:k, ids:[], names:[]}); groups[g].ids.push(v); groups[g].names.push(INTERFACES[k].msgDefs[mid].name);
+  }
+  const rows = Object.values(groups).sort((a,b)=>Math.min(...a.ids)-Math.min(...b.ids));
+  return '<table class="sptable"><thead><tr><th>message_type 범위</th><th>인터페이스</th><th>메시지</th></tr></thead><tbody>'
+    + rows.map(g=>{ const lo = Math.min(...g.ids), hi = Math.max(...g.ids);
+        return '<tr><td class="mono">'+toHex4(lo)+(hi!==lo?' – '+toHex4(hi):'')+'</td><td>'+esc(INTERFACES[g.key].label)+'</td><td>'+g.names.map(n=>esc(n)).join(', ')+'</td></tr>'; }).join('')
+    + '</tbody></table><div class="spnote">message_type 값은 세 인터페이스 사이에 겹치지 않아(Table 3) 값만으로 인터페이스를 판별합니다. 목록에 없는 값이면 protocol_version이 0x04일 때 EIS ⇔ SCS로 보고, 0x03은 ECMG/EMMG를 구분할 수 없어 현재 선택을 유지합니다.</div>';
+}
+function applySpecFilter(){
+  const q = ($('specFilter') ? $('specFilter').value : '').trim().toLowerCase();
+  let hits = 0;
+  document.querySelectorAll('#specPage [data-sp-text]').forEach(el=>{
+    const ok = !q || el.dataset.spText.includes(q);
+    el.hidden = !ok; if(ok) hits++;
+  });
+  if(q) document.querySelectorAll('#specPage details[data-sp-text]').forEach(d=>{ if(!d.hidden) d.open = true; });
+  const nh = $('specNoHit'); if(nh) nh.hidden = !q || hits>0;
+}
+function applyPage(){
+  const spec = state.page==='spec';
+  document.body.dataset.page = state.page;
+  $('analyzerPage').hidden = spec; $('specPage').hidden = !spec;
+  $('pageSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.page===state.page)));
+  if(spec){ if(!$('specPage').firstChild || state.specRendered!==state.specIface) { renderSpec(); state.specRendered = state.specIface; } }
+}
+function openSpec(kind, key, name){
+  if(!INTERFACES[key]) key = state.specIface || state.iface;
+  state.page = 'spec'; state.specIface = key; state.specRendered = null;
+  popHide(true); applyPage(); saveSettings();
+  let id;
+  if(kind==='g') id = 'sp-overview'; else id = spId(kind, key, name);
+  const el = document.getElementById(id);
+  if(el){
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+    el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1800);
+  }
+}
+$('pageSeg').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-page]'); if(!b) return;
+  state.page = b.dataset.page;
+  if(state.page==='spec' && state.specIface !== state.iface && !state.specVisited){ state.specIface = state.iface; }
+  state.specVisited = true;
+  state.specRendered = null; applyPage(); saveSettings();
+  window.scrollTo(0,0);
+});
+$('specPage').addEventListener('click', ev=>{
+  const lb = ev.target.closest('button[data-lang]');
+  if(lb){ setLang(lb.dataset.lang); return; }
+  const sk = ev.target.closest('button[data-sk]');
+  if(sk){ state.specIface = sk.dataset.sk; state.specRendered = null; applyPage(); saveSettings(); return; }
+  const go = ev.target.closest('[data-goto]');
+  if(go){ const [k, key, ...r] = go.dataset.goto.split(':'); openSpec(k, key, r.join(':')); return; }
+  const a = ev.target.closest('.sp-nav a');
+  if(a){ ev.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); }
+});
+$('specPage').addEventListener('input', ev=>{ if(ev.target.id==='specFilter') applySpecFilter(); });
+
 /* ---------- boot ---------- */
 (function boot(){
   const s = loadSettings();
@@ -1239,6 +1784,8 @@ $('importBtn').addEventListener('click', ()=>{
   $('hexInput').value = draft.trim() ? draft : INTERFACES[state.iface].examples[state.iface==='eis_scs' ? 'scg_provision' : Object.keys(INTERFACES[state.iface].examples)[0]];
   updateDirty();
   analyze();
+  if(state.page==='spec') state.specVisited = true;
+  applyPage();
 })();
 </script>
 </body>
