@@ -229,6 +229,7 @@
   .treewrap .head{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel2);
     font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;}
   pre#tree{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.6px;line-height:1.75;white-space:pre;overflow-x:auto;}
+  .xmlpre{margin:0;padding:12px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre;overflow-x:auto;max-height:340px;overflow-y:auto;}
   .n-key{color:var(--text);} .n-tag{color:var(--blue);font-weight:600;} .n-type{color:var(--muted);}
   .n-val{color:var(--green);font-weight:700;} .n-hex{color:var(--amber);} .n-bad{color:var(--red);font-weight:700;} .n-dim{color:var(--muted-dim);}
   .schemabox{margin-top:12px;font-family:var(--mono);font-size:12px;line-height:1.9;}
@@ -644,6 +645,24 @@ const SPEC_DOCS_KO = {"ecmg_scs":{"params":{"ac_delay_start":"Access Criteria(AC
 const GENERIC_DOCS = {"protocol_version":"An 8 bit field identifying the protocol version. It shall have the value according to table 2.\n• ECMG ⇔ SCS: 0x03\n• EMMG ⇔ MUX: 0x03\n• (P)SIG ⇔ MUX: 0x04\n• EIS ⇔ SCS: 0x04\nNOTE: Protocol version 0x05 on the ECMG ⇔ SCS and EMMG ⇔ MUX interface is specifically for use with \"IP Datacasting over DVB-H\" and is described in annex N.","message_type":"16-bit field identifying the type of the message. The list of message type values is defined in table 3. Unknown message types shall be ignored by the receiving entity.","message_length":"16-bit field specifies the number of bytes in the message immediately following the message_length field.","parameter_type":"16-bit field specifies the type of the following parameter. The list of parameter type values is defined in the interface specific clauses of the present document. Unknown parameters shall be ignored by the receiving entity. The data associated with that parameter will be discarded and the remaining message processed.","parameter_length":"16-bit field specifies the number of bytes of the following parameter_value field.","parameter_value":"variable length field specifies the actual value of the parameter. Its semantics is specific to the parameter type value.\nNOTE 1: For parameters with a size two or more bytes the first byte to be transmitted will be the most significant byte.\nNOTE 2: Parameters do not need to be ordered within the generic message.\nNOTE 3: The Boolean value \"TRUE\" is represented with the byte value 0x01, while the Boolean value \"FALSE\" is represented with the byte value 0x00."};
 const GENERIC_DOCS_KO = {"protocol_version":"protocol version을 식별하는 8 bit field이다. 값은 table 2를 따라야 한다.\n• ECMG ⇔ SCS: 0x03\n• EMMG ⇔ MUX: 0x03\n• (P)SIG ⇔ MUX: 0x04\n• EIS ⇔ SCS: 0x04\nNOTE: ECMG ⇔ SCS 및 EMMG ⇔ MUX interface의 protocol version 0x05는 \"IP Datacasting over DVB-H\" 전용이며 annex N에 기술되어 있다.","message_type":"message의 type을 식별하는 16-bit field이다. message type 값의 목록은 table 3에 정의되어 있다. 알 수 없는 message type은 수신측이 무시해야 한다.","message_length":"message_length field 바로 뒤에 이어지는 message의 byte 수를 나타내는 16-bit field이다.","parameter_type":"뒤따르는 parameter의 type을 나타내는 16-bit field이다. parameter type 값의 목록은 이 문서의 interface별 clause에 정의되어 있다. 알 수 없는 parameter는 수신측이 무시해야 한다. 그 parameter와 관련된 data는 버려지고 message의 나머지가 계속 처리된다.","parameter_length":"뒤따르는 parameter_value field의 byte 수를 나타내는 16-bit field이다.","parameter_value":"parameter의 실제 값을 나타내는 가변 길이 field이다. 그 semantic은 parameter type 값에 따라 정해진다.\nNOTE 1: 2 byte 이상의 크기를 갖는 parameter는 가장 먼저 전송되는 byte가 most significant byte이다.\nNOTE 2: parameter는 generic message 안에서 순서대로 놓일 필요가 없다.\nNOTE 3: Boolean 값 \"TRUE\"는 byte 값 0x01로, \"FALSE\"는 byte 값 0x00으로 나타낸다."};
 
+/* ---------- ACG ⇔ EIS (clause 11, XML over TCP, Annex M) ---------- */
+const ACG_PARAM_DEFS = {"protocol_version": {"name": "protocol_version", "kind": "attribute", "type": "xs:unsignedByte", "len": null, "decode": "uint"}, "ACG_channel_ID": {"name": "ACG_channel_ID", "kind": "attribute", "type": "xs:unsignedShort", "len": null, "decode": "uint"}, "msg_ID": {"name": "msg_ID", "kind": "attribute", "type": "xs:unsignedInt", "len": null, "decode": "msgid"}, "super_CAS_ID": {"name": "super_CAS_ID", "kind": "attribute", "type": "xs:unsignedInt", "len": null, "decode": "supercasid"}, "parameter_flag": {"name": "parameter_flag", "kind": "attribute", "type": "xs:boolean", "len": null, "decode": "bool"}, "interrupt_flag": {"name": "interrupt_flag", "kind": "attribute", "type": "xs:boolean", "len": null, "decode": "bool"}, "max_comp_time": {"name": "max_comp_time", "kind": "attribute", "type": "xs:unsignedShort", "len": null, "decode": "ms"}, "private_CA_element_flag": {"name": "private_CA_element_flag", "kind": "attribute", "type": "xs:boolean", "len": null, "decode": "bool"}, "AC_ID": {"name": "AC_ID", "kind": "attribute", "type": "xs:unsignedInt", "len": null, "decode": "uint"}, "AC_expiration_time": {"name": "AC_expiration_time", "kind": "attribute", "type": "xs:dateTime", "len": null, "decode": "text"}, "AC_parameter_tag": {"name": "AC_parameter_tag", "kind": "attribute", "type": "xs:unsignedShort", "len": null, "decode": "actag"}, "error_status": {"name": "error_status", "kind": "element", "type": "xs:unsignedShort", "len": null, "decode": "errorstatus"}, "error_information": {"name": "error_information", "kind": "element", "type": "xs:string", "len": null, "decode": "text"}, "commercial_event_info": {"name": "commercial_event_info", "kind": "element", "type": "abstract (CAS 정의)", "len": null, "decode": "text"}, "access_criteria_structure": {"name": "access_criteria_structure", "kind": "element", "type": "access_criteria_structure_type (complex)", "len": null, "decode": "text"}, "ACG_access_criteria": {"name": "ACG_access_criteria", "kind": "element", "type": "xs:hexBinary", "len": null, "decode": "hexbin"}, "AC_parameter": {"name": "AC_parameter", "kind": "element", "type": "AC_parameter_type (attribute AC_parameter_tag + 값)", "len": null, "decode": "text"}, "private_CA_element": {"name": "private_CA_element", "kind": "element", "type": "xs:hexBinary", "len": null, "decode": "hexbin"}, "start_time": {"name": "start_time", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}, "event_ID": {"name": "event_ID", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}, "original_network_ID": {"name": "original_network_ID", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}, "transport_stream_ID": {"name": "transport_stream_ID", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}, "service_ID": {"name": "service_ID", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}, "component_ID": {"name": "component_ID", "kind": "AC_parameter 값", "type": "Table 57 (uimsbf / UTCMJD)", "len": null, "decode": "text"}};
+const ACG_ELEMS = {"msg_header": {"attrs": [["protocol_version", "1"], ["ACG_channel_ID", "1"]], "children": []}, "channel_setup": {"attrs": [["msg_ID", "1"], ["super_CAS_ID", "1"], ["parameter_flag", "1"], ["interrupt_flag", "1"]], "children": []}, "channel_test": {"attrs": [["msg_ID", "1"]], "children": []}, "channel_status": {"attrs": [["msg_ID", "1"], ["max_comp_time", "1"], ["private_CA_element_flag", "1"], ["interrupt_flag", "1"], ["parameter_flag", "1"]], "children": []}, "channel_close": {"attrs": [["msg_ID", "1"]], "children": []}, "channel_error": {"attrs": [["msg_ID", "1"]], "children": [["error_status", "1..n"], ["error_information", "0..1"]]}, "AC_request": {"attrs": [["msg_ID", "1"]], "children": [["commercial_event_info", "1"]]}, "AC_response": {"attrs": [["msg_ID", "1"]], "children": [["access_criteria_structure", "1..n"]]}, "AC_interrupt": {"attrs": [["msg_ID", "1"], ["AC_ID", "1"], ["AC_expiration_time", "0..1"]], "children": [["ACG_access_criteria", "1"], ["AC_parameter", "0..n"], ["private_CA_element", "0..1"]]}, "AC_error": {"attrs": [["msg_ID", "1"]], "children": [["error_status", "1..n"], ["error_information", "0..1"]]}, "access_criteria_structure": {"attrs": [["AC_ID", "0..1"], ["AC_expiration_time", "0..1"]], "children": [["ACG_access_criteria", "1"], ["AC_parameter", "0..n"], ["private_CA_element", "0..1"]]}, "AC_parameter": {"attrs": [["AC_parameter_tag", "1"]], "children": []}, "error_status": {"attrs": [], "children": []}, "error_information": {"attrs": [], "children": []}, "ACG_access_criteria": {"attrs": [], "children": []}, "private_CA_element": {"attrs": [], "children": []}, "commercial_event_info": {"attrs": [], "children": [], "open": true}};
+const ACG_MSG_DEFS = {"channel_setup": {"name": "channel_setup", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"], ["super_CAS_ID", "1"], ["parameter_flag", "1"], ["interrupt_flag", "1"]]}, "channel_test": {"name": "channel_test", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"]]}, "channel_status": {"name": "channel_status", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"], ["max_comp_time", "1"], ["private_CA_element_flag", "1"], ["interrupt_flag", "1"], ["parameter_flag", "1"]]}, "channel_close": {"name": "channel_close", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"]]}, "channel_error": {"name": "channel_error", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"], ["error_status", "1..n"], ["error_information", "0..1"]]}, "AC_request": {"name": "AC_request", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"], ["commercial_event_info", "1"]]}, "AC_response": {"name": "AC_response", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["access_criteria_structure", "1..n"]]}, "AC_interrupt": {"name": "AC_interrupt", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["AC_ID", "1"], ["AC_expiration_time", "0..1"], ["ACG_access_criteria", "1"], ["AC_parameter", "0..n"], ["private_CA_element", "0..1"]]}, "AC_error": {"name": "AC_error", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["error_status", "1..n"], ["error_information", "0..1"]]}};
+const ACG_ERROR_DEFS = {"0": "DVB Reserved", "1": "Invalid message", "2": "Unsupported protocol version", "3": "Message too long", "4": "Inconsistent type of parameter", "5": "Missing mandatory parameter", "6": "Invalid value of parameter", "7": "Unknown ACG_channel_ID value", "8": "Unknown AC_ID value", "9": "Interrupt mode not supported", "10": "Parameter mode not supported", "11": "Unknown parameter tag", "28672": "Unknown error", "28673": "Unrecoverable error"};
+const ACG_TAGS = {"24577": "start_time", "24578": "event_ID", "24579": "original_network_ID", "24580": "transport_stream_ID", "24581": "service_ID", "24582": "component_ID"};
+const ACG_EXAMPLES = {"channel_setup": "00 00 00 FD 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 65 74 75 70 20 4D 53 47 5F 49 44 3D 22 31 22 20 73 75 70 65 72 5F 43 41 53 5F 49 44 3D 22 33 30 35 33 39 37 37 36 31 22 20 70 61 72 61 6D 65 74 65 72 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_test": "00 00 00 91 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 74 65 73 74 20 6D 73 67 5F 49 44 3D 22 32 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_status": "00 00 01 1A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 74 61 74 75 73 20 4D 53 47 5F 49 44 3D 22 31 22 20 6D 61 78 5F 63 6F 6D 70 5F 74 69 6D 65 3D 22 35 30 30 22 20 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 5F 66 6C 61 67 3D 22 66 61 6C 73 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 70 61 72 61 6D 65 74 65 72 73 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_close": "00 00 00 92 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 63 6C 6F 73 65 20 6D 73 67 5F 49 44 3D 22 33 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_error": "00 00 01 27 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 37 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 20 39 20 69 73 20 75 6E 6B 6E 6F 77 6E 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_request": "00 00 01 4A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 71 75 65 73 74 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 70 72 6F 64 75 63 74 5F 69 64 3E 31 30 31 3C 2F 70 72 6F 64 75 63 74 5F 69 64 3E 3C 70 72 6F 66 69 6C 65 3E 70 72 65 6D 69 75 6D 3C 2F 70 72 6F 66 69 6C 65 3E 3C 73 74 61 72 74 3E 32 30 32 36 2D 31 32 2D 32 34 54 31 38 3A 30 30 3A 30 30 5A 3C 2F 73 74 61 72 74 3E 3C 2F 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 2F 41 43 5F 72 65 71 75 65 73 74 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_response": "00 00 02 63 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 73 70 6F 6E 73 65 20 4D 53 47 5F 49 44 3D 22 31 30 22 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 34 54 31 37 3A 33 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 31 30 32 30 33 30 34 30 35 30 36 30 37 30 38 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 37 22 2F 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 38 22 2F 3E 3C 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 41 31 42 32 43 33 3C 2F 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 32 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 41 30 42 30 43 30 44 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 2F 41 43 5F 72 65 73 70 6F 6E 73 65 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_interrupt": "00 00 01 5B 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 69 6E 74 65 72 72 75 70 74 20 4D 53 47 5F 49 44 3D 22 33 32 37 36 38 22 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 35 54 30 30 3A 30 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 46 46 45 45 44 44 43 43 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 31 22 2F 3E 3C 2F 41 43 5F 69 6E 74 65 72 72 75 70 74 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_error": "00 00 01 24 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 36 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3A 20 70 72 6F 64 75 63 74 5F 69 64 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 41 43 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E"};
+const ACG_EXAMPLE_MSG = {"channel_setup": "channel_setup", "channel_test": "channel_test", "channel_status": "channel_status", "channel_close": "channel_close", "channel_error": "channel_error", "ac_request": "AC_request", "ac_response": "AC_response", "ac_interrupt": "AC_interrupt", "ac_error": "AC_error"};
+INTERFACES.acg_eis = {
+  label:"ACG ↔ EIS", sub:"clause 11 · XML/TCP · 0x04", clause:"clause 11 (XML over TCP, annex M)", protocolVersion:0x04, xml:true,
+  paramDefs: ACG_PARAM_DEFS, msgDefs: ACG_MSG_DEFS, errorDefs: ACG_ERROR_DEFS, examples: ACG_EXAMPLES, exampleLabels: {"channel_setup": "channel_setup (EIS→ACG)", "channel_test": "channel_test", "channel_status": "channel_status (ACG→EIS)", "channel_close": "channel_close", "channel_error": "channel_error (error_status 7)", "ac_request": "AC_request (commercial_event_info)", "ac_response": "AC_response (AC 2개, AC_parameter 포함)", "ac_interrupt": "AC_interrupt (AC_ID 1001)", "ac_error": "AC_error (error_status 6)"}
+};
+SPEC_DOCS.acg_eis = {"params": {"access_criteria_structure": "This is a complex parameter, which contains ACG_access_criteria, AC_ID, AC_parameter(s), AC_expiration_time, and private_CA_element. The AC_response message contains one or more such parameters. Refer to clause 11.3.9 for details.\nAll parameters of the access_criteria_struct are optional, except for the ACG_access_criteria.", "acg_access_criteria": "This parameter represents an access criteria generated by the ACG from commercial_event_information. If the ACG requests the EIS to substitute the AC_parameter(s), then the access criteria sent from the EIS to the SCS will consist of ACG_access_criteria and AC_parameter(s). If the ACG does not request the EIS to substitute the parameters, then the access criteria sent by the EIS to the SCS will be equal to the ACG_access_criteria parameters.\nType: xs:hexBinary (the AC blob is CAS-proprietary).", "acg_channel_id": "This parameter shall uniquely identify the TCP connection between the EIS and the ACG.\nType: xs:unsignedShort. Carried as an attribute of msg_header.", "ac_expiration_time": "This parameter is used by the ACG to inform the EIS, when the appropriate AC shall be updated. The EIS shall send a new commercial_event_information_provision message to the ACG upon this expiration. If the event end time is later than this AC expiration time, the EIS must request new AC for this event when the expiration time occurs (clause 11.3.10).\nType: xs:dateTime.", "ac_id": "This parameter is sent by the ACG to the EIS in an AC_response message and further is used by the ACG to reference the appropriate AC in the AC_interrupt message. This parameter shall be unique per super_CAS_id.\nType: xs:unsignedInt. It can be used only when both the EIS and the ACG support the asynchronous interrupt mode (interrupt_flag).", "ac_parameter": "This parameter is used to allow the ACG to request the EIS to add other event-related information to the access criteria before the EIS transmits them to the SCS. The parameter is identified by the AC_parameter_tag. At some later stage the EIS generates AC and includes the list of pairs: <AC_parameter_tag, AC_parameter_value>. The list of valid AC_parameter_tags and the mechanism used by the EIS for parameter substitution is defined in clause 11.7.\nIt can be used only when both the EIS and the ACG support the parameter mode (parameter_flag).", "ac_parameter_tag": "Attribute of AC_parameter that identifies which event-related value the EIS has to substitute (xs:unsignedShort).\nTable 56 defines: start_time 0x6001, event_ID 0x6002, original_network_ID 0x6003, transport_stream_ID 0x6004, service_ID 0x6005, component_ID 0x6006. The list can be extended by user-defined values on the basis of an explicit agreement between the ACG and EIS vendors.", "private_ca_element": "This parameter contains the CAS-related data to be transmitted to (P)SIG.\nType: xs:hexBinary. It can be used only when the private_CA_element_flag in the channel_status message has the value \"TRUE\".", "commercial_event_info": "This parameter (commercial_event_information) contains information used by the ACG to generate AC. This information is specific to each CAS (super_CAS_id).\nNOTE: The commercial_event_info has 'abstract' type. This type shall be redefined in the context of each implementation of the ACG EIS protocol according to the nature of the commercial event information for each super_CAS_id. The content therefore depends on the CAS vendor and this analyzer shows it as generic XML.", "error_status": "Refer to clause 11.10 (Table 69). Type: xs:unsignedShort. 0x0001 Invalid message, 0x0002 Unsupported protocol version, 0x0003 Message too long, 0x0004 Inconsistent type of parameter, 0x0005 Missing mandatory parameter, 0x0006 Invalid value of parameter, 0x0007 Unknown ACG_channel_ID value, 0x0008 Unknown AC_ID value, 0x0009 Interrupt mode not supported, 0x000A Parameter mode not supported, 0x000B Unknown parameter tag, 0x7000 Unknown error, 0x7001 Unrecoverable error, 0x8000-0xFFFF EIS/CAS specific.", "error_information": "This optional parameter contains user defined data completing the information provided by error_status. It can be an ASCII text or the parameter ID value of a faulty parameter for example.\nType: xs:string (max length 65535).", "interrupt_flag": "This parameter is used by the ACG in the channel_status message to signal the EIS that the ACG will use AC_interrupt messages. In this case, the flag has the \"TRUE\" value within the channel_status message.\n• This parameter is used by the EIS in the channel_setup message to signal the ACG that the EIS is able to serve AC_interrupt message. In this case, the flag has the \"TRUE\" value within the channel_setup message.\n• The ACG can either use the AC_interrupt message or the AC_expiration_time parameter to ask the EIS to change AC.", "max_comp_time": "This parameter defines the worst case time needed by an ACG to compute an AC.\nType: xs:unsignedShort, in ms (Table 55).", "msg_id": "This parameter shall uniquely identify a message and enable asynchronous message exchange. The response to the message shall have the same msg_id as the request. New msg_ids are generated by EIS only. The range of the msg_id is divided in two sub-ranges:\n• 0 to 32 767 for EIS command messages and associated ACG response messages.\n• 32 768 to 65 535 for ACG command messages and associated EIS response messages.\nNOTE: The XSD writes this attribute as MSG_ID in some messages and msg_ID in others (and its type differs: xs:unsignedInt vs xs:unsignedShort). This analyzer accepts both spellings.", "parameter_flag": "This parameter is used by the ACG in the channel_status message to signal the EIS that the ACG will send the parameters list, in addition to the AC. In this case the flag has a \"TRUE\" value.\n• This flag is also used in the channel_setup message to indicate to the ACG whether the EIS supports the AC_parameter mode or not. The flag should have the value \"TRUE\" in the case the AC_parameter mode is supported.\nNOTE: In channel_status the XSD spells the attribute parameters_flag. This analyzer accepts both.", "private_ca_element_flag": "This parameter is used by the ACG in the channel_status message to signal the EIS that the private_CA_descriptor will be sent in the CA_response messages. In this case, the flag has the value \"TRUE\".", "protocol_version": "This parameter identifies the protocol version. It shall have the value 0x04 according to the present document. Carried as an attribute of msg_header (xs:unsignedByte), i.e. as the decimal text \"4\".", "super_cas_id": "32-bit identifier formed by the concatenation of the CA_system_id and the CA_subsystem_id.\nType: xs:unsignedInt (decimal text in the XML, e.g. 305397761 = 0x12340001).", "component_id": "This parameter uniquely identifies an elementary stream within the transport stream identified by the original_network_ID and transport_stream_ID parameters. This abstracts the EIS from knowing the transport level details of the system. This parameter is used as a value in the AC_parameter (tag 0x6006, 2 bytes).", "event_id": "This parameter contains the identification of the event described within the EIT (uniquely allocated within a service_ID). Refer to the DVB SI specification (EN 300 468) for more information. This parameter is used as a value in the AC_parameter (tag 0x6002, 2 bytes).", "original_network_id": "This parameter is used in combination with the transport_stream_ID to uniquely identify the MPEG transport within the network. Refer to DVB SI specification (EN 300 468) for more information. Used as an AC_parameter value (tag 0x6003, 2 bytes).", "service_id": "This parameter shall uniquely identify the DVB service within the transport. Used as an AC_parameter value (tag 0x6005, 2 bytes). If the SCG of the event contains more than one instance, all values shall be inserted in the parameter list.", "transport_stream_id": "This parameter is used in combination with the original_network_ID to uniquely identify the MPEG transport within the network. Refer to the DVB SI specification (EN 300 468) for more information. Used as an AC_parameter value (tag 0x6004, 2 bytes).", "start_time": "Start time of the event, substituted by the EIS when the ACG asks for it with AC_parameter_tag 0x6001. Unit UTCMJD, 5 bytes (Table 57)."}, "msgs": {"channel_setup": "The channel_setup message is sent from the EIS to the ACG when the connection is first opened. Once a channel has been established, this message shall not be sent. This message also dictates certain aspects of the EIS behaviour for this interface.\nThe ACG shall respond with a channel_status message or with a channel_error message in the case where the ACG_channel_ID is already in use.", "channel_test": "A channel_test message may be sent by either the EIS or the ACG to check if the connection is still alive and error-free.\nThe peer shall respond with a channel_status message if the channel is free of errors, or a channel_error message. If the peer does not respond within a reasonable amount of time, the sender may assume the connection is no longer valid and it may close the connection.", "channel_status": "The channel_status message is sent in response to a channel_setup message or channel_test message. This message defines the channel parameters between the EIS and the ACG, as well as the ACG behaviour in this protocol (max_comp_time, private_CA_element_flag, interrupt_flag, parameter_flag).", "channel_error": "A channel_error message is sent by the recipient of a channel_test message or by the ACG at any time to indicate that an unrecoverable channel level error occurred. A table with possible error conditions appears in clause 11.10.", "channel_close": "A channel_close message shall be sent by the EIS to indicate the channel is to be closed. No more messages shall be exchanged between the ACG and the EIS.", "ac_request": "The AC_request message is sent from the EIS to ACG to provide the ACG with the commercial_event_information parameter that will result in the generation of the ACG_access_criteria_struct(s). See clause 11.3.11. The commercial_event_information parameter can be different for each super_CAS_id.", "ac_response": "The AC_response message is a reply to the AC_request message. It carries the access_criteria_struct(s), computed by the ACG from the information provided by the AC_request message (and possibly from other CA specific information).\nThe AC_response message can contain several access_criteria_struct(s) as defined in clause 11.3.9. All parameters of the access_criteria_struct are optional, except for the ACG_access_criteria.\nThe AC_parameter(s) can be used only in the case when both the EIS and the ACG support the parameter mode. This should be signalled both in the channel_setup and the channel_status messages by using the parameter_flag.\nThe AC_ID parameter can be used only in the case when both the EIS and the ACG support asynchronous interrupt mode (interrupt_flag).\nThe AC_expiration_time parameter can be used to signal the EIS that the appropriate ACG_access_criteria has to be updated after this time interval will expire.\nThe private_CA_element parameter can be used only in the case when the private_CA_element_flag in the channel_status message has the value \"TRUE\".", "ac_interrupt": "The AC_interrupt message is sent from the ACG to the EIS in order to signal that the ACG_access_criteria corresponding to the AC_ID must be changed to the new ACG_access_criteria value present in this message. See clause 11.3.11 for a detailed explanation.\nThe use of AC_parameter, private_CA_element, and AC_expiration_time is the same as for the AC_response message.\nNOTE: The XSD declares private_CA_element with minOccurs=\"unbounded\" and AC_parameter with maxOccurs 1 here, which is inconsistent with the text; this analyzer treats both as optional (0..n / 0..1).", "ac_error": "An AC_error message is sent by the ACG to EIS as a response to an AC_request message to indicate that an error in AC request is occurred. A table with possible error conditions appears in clause 11.10."}, "sections": [{"clause": "4.4.2", "title": "Connection oriented XML protocols (framing)", "text": "All messages exchanged on XML-based Simulcrypt protocols share a common general format. The messages are encoded using XML over a TCP connection.\nEach message follows a standard format starting with the length of the data followed by the actual data. All of the messages have an XML document as the actual data payload. UTF-8 encoding shall be specified for the complete XML data payload.\nxml_message() { message_length (4 bytes, uimsbf); message_data (an XML document of varying size) }\nmessage_length: The size of the message being sent in bytes (total from message_length through the end of data()). Literally this includes the 4 bytes of the length field itself; some implementations count only the XML bytes, which this analyzer reports as a note."}, {"clause": "11.1", "title": "Overview", "text": "In the context of a typical DVB Simulcrypt implementation, the way the access criteria management is perceived at the scheduling side is as follows:\n• In the commercial world: Service editors, operators, and content providers transmit some information concerning the access conditions associated to the programs that are to be broadcast. This information is transmitted along with the schedule information through conductors or play lists using interfaces to the EIS. Since the information these providers produce is mostly \"editorial\", the nature of this conditional access information associated with the events can only be \"editorial\" as well (notion of product, of the involved CAS systems, of commercial profiles, etc.).\n• At the head-end: According to DVB Simulcrypt, part of the role of the EIS is to transmit access criteria to the SCS in a format that is understandable to the corresponding ECMG, so that it is able to generate ECMs.\nA translation needs thus to be performed between these two worlds. However, the format of the AC blob is CAS-proprietary whereas components such as the EIS, SCS or (P)SIG are assumed to be \"neutral\" in DVB Simulcrypt, i.e. CAS independent.\nFor this reason, a new element supplied by CAS Providers has been introduced in the DVB Simulcrypt architecture model. This new component, which directly connects to the EIS, is responsible for performing this translation. The name given to this new CAS component is Access Criteria Generator. Each CAS responsible for the generation of its own AC shall supply its own ACG."}, {"clause": "11.2", "title": "Scope", "text": "The present document defines the standard interface between the EIS and the ACG. It basically allows the EIS to request access criteria from the ACG for each event involving its respective CAS. The access criteria are always related to one and only one event. An event in this clause means a scheduled change of the status or of the conditions to access a certain group of components (audio, video, data, etc.) broadcast within one of the transport streams generated by the head-end."}, {"clause": "11.2.1", "title": "Role of the ACG", "text": "In the EIS ACG interface, the ACG takes on the role of the server. The ACG is responsible for providing the EIS with all CAS-proprietary information related to each event. This information is then transmitted by the EIS to SCS and possibly also to the (P)SIG.\nThe ACG is specifically responsible for providing the EIS with access criteria data, which will be sent by the SCS to the ECMG in the access_criteria parameter of the CW_provision message of the ECMG protocol. The content and the meaning of specific access criteria data is proprietary to each CAS. It is assumed that this content is not modified by the EIS or by the SCS while it is on route from the ACG to the ECMG.\nThe ACG transmits the access criteria to the EIS after receiving an appropriate request from the EIS. The AC can be accompanied by one or more CA private data blobs that are meant to be transmitted to the related C(P)SIG via the (P)SIG synchronously to their transmission to the ECMG via the SCS.\nAn additional mechanism is offered along with these access criteria, to allow the ACG to request that the EIS add other event-related parameters to the access criteria before the latter transmits them to the SCS.\nIn the response containing the access criteria, the ACG is able to indicate an associated expiration time after which the related access criteria need to be updated. If this AC is in use after the AC expiration time, the EIS shall request updated AC at the specified AC expiration time.\nIn addition, the ACG may also notify the EIS more explicitly that it needs to modify the access criteria already associated with a particular event. Typically, the ACG shall do that sufficiently in advance before the AC change really needs to occur."}, {"clause": "11.2.2", "title": "Role of the EIS", "text": "In the EIS ACG interface, the EIS takes on the role of the client. The underlying assumption is that the EIS does not have to include any CAS specific knowledge and that it is the unique owner of the event schedule information in the head-end.\nWhenever a new event is about to start, the EIS is required to send a message to the SCS (SCG_provision). Each of the messages shall contain the associated super_CAS_id and the AC Blob containing CAS-specific access criteria.\nAs a consequence, the EIS sends requests before an event occurs to the ACGs that are associated with the event, so as to get the AC sets for each ECM stream that is to be played out for this event. It is assumed that all the requests coming from the EIS are made sufficiently in advance of the start of an event.\nThe EIS shall deal with the expiration time that may optionally be associated with the access criteria values received from the ACG. The EIS may also be notified by the ACG that previously transmitted AC needs to be updated for undisclosed (CAS proprietary) reasons."}, {"clause": "11.2.3", "title": "Dynamics of the ACG EIS Interface", "text": "The ACG EIS protocol is based on the on-request model. The ACG provides an access criteria value on request from the EIS or on its own for updating a previously transmitted AC value. The EIS shall in any case send as many requests to an ACG as there are events relating to that CAS (identified by its Super_CAS_ID) and in return may receive as many AC values. This means that any AC value is associated with one and only one event.\nFor each event, each request shall contain a selection of related commercial event information. The information is specific to each CAS and will not be specified by DVB.\nOptionally, the interface offers the ACG a way to notify that (for CAS-proprietary reasons) previously transmitted AC needs to be updated. In this case, a referencing mechanism (AC_ID) is defined to allow the ACG to identify the AC value that is required to be updated."}, {"clause": "11.3.1", "title": "General Principles", "text": "This protocol has the following characteristics:\n• It is a connection-oriented TCP protocol.\n• The message structures in the protocol are XML-based.\n• An XML Schema Definition (XSD) is used for defining the protocol structure."}, {"clause": "11.3.2", "title": "Channel Specific Messages", "text": "This interface carries the following channel messages: channel_setup, channel_test, channel_status, channel_close, channel_error. As previously stated, for the purpose of the EIS ACG interface the EIS is the client and the ACG is the server. The EIS has prior knowledge of the mapping between Super_CAS_ID and the IP address and port number of each ACG.\nNOTE: There can be several ACGs associated with each Super_CAS_ID value (e.g. for performance or redundancy reasons). In such a case, the EIS should be able to choose with which ACG the connection will be opened, based on either a redundancy policy or resource availability.\nFor access criteria creation and modification the interface carries AC_request, AC_response, AC_interrupt and AC_error."}, {"clause": "11.3.4", "title": "Channel Establishment, Closure, Testing", "text": "There is always one (and only one) channel per TCP connection. Once the TCP connection is established the EIS sends a channel_setup message to the ACG. In case of success, the ACG replies by sending back a channel_status message. In the case of a rejection or a failure during channel setup, the ACG replies with a channel_error message. This means that the channel has not been opened by the ACG, and the EIS shall close the TCP connection.\nChannel closure can occur when the channel is no longer needed or in the case of an error (detected by the EIS or reported by the ACG). This is done by means of a channel_close message, which is sent by the EIS to the ACG. Subsequently, the connection shall be closed by both sides.\nEither component may send a channel_test message at any time to check the integrity of a channel. In response to this message the receiving component shall reply with either a channel_status message or a channel_error message."}, {"clause": "11.3.7", "title": "Unexpected Communication Loss and Data Inconsistencies", "text": "Both EIS and ACG shall be able to handle an unexpected communication loss (either on connection or channel level). When suspecting a possible communication loss (e.g. a 10 second silent period) each component should check the communication status by sending a test message and expecting to receive a status message. If the status message is not received within a given time (which is implementation specific) the communication path should be re-established.\nIf the ACG detects an inconsistency it shall send an error message to the EIS. If the EIS receives such a message or detects an inconsistency it may close the connection. The EIS (as the client) will then (re-)establish the connection and the channel. The occurrence of a user-defined or otherwise unknown parameter_type or message_type shall not be considered as an inconsistency."}, {"clause": "11.3.9", "title": "Handling Multiple AC Parameters in one AC Response", "text": "Each CAS may need to generate several distinct ECM streams for the same event, depending on the CAS vendor's implementation of different business models. The number of ECM streams required for an event managed by a specific CAS is therefore decided by the CAS. The latter communicates it to the EIS in the AC response message. The EIS shall be able to infer this number by counting the instances of the ACG_access_criteria structure present in the message.\nSubsequently, the EIS shall create as many ECM_groups as indicated by this number and associate each with one of the ACG_access_criteria blocks. It shall also allocate a specific ECM_id to each of these ECM groups. Finally, it shall gather and send all these ECM groups together to the SCS in the SCG related to the event."}, {"clause": "11.3.10", "title": "Handling AC Expiration Time", "text": "The ACG is able to indicate an associated expiration time in the response message to the EIS that contains the access criteria. This expiration time indicates the time after which the access criteria need to be updated if still in use. If the event end time is later than this AC expiration time, then the EIS must request new AC for this event when this AC expiration time occurs. In this case the EIS must send an AC_request message to the ACG to receive new AC for this event."}, {"clause": "11.3.11", "title": "Asynchronous Access Criteria Change Request", "text": "Each access criteria set is identified by an AC_ID parameter that is provided and managed by the ACG. The ACG may request the EIS to update a previous access criteria set by asynchronously sending a new access criteria value. The AC_interrupt message is sent by the ACG to make the EIS apply a new set of parameter values for a particular AC_ID:\nAC_interrupt (AC_ID, access_criteria, [AC_parameter], [AC_expiration_time], [private_CA_element])\nThe AC_ID parameter is always assigned by the ACG:\n• The AC_ID is allocated by the ACG in order to identify the access criteria it sends in response to a commercial event information from the EIS.\n• The ACG is free to choose the AC_ID allocation policy, including the mechanism for re-use of previous values.\n• The AC_ID is referenced by the ACG for updating previous access criteria.\nThe AC_ID parameter is supported by the EIS only for allowing the update of a previous access criteria:\n• The EIS stores an AC_ID value as long as the relevant access criteria is \"significant\" in the scheduling process. The definition of this significance is left up to the EIS to decide, and may include the decision to ignore the AC_ID parameter.\n• When receiving an AC_response message: the EIS cancels the previous AC_ID/access criteria link for the same AC_ID value, if any, and stores the new link (not performed if the EIS ignores AC_ID).\n• When receiving an AC_interrupt message: if the EIS knows this AC_ID value, the EIS updates the access criteria; if the EIS does not know the AC_ID value, the EIS does not modify anything and sends an error message back to the ACG."}, {"clause": "11.3.12", "title": "Inserting Additional Information in the AC", "text": "When sending the access criteria to the EIS, the ACG may request the EIS to add other event-related information to the AC (e.g. start time of the event), before the latter transmits the AC to the SCS. To notify the EIS, the ACG puts the list of AC_parameters at the end of the AC. Each parameter in this list is authenticated by an AC_parameter_tag. The actual value of AC_parameter is not known to the ACG, and the EIS must substitute the AC_parameter with the actual value of the appropriate parameter before the AC will be sent to the SCS (refer to clause 11.7).\nSupport for the AC_parameter is optional. If the EIS supports this mode it signals the ACG by using the parameter_flag in the channel_setup message. If the ACG supports this mode it signals this fact to the EIS by using the parameter_flag in the channel_status message."}, {"clause": "11.7", "title": "Parameters Substitution", "text": "The ACG uses the AC_parameters list in AC_response message to notify the EIS that it shall substitute the actual value of the parameters before sending the AC to the SCS using the SCG_provision message. The AC_parameter_tag is used by ACG to authenticate the specific parameter. The list can be extended by user-defined values on the basis of an explicit agreement between the ACG and EIS vendors.\nTable 56 / 57 — AC_parameter_tag values:\n• start_time 0x6001 (UTCMJD, 5 bytes)\n• event_ID 0x6002 (uimsbf, 2 bytes)\n• original_network_ID 0x6003 (uimsbf, 2 bytes)\n• transport_stream_ID 0x6004 (uimsbf, 2 bytes)\n• service_ID 0x6005 (uimsbf, 2 bytes)\n• component_ID 0x6006 (uimsbf, 2 bytes)\nFor each AC_parameter_tag from the AC_response message, the EIS has to generate a TLV structure: { parameter_tag (2 bytes), parameter_length (2 bytes), parameter_value (parameter_length bytes) }.\nWithin the SCG_provision message in the EIS SCS protocol, the EIS shall send as an access criteria field: access_criteria_tag (2 bytes, value 0x000D), access_criteria_length (2 bytes), then the ACG_access_criteria (the AC blob from the ACG) followed by the loop of AC_parameter_tag / AC_parameter_length / AC_parameter_value. If no parameter is requested the loop is left empty.\nIf the ACG requests the value of component_ID or service_ID and the SCG of the event contains more than one instance, then all values shall be inserted in the parameter list."}]};
+SPEC_DOCS_KO.acg_eis = {"params": {"access_criteria_structure": "ACG_access_criteria, AC_ID, AC_parameter(들), AC_expiration_time, private_CA_element를 담는 복합(complex) 파라미터입니다. AC_response 메시지에는 이런 구조가 하나 이상 들어갑니다(11.3.9).\nACG_access_criteria를 제외한 나머지는 모두 선택(optional)입니다.", "acg_access_criteria": "ACG가 commercial_event_information으로부터 생성한 access criteria입니다. ACG가 EIS에게 AC_parameter 치환을 요청하면, EIS가 SCS로 보내는 AC는 ACG_access_criteria + AC_parameter(들)로 구성됩니다. 치환을 요청하지 않으면 EIS가 SCS로 보내는 AC는 ACG_access_criteria와 같습니다.\n타입: xs:hexBinary (AC blob의 내용은 CAS 고유 포맷입니다).", "acg_channel_id": "EIS와 ACG 사이의 TCP connection을 유일하게 식별합니다.\n타입: xs:unsignedShort. msg_header의 attribute로 전달됩니다.", "ac_expiration_time": "해당 AC를 언제 갱신해야 하는지 ACG가 EIS에게 알려 주는 값입니다. 만료 시점이 되면 EIS는 ACG에게 새 commercial_event_information을 보내야 합니다. 이벤트 종료 시각이 이 만료 시각보다 늦다면 EIS는 만료 시점에 새 AC를 요청해야 합니다(11.3.10).\n타입: xs:dateTime.", "ac_id": "ACG가 AC_response 메시지에 담아 EIS로 보내며, 이후 AC_interrupt 메시지에서 해당 AC를 가리키는 데 ACG가 사용합니다. super_CAS_id마다 유일해야 합니다.\n타입: xs:unsignedInt. EIS와 ACG가 모두 asynchronous interrupt 모드(interrupt_flag)를 지원할 때만 사용할 수 있습니다.", "ac_parameter": "EIS가 AC를 SCS로 보내기 전에, ACG가 다른 이벤트 관련 정보를 AC에 덧붙여 달라고 요청하는 데 쓰입니다. AC_parameter_tag로 식별되며, EIS는 AC를 만들 때 <AC_parameter_tag, AC_parameter_value> 쌍의 목록을 포함시킵니다. 유효한 tag 목록과 치환 방법은 11.7에 정의되어 있습니다.\nEIS와 ACG가 모두 parameter 모드(parameter_flag)를 지원할 때만 사용할 수 있습니다.", "ac_parameter_tag": "AC_parameter의 attribute로, EIS가 어떤 이벤트 관련 값을 치환해야 하는지 식별합니다(xs:unsignedShort).\nTable 56: start_time 0x6001, event_ID 0x6002, original_network_ID 0x6003, transport_stream_ID 0x6004, service_ID 0x6005, component_ID 0x6006. ACG와 EIS 벤더가 명시적으로 합의하면 사용자 정의 값으로 확장할 수 있습니다.", "private_ca_element": "(P)SIG로 전달될 CAS 관련 데이터입니다.\n타입: xs:hexBinary. channel_status의 private_CA_element_flag가 \"TRUE\"일 때만 사용할 수 있습니다.", "commercial_event_info": "ACG가 AC를 생성하는 데 쓰는 정보(commercial_event_information)입니다. 이 정보는 CAS(super_CAS_id)마다 다릅니다.\nNOTE: commercial_event_info는 'abstract' 타입이므로, 구현마다 super_CAS_id별 성격에 맞게 다시 정의해야 합니다. 그래서 내용은 CAS 벤더에 따라 다르며, 이 분석기는 일반 XML로 표시합니다.", "error_status": "11.10(Table 69)을 참조하세요. 타입: xs:unsignedShort. 0x0001 Invalid message, 0x0002 Unsupported protocol version, 0x0003 Message too long, 0x0004 Inconsistent type of parameter, 0x0005 Missing mandatory parameter, 0x0006 Invalid value of parameter, 0x0007 Unknown ACG_channel_ID value, 0x0008 Unknown AC_ID value, 0x0009 Interrupt mode not supported, 0x000A Parameter mode not supported, 0x000B Unknown parameter tag, 0x7000 Unknown error, 0x7001 Unrecoverable error, 0x8000–0xFFFF EIS/CAS 고유(사용자 정의).", "error_information": "error_status를 보완하는 사용자 정의 선택 데이터입니다. ASCII 텍스트이거나, 문제가 된 파라미터의 ID 값 등이 될 수 있습니다.\n타입: xs:string (최대 65535).", "interrupt_flag": "ACG가 channel_status 메시지에서 이 값을 \"TRUE\"로 보내 AC_interrupt 메시지를 사용할 것임을 EIS에게 알립니다.\n• EIS는 channel_setup 메시지에서 \"TRUE\"로 보내 자신이 AC_interrupt 메시지를 처리할 수 있음을 ACG에게 알립니다.\n• ACG는 EIS에게 AC 변경을 요청할 때 AC_interrupt 메시지 또는 AC_expiration_time 중 하나를 사용할 수 있습니다.", "max_comp_time": "ACG가 AC를 계산하는 데 걸리는 최악(worst case)의 시간입니다.\n타입: xs:unsignedShort, 단위 ms (Table 55).", "msg_id": "메시지를 유일하게 식별하여 비동기(asynchronous) 메시지 교환을 가능하게 합니다. 응답 메시지는 요청과 같은 msg_id를 가져야 하며, 새 msg_id는 EIS만 생성합니다. 값의 범위는 둘로 나뉩니다.\n• 0 ~ 32 767: EIS command 메시지와 그에 대한 ACG 응답 메시지\n• 32 768 ~ 65 535: ACG command 메시지와 그에 대한 EIS 응답 메시지\nNOTE: XSD는 이 attribute를 메시지에 따라 MSG_ID 또는 msg_ID로 쓰고 타입도 xs:unsignedInt / xs:unsignedShort로 다르게 적었습니다. 이 분석기는 두 표기를 모두 받아들입니다.", "parameter_flag": "ACG가 channel_status 메시지에서 \"TRUE\"로 보내 AC와 함께 parameter 목록을 보낼 것임을 EIS에게 알립니다.\n• channel_setup 메시지에서는 EIS가 AC_parameter 모드를 지원하는지 ACG에게 알리는 데 쓰입니다. 지원하면 \"TRUE\"여야 합니다.\nNOTE: channel_status에서 XSD는 이 attribute를 parameters_flag로 적었습니다. 이 분석기는 두 표기를 모두 받아들입니다.", "private_ca_element_flag": "ACG가 channel_status 메시지에서 \"TRUE\"로 보내, 이후 응답 메시지에 private_CA_descriptor(private_CA_element)를 실어 보낼 것임을 EIS에게 알립니다.", "protocol_version": "프로토콜 버전입니다. 이 규격에서는 0x04여야 합니다. msg_header의 attribute(xs:unsignedByte)로 전달되므로 XML에서는 10진수 텍스트 \"4\"로 나타납니다.", "super_cas_id": "CA_system_id와 CA_subsystem_id를 이어 붙인 32-bit 식별자입니다.\n타입: xs:unsignedInt (XML에서는 10진수 텍스트, 예: 305397761 = 0x12340001).", "component_id": "original_network_ID와 transport_stream_ID로 식별되는 transport stream 안의 elementary stream을 유일하게 식별합니다. EIS가 transport 수준의 세부 사항을 알 필요가 없게 해 줍니다. AC_parameter의 값(tag 0x6006, 2 bytes)으로 사용됩니다.", "event_id": "EIT에 기술된 이벤트의 식별자입니다(service_ID 안에서 유일). 자세한 내용은 DVB SI 규격(EN 300 468)을 참조하세요. AC_parameter의 값(tag 0x6002, 2 bytes)으로 사용됩니다.", "original_network_id": "transport_stream_ID와 함께 네트워크 안의 MPEG transport를 유일하게 식별합니다. DVB SI 규격(EN 300 468)을 참조하세요. AC_parameter의 값(tag 0x6003, 2 bytes)으로 사용됩니다.", "service_id": "transport 안의 DVB service를 유일하게 식별합니다. AC_parameter의 값(tag 0x6005, 2 bytes)으로 사용됩니다. 이벤트의 SCG에 인스턴스가 둘 이상이면 모든 값을 parameter 목록에 넣어야 합니다.", "transport_stream_id": "original_network_ID와 함께 네트워크 안의 MPEG transport를 유일하게 식별합니다. DVB SI 규격(EN 300 468)을 참조하세요. AC_parameter의 값(tag 0x6004, 2 bytes)으로 사용됩니다.", "start_time": "ACG가 AC_parameter_tag 0x6001로 요청하면 EIS가 치환해 넣는 이벤트 시작 시각입니다. 단위 UTCMJD, 5 bytes (Table 57)."}, "msgs": {"channel_setup": "TCP connection을 처음 열었을 때 EIS가 ACG로 보내는 메시지입니다. channel이 한 번 성립한 뒤에는 보내지 않습니다. 이 메시지는 이 인터페이스에서 EIS의 동작 일부도 결정합니다.\nACG는 channel_status 메시지로 응답하거나, ACG_channel_ID가 이미 사용 중이면 channel_error 메시지로 응답해야 합니다.", "channel_test": "EIS와 ACG 어느 쪽이든 connection이 살아 있고 오류가 없는지 확인하려고 보낼 수 있습니다.\n상대는 channel에 오류가 없으면 channel_status, 있으면 channel_error로 응답해야 합니다. 적당한 시간 안에 응답이 없으면 송신 측은 connection이 더 이상 유효하지 않다고 보고 닫을 수 있습니다.", "channel_status": "channel_setup 또는 channel_test에 대한 응답입니다. EIS와 ACG 사이의 channel 파라미터와 이 프로토콜에서의 ACG 동작(max_comp_time, private_CA_element_flag, interrupt_flag, parameter_flag)을 정의합니다.", "channel_error": "channel_test를 받은 쪽, 또는 ACG가 언제든지 복구할 수 없는 channel 수준 오류가 발생했음을 알릴 때 보냅니다. 가능한 오류 조건은 11.10의 표에 있습니다.", "channel_close": "EIS가 channel을 닫겠다는 뜻으로 보냅니다. 이후 ACG와 EIS는 더 이상 메시지를 주고받지 않습니다.", "ac_request": "EIS가 ACG에게 commercial_event_information을 전달하여 ACG_access_criteria 구조(들)를 생성하게 하는 메시지입니다(11.3.11). commercial_event_information은 super_CAS_id마다 다를 수 있습니다.", "ac_response": "AC_request에 대한 응답으로, ACG가 AC_request의 정보(그리고 필요하면 다른 CA 고유 정보)로 계산한 access_criteria_struct(들)를 담습니다.\n하나의 AC_response에 access_criteria_struct가 여러 개 들어갈 수 있습니다(11.3.9). ACG_access_criteria를 제외한 파라미터는 모두 선택입니다.\nAC_parameter(들)는 EIS와 ACG가 모두 parameter 모드를 지원할 때만 사용할 수 있으며, channel_setup과 channel_status의 parameter_flag로 서로 알립니다.\nAC_ID는 양쪽이 asynchronous interrupt 모드를 지원할 때만(interrupt_flag) 사용할 수 있습니다.\nAC_expiration_time은 이 시간이 지나면 ACG_access_criteria를 갱신해야 함을 EIS에게 알립니다.\nprivate_CA_element는 channel_status의 private_CA_element_flag가 \"TRUE\"일 때만 사용할 수 있습니다.", "ac_interrupt": "ACG가 EIS에게, AC_ID에 해당하는 ACG_access_criteria를 이 메시지에 담긴 새 값으로 바꾸라고 알리는 메시지입니다(11.3.11).\nAC_parameter, private_CA_element, AC_expiration_time의 사용 방식은 AC_response와 같습니다.\nNOTE: XSD는 여기서 private_CA_element를 minOccurs=\"unbounded\", AC_parameter를 최대 1개로 적어 본문과 맞지 않습니다. 이 분석기는 둘 다 선택(0..n / 0..1)으로 처리합니다.", "ac_error": "AC_request에서 오류가 발생했음을 ACG가 EIS에게 응답으로 알리는 메시지입니다. 가능한 오류 조건은 11.10의 표에 있습니다."}, "sections": {"4.4.2": {"title": "Connection oriented XML protocols (framing)", "text": "XML 기반 Simulcrypt 프로토콜의 모든 메시지는 같은 일반 형식을 따르며, TCP connection 위에서 XML로 인코딩됩니다.\n각 메시지는 데이터 길이로 시작하고 그 뒤에 실제 데이터가 오며, 데이터 payload는 XML 문서입니다. XML payload 전체는 UTF-8 인코딩이어야 합니다.\nxml_message() { message_length (4 bytes, uimsbf); message_data (가변 크기 XML 문서) }\nmessage_length: 전송하는 메시지의 크기(byte)로, message_length부터 data() 끝까지의 총합입니다. 문구 그대로면 length 필드 자신의 4 bytes를 포함합니다. 일부 구현은 XML bytes만 세는데, 이 분석기는 그런 경우 참고(note)로 알려 줍니다."}, "11.1": {"title": "Overview", "text": "일반적인 DVB Simulcrypt 구현에서 스케줄링 쪽이 access criteria 관리를 바라보는 방식은 다음과 같습니다.\n• 상업(commercial) 쪽: service editor, operator, content provider는 방송될 프로그램의 접근 조건에 대한 정보를 EIS 인터페이스를 통해 편성 정보와 함께 보냅니다. 이 정보는 대부분 \"editorial\"(상품, 관련 CAS, 상업 프로파일 등의 개념)입니다.\n• head-end 쪽: DVB Simulcrypt에서 EIS의 역할 중 하나는 해당 ECMG가 ECM을 만들 수 있는 형식으로 SCS에 access criteria를 전달하는 것입니다.\n따라서 이 두 세계 사이의 변환이 필요합니다. 그런데 AC blob의 형식은 CAS 고유인 반면, EIS, SCS, (P)SIG 같은 구성 요소는 CAS와 무관한(neutral) 것으로 가정합니다.\n이 때문에 CAS 업체가 공급하는 새 요소가 아키텍처 모델에 추가되었고, EIS에 직접 연결되어 이 변환을 담당합니다. 이 CAS 구성 요소의 이름이 Access Criteria Generator(ACG)입니다. 자체 AC를 생성하는 CAS는 각자 ACG를 공급해야 합니다."}, "11.2": {"title": "Scope", "text": "이 규격은 EIS와 ACG 사이의 표준 인터페이스를 정의합니다. 기본적으로 EIS가 해당 CAS와 관련된 각 이벤트에 대해 ACG에게 access criteria를 요청할 수 있게 합니다. access criteria는 항상 하나의 이벤트와만 관련됩니다. 여기서 이벤트란 head-end가 만드는 transport stream 중 하나로 방송되는 구성 요소 그룹(audio, video, data 등)의 상태나 접근 조건이 예정대로 바뀌는 것을 뜻합니다."}, "11.2.1": {"title": "Role of the ACG", "text": "EIS ACG 인터페이스에서 ACG는 서버입니다. ACG는 각 이벤트와 관련된 CAS 고유 정보를 모두 EIS에게 제공할 책임이 있고, 이 정보는 EIS가 SCS로, 필요하면 (P)SIG로도 전달합니다.\nACG는 특히 access criteria 데이터를 EIS에게 제공해야 하며, 이는 SCS가 ECMG 프로토콜의 CW_provision 메시지 access_criteria 파라미터로 ECMG에 보냅니다. access criteria 데이터의 내용과 의미는 CAS마다 고유하며, ACG에서 ECMG로 가는 동안 EIS나 SCS가 내용을 바꾸지 않는 것으로 가정합니다.\nACG는 EIS의 요청을 받은 뒤에 access criteria를 보냅니다. AC에는 CA 전용 private data blob이 하나 이상 함께 올 수 있고, 이는 SCS를 통한 ECMG 전송과 동기하여 (P)SIG를 거쳐 C(P)SIG로 전달됩니다.\n추가 메커니즘으로, ACG는 EIS가 AC를 SCS로 보내기 전에 다른 이벤트 관련 파라미터를 덧붙이도록 요청할 수 있습니다.\nAC를 담은 응답에서 ACG는 관련 AC를 갱신해야 하는 만료 시간을 알릴 수 있습니다. 만료 시각 이후에도 이 AC가 쓰이고 있다면 EIS는 그 시각에 갱신된 AC를 요청해야 합니다.\n또한 ACG는 특정 이벤트에 이미 연결된 AC를 수정해야 한다고 EIS에게 더 명시적으로 알릴 수 있으며, 보통 AC 변경이 실제로 필요해지기 충분히 전에 해야 합니다."}, "11.2.2": {"title": "Role of the EIS", "text": "EIS ACG 인터페이스에서 EIS는 클라이언트입니다. EIS는 CAS 고유 지식이 필요 없고, head-end에서 이벤트 편성 정보의 유일한 소유자라고 가정합니다.\n새 이벤트가 시작되려 할 때 EIS는 SCS에 메시지(SCG_provision)를 보내야 하며, 각 메시지에는 관련 super_CAS_id와 CAS 고유 access criteria를 담은 AC Blob이 들어갑니다.\n따라서 EIS는 이벤트 발생 전에 그 이벤트와 연관된 ACG들에게 요청을 보내, 이벤트에 재생될 각 ECM stream의 AC 집합을 받아 옵니다. EIS의 모든 요청은 이벤트 시작보다 충분히 앞서 이루어지는 것으로 가정합니다.\nEIS는 ACG가 보낸 access criteria 값에 선택적으로 붙는 만료 시간을 처리해야 하고, 이전에 전달한 AC를 (CAS 고유의 비공개 사유로) 갱신해야 한다는 ACG의 통지를 받을 수도 있습니다."}, "11.2.3": {"title": "Dynamics of the ACG EIS Interface", "text": "ACG EIS 프로토콜은 on-request 모델입니다. ACG는 EIS의 요청이 있을 때, 또는 이전에 보낸 AC를 갱신하기 위해 스스로 access criteria 값을 제공합니다. EIS는 해당 CAS(Super_CAS_ID로 식별)와 관련된 이벤트 수만큼 요청을 보내야 하고, 그만큼의 AC 값을 받을 수 있습니다. 즉 모든 AC 값은 하나의 이벤트와만 연결됩니다.\n각 요청에는 이벤트와 관련된 commercial event information의 일부가 들어가며, 이 정보는 CAS마다 다르고 DVB가 규정하지 않습니다.\n선택적으로 ACG는 (CAS 고유 사유로) 이전에 보낸 AC를 갱신해야 함을 알릴 수 있고, 이때 갱신할 AC를 식별하기 위한 참조 메커니즘(AC_ID)이 정의되어 있습니다."}, "11.3.1": {"title": "General Principles", "text": "이 프로토콜의 특징:\n• connection-oriented TCP 프로토콜입니다.\n• 메시지 구조는 XML 기반입니다.\n• 프로토콜 구조는 XML Schema Definition(XSD)으로 정의합니다."}, "11.3.2": {"title": "Channel Specific Messages", "text": "이 인터페이스의 channel 메시지: channel_setup, channel_test, channel_status, channel_close, channel_error. EIS ACG 인터페이스에서 EIS는 클라이언트, ACG는 서버입니다. EIS는 Super_CAS_ID와 각 ACG의 IP 주소·포트 번호 사이의 매핑을 미리 알고 있습니다.\nNOTE: 하나의 Super_CAS_ID에 ACG가 여러 개 있을 수 있습니다(성능이나 redundancy 목적). 이 경우 EIS는 redundancy 정책이나 자원 가용성에 따라 어느 ACG와 connection을 열지 선택할 수 있어야 합니다.\nAccess criteria 생성/수정용 메시지는 AC_request, AC_response, AC_interrupt, AC_error입니다."}, "11.3.4": {"title": "Channel Establishment, Closure, Testing", "text": "TCP connection 하나에는 channel이 항상 하나만 있습니다. TCP connection이 성립하면 EIS가 ACG에게 channel_setup을 보내고, 성공하면 ACG가 channel_status로 응답합니다. 거절되었거나 setup 중 실패했다면 ACG는 channel_error로 응답하며, 이는 ACG가 channel을 열지 않았다는 뜻이므로 EIS는 TCP connection을 닫아야 합니다.\nchannel 종료는 channel이 더 필요 없거나 오류(EIS가 감지했거나 ACG가 보고)가 있을 때 일어나며, EIS가 ACG에게 channel_close를 보내 수행합니다. 그 뒤 connection은 양쪽에서 닫습니다.\n어느 쪽이든 언제든 channel_test를 보내 channel의 무결성을 확인할 수 있고, 받은 쪽은 channel_status 또는 channel_error로 응답해야 합니다."}, "11.3.7": {"title": "Unexpected Communication Loss and Data Inconsistencies", "text": "EIS와 ACG는 모두 예기치 않은 통신 단절(connection 또는 channel 수준)을 처리할 수 있어야 합니다. 통신 단절이 의심될 때(예: 10초간 무응답) test 메시지를 보내 status 메시지를 기다려 통신 상태를 확인해야 하고, 정해진 시간(구현에 따름) 안에 status 메시지가 오지 않으면 통신 경로를 다시 수립해야 합니다.\nACG가 불일치를 감지하면 EIS에게 error 메시지를 보내야 합니다. EIS는 그런 메시지를 받거나 불일치를 감지하면 connection을 닫을 수 있고, 그러면 클라이언트인 EIS가 connection과 channel을 다시 수립합니다. 사용자 정의 또는 알 수 없는 parameter_type이나 message_type은 불일치로 보지 않습니다."}, "11.3.9": {"title": "Handling Multiple AC Parameters in one AC Response", "text": "하나의 이벤트에 대해 CAS 벤더의 비즈니스 모델 구현에 따라 서로 다른 ECM stream을 여러 개 만들어야 할 수 있습니다. 따라서 CAS가 이벤트에 필요한 ECM stream 수를 결정하고, AC_request에 대한 AC_response 메시지로 EIS에게 알립니다. EIS는 메시지 안의 ACG_access_criteria 구조의 인스턴스 수를 세어 이 수를 알 수 있어야 합니다.\n이후 EIS는 그 수만큼 ECM_group을 만들어 각각을 ACG_access_criteria 블록 하나와 연결하고, 각 ECM group에 고유한 ECM_id를 부여한 다음, 이벤트와 관련된 SCG에 담아 모든 ECM group을 함께 SCS로 보냅니다."}, "11.3.10": {"title": "Handling AC Expiration Time", "text": "ACG는 access criteria를 담은 응답 메시지에서 만료 시간을 알릴 수 있습니다. 이 시간은 AC가 계속 쓰이는 경우 그 이후에 갱신해야 함을 뜻합니다. 이벤트 종료 시각이 AC 만료 시각보다 늦다면, 만료 시각이 되었을 때 EIS는 이 이벤트의 새 AC를 요청해야 하며, 이때 ACG에게 AC_request 메시지를 보내야 합니다."}, "11.3.11": {"title": "Asynchronous Access Criteria Change Request", "text": "각 access criteria 집합은 ACG가 제공하고 관리하는 AC_ID로 식별됩니다. ACG는 새 access criteria 값을 비동기로 보내 EIS에게 이전 집합의 갱신을 요청할 수 있습니다. AC_interrupt 메시지는 ACG가 특정 AC_ID에 대해 EIS가 새 파라미터 값을 적용하도록 보내는 메시지입니다.\nAC_interrupt (AC_ID, access_criteria, [AC_parameter], [AC_expiration_time], [private_CA_element])\nAC_ID는 항상 ACG가 할당합니다.\n• EIS의 commercial event information에 대한 응답으로 보내는 access criteria를 식별하기 위해 ACG가 할당합니다.\n• ACG는 이전 값을 재사용하는 방식을 포함해 AC_ID 할당 정책을 자유롭게 정할 수 있습니다.\n• ACG는 이전 access criteria를 갱신할 때 AC_ID로 참조합니다.\nEIS는 이전 access criteria의 갱신을 가능하게 하는 용도로만 AC_ID를 지원합니다.\n• EIS는 해당 access criteria가 편성 과정에서 \"의미 있는\" 동안 AC_ID 값을 저장합니다. 의미 있는 기준은 EIS가 정하며, AC_ID를 무시하기로 결정해도 됩니다.\n• AC_response를 받으면: 같은 AC_ID 값의 기존 AC_ID/access criteria 연결이 있으면 취소하고 새 연결을 저장합니다(EIS가 AC_ID를 무시하면 수행하지 않음).\n• AC_interrupt를 받으면: EIS가 그 AC_ID를 알고 있으면 access criteria를 갱신하고, 모르면 아무것도 바꾸지 않고 ACG에게 error 메시지를 보냅니다."}, "11.3.12": {"title": "Inserting Additional Information in the AC", "text": "ACG는 EIS에게 access criteria를 보낼 때, EIS가 AC를 SCS로 보내기 전에 다른 이벤트 관련 정보(예: 이벤트 시작 시각)를 덧붙여 달라고 요청할 수 있습니다. 이를 알리기 위해 ACG는 AC 끝에 AC_parameter 목록을 넣고, 목록의 각 항목은 AC_parameter_tag로 식별됩니다. AC_parameter의 실제 값은 ACG가 알 수 없으므로, EIS가 AC를 SCS로 보내기 전에 해당 파라미터의 실제 값으로 치환해야 합니다(11.7 참조).\nAC_parameter 지원은 선택입니다. EIS가 이 모드를 지원하면 channel_setup의 parameter_flag로 ACG에게 알리고, ACG가 지원하면 channel_status의 parameter_flag로 EIS에게 알립니다."}, "11.7": {"title": "Parameters Substitution", "text": "ACG는 AC_response의 AC_parameter 목록으로, EIS가 AC를 SCG_provision 메시지로 SCS에 보내기 전에 파라미터의 실제 값으로 치환해야 함을 알립니다. AC_parameter_tag는 ACG가 특정 파라미터를 식별하는 데 쓰이며, ACG와 EIS 벤더가 명시적으로 합의하면 사용자 정의 값으로 확장할 수 있습니다.\nTable 56 / 57 — AC_parameter_tag 값:\n• start_time 0x6001 (UTCMJD, 5 bytes)\n• event_ID 0x6002 (uimsbf, 2 bytes)\n• original_network_ID 0x6003 (uimsbf, 2 bytes)\n• transport_stream_ID 0x6004 (uimsbf, 2 bytes)\n• service_ID 0x6005 (uimsbf, 2 bytes)\n• component_ID 0x6006 (uimsbf, 2 bytes)\nAC_response의 각 AC_parameter_tag마다 EIS는 TLV 구조 { parameter_tag (2 bytes), parameter_length (2 bytes), parameter_value (parameter_length bytes) }를 만들어야 합니다.\nEIS SCS 프로토콜의 SCG_provision 메시지에서 EIS는 access criteria 필드로 access_criteria_tag(2 bytes, 값 0x000D), access_criteria_length(2 bytes), 그 뒤에 ACG_access_criteria(ACG가 준 AC blob)와 AC_parameter_tag / AC_parameter_length / AC_parameter_value 반복을 보냅니다. 요청된 파라미터가 없으면 반복은 비워 둡니다.\nACG가 component_ID나 service_ID의 값을 요청했고 이벤트의 SCG에 인스턴스가 둘 이상이면 모든 값을 parameter 목록에 넣어야 합니다."}}};
+/* list ACG ⇔ EIS first (order of tabs, selects and example groups) */
+(function(){ const o = {acg_eis: INTERFACES.acg_eis}; for(const k in INTERFACES) if(k!=='acg_eis') o[k] = INTERFACES[k];
+  for(const k of Object.keys(INTERFACES)) delete INTERFACES[k]; Object.assign(INTERFACES, o); })();
+
 
 /* =========================================================================
    Common helpers
@@ -652,11 +671,16 @@ const $ = (id) => document.getElementById(id);
 function toHex2(n){ return n.toString(16).padStart(2,'0').toUpperCase(); }
 function toHex4(n){ return '0x'+n.toString(16).padStart(4,'0').toUpperCase(); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let xmlVirtual = false;
+function withLen(xb){ const n = xb.length+4, out = new Uint8Array(n); out[0]=(n>>>24)&255; out[1]=(n>>>16)&255; out[2]=(n>>>8)&255; out[3]=n&255; out.set(xb,4); return out; }
 function normalizeHex(str){
+  xmlVirtual = false;
+  if(/^\s*</.test(str)){ xmlVirtual = true; return withLen(new TextEncoder().encode(String(str).trim())); }
   let s = String(str).replace(/0x/gi,' ').replace(/[^0-9a-fA-F]/g,'');
   if(s.length % 2 !== 0) throw new Error('hex 문자 개수가 홀수입니다 (마지막 바이트가 완성되지 않았습니다). 총 '+s.length+'자리.');
   const bytes = new Uint8Array(s.length/2);
   for(let i=0;i<bytes.length;i++) bytes[i] = parseInt(s.substr(i*2,2),16);
+  if(bytes.length>1 && bytes[0]===0x3C && bytes[1]!==0){ xmlVirtual = true; return withLen(bytes); }   // hex of the XML only (no length)
   return bytes;
 }
 function asciiOf(bytes){ let out=''; for(const b of bytes) out += (b>=0x20 && b<=0x7e) ? String.fromCharCode(b) : '.'; return out; }
@@ -852,6 +876,7 @@ document.addEventListener('click', ev=>{
   if(state.result){ renderTree(state.result.bytes, state.result.parsed, state.result.iface); renderDash(state.result.bytes, state.result.parsed, state.result.iface); }
 });
 function renderTree(bytes, parsed, iface){
+  if(parsed.xml) return renderXmlTree(bytes, parsed, iface);
   const lines = [];
   const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
   const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
@@ -950,6 +975,7 @@ function dashParamValueCell(p, iface){
 }
 
 function renderDash(bytes, parsed, iface){
+  if(parsed.xml) return renderXmlDash(bytes, parsed, iface);
   const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
   const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
   let html = '<div class="panelabel">대시보드</div>';
@@ -1041,6 +1067,325 @@ function renderDash(bytes, parsed, iface){
 }
 
 /* =========================================================================
+   XML engine — ACG ⇔ EIS (clause 11, annex M).  xml_message() = [message_length:4B][UTF-8 XML]
+   ========================================================================= */
+const XML_ALIAS = {parameters_flag:'parameter_flag'};
+const EIS_MSG_OK = ['channel_setup','channel_test','channel_status','channel_close','channel_error','AC_request'];
+const ACG_MSG_OK = ['channel_test','channel_status','channel_error','AC_interrupt','AC_response','AC_error'];
+function xmlLookup(map, name){
+  if(Object.prototype.hasOwnProperty.call(map, name)) return name;
+  const ln = String(name).toLowerCase();
+  if(XML_ALIAS[ln] && map[XML_ALIAS[ln]]) return XML_ALIAS[ln];
+  for(const k in map) if(k.toLowerCase()===ln) return k;
+  return null;
+}
+function xmlTypeError(type, v){
+  const s = v.trim(), int = /^\d+$/.test(s);
+  switch(type){
+    case 'xs:unsignedByte': return int && +s<=255 ? null : '0–255 정수여야 합니다';
+    case 'xs:unsignedShort': return int && +s<=65535 ? null : '0–65535 정수여야 합니다';
+    case 'xs:unsignedInt': return int && +s<=4294967295 ? null : '0–4294967295 정수여야 합니다';
+    case 'xs:boolean': return /^(true|false|1|0)$/.test(s) ? null : 'true/false(또는 1/0)여야 합니다';
+    case 'xs:hexBinary': return /^([0-9a-fA-F]{2})*$/.test(s.replace(/\s+/g,'')) ? null : '짝수 자리의 hex 문자열이어야 합니다';
+    case 'xs:dateTime': return /^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/.test(s) ? null : 'xs:dateTime(YYYY-MM-DDThh:mm:ss[Z]) 형식이 아닙니다';
+    case 'xs:string': return v.length<=65535 ? null : '65535자를 넘습니다';
+  }
+  return null;
+}
+function xmlDescribe(def, v){
+  if(!def) return null;
+  const s = v.trim(), n = /^\d+$/.test(s) ? +s : null;
+  switch(def.decode){
+    case 'bool': return /^(true|1)$/.test(s) ? 'TRUE' : (/^(false|0)$/.test(s) ? 'FALSE' : null);
+    case 'uint': return n!==null ? '0x'+n.toString(16).toUpperCase() : null;
+    case 'ms': return n!==null ? n+' ms' : null;
+    case 'msgid': return n!==null ? (n<=32767 ? 'EIS 발신 범위(0–32767)' : 'ACG 발신 범위(32768–65535)') : null;
+    case 'supercasid': if(n===null || n>4294967295) return null;
+      return 'CA_system_id=0x'+(n>>>16).toString(16).padStart(4,'0').toUpperCase()+', CA_subsystem_id=0x'+(n&0xFFFF).toString(16).padStart(4,'0').toUpperCase();
+    case 'errorstatus': { if(n===null) return null;
+      const lab = ACG_ERROR_DEFS[n] || (n>=0x8000&&n<=0xFFFF ? 'EIS/CAS specific / User defined' : (n>=0x000C&&n<=0x6FFF)||(n>=0x7002&&n<=0x7FFF) ? 'Reserved' : '(에러 표에 없는 값)');
+      return '0x'+n.toString(16).padStart(4,'0').toUpperCase()+' — '+lab; }
+    case 'actag': { if(n===null) return null;
+      return '0x'+n.toString(16).padStart(4,'0').toUpperCase()+' — '+(ACG_TAGS[n] || '사용자 정의/미등록 tag'); }
+    case 'hexbin': { const h = s.replace(/\s+/g,''); return /^([0-9a-fA-F]{2})*$/.test(h) ? (h.length/2)+' bytes' : null; }
+  }
+  return null;
+}
+function xmlNode(el, iface, depth){
+  const key = xmlLookup(ACG_ELEMS, el.localName);
+  const node = {name: el.localName, key, pdef: iface.paramDefs[xmlLookup(iface.paramDefs, el.localName)||''] || null,
+    attrs: [], children: [], text: '', issues: [], chips: [], elem: key ? ACG_ELEMS[key] : null, isMsg: !!(key && ACG_MSG_DEFS[key])};
+  const kids = Array.from(el.children);
+  const want = node.elem;
+  const seenAttr = {};
+  for(const a of Array.from(el.attributes)){
+    if(a.name==='xmlns' || a.name.startsWith('xmlns:') || a.name.startsWith('xsi:')) continue;
+    const k = xmlLookup(iface.paramDefs, a.name);
+    const pdef = k ? iface.paramDefs[k] : null;
+    const at = {name:a.name, key:k, pdef, value:a.value, issues:[], decoded:null};
+    const allowed = want && want.attrs.some(x=>x[0]===k);
+    if(want && !allowed && !want.open) at.issues.push('이 요소의 스펙에 없는 attribute입니다');
+    if(pdef){ const te = xmlTypeError(pdef.type, a.value); if(te) at.issues.push(pdef.type+': '+te); at.decoded = xmlDescribe(pdef, a.value); }
+    if(k) seenAttr[k] = (seenAttr[k]||0)+1;
+    node.attrs.push(at);
+  }
+  if(want){
+    for(const [an, spec] of want.attrs){
+      const [min,max] = parseCountSpec(spec), got = seenAttr[an]||0;
+      node.chips.push({ok: got>=min && got<=max, name:an, text: node.name+'@'+an, need: countLabel(spec), got});
+      if(got<min) node.issues.push('필수 attribute '+an+'이(가) 없습니다');
+    }
+  }
+  const cnt = {};
+  for(const c of kids){
+    const cn = xmlNode(c, iface, depth+1);
+    node.children.push(cn);
+    if(cn.key) cnt[cn.key] = (cnt[cn.key]||0)+1;
+    if(want && !want.open && !want.children.some(x=>x[0]===cn.key)) cn.issues.push('<'+node.name+'>의 스펙에 없는 자식 요소입니다');
+  }
+  if(want && !want.open){
+    for(const [cn, spec] of want.children){
+      const [min,max] = parseCountSpec(spec), got = cnt[cn]||0;
+      node.chips.push({ok: got>=min && got<=max, name:cn, text: node.name+'/'+cn, need: countLabel(spec), got});
+      if(got<min) node.issues.push('필수 자식 요소 <'+cn+'>이(가) 없습니다');
+      else if(got>max) node.issues.push('<'+cn+'> 요소가 '+got+'개로 너무 많습니다(최대 '+max+')');
+    }
+  }
+  if(!kids.length){
+    node.text = el.textContent;
+    const p = node.pdef;
+    if(p && p.kind==='element' && node.key!=='AC_parameter'){
+      const te = xmlTypeError(p.type, node.text);
+      if(te) node.issues.push(p.type+': '+te);
+      node.decoded = xmlDescribe(p, node.text);
+    } else if(p && p.kind==='element' && !/^\s*$/.test(node.text)) node.decoded = null;
+    if(p && /^(error_status|ACG_access_criteria)$/.test(node.name) && /^\s*$/.test(node.text)) node.issues.push('값이 비어 있습니다');
+  }
+  return node;
+}
+function xmlAll(node, out){ out = out||[]; out.push(node); node.children.forEach(c=>xmlAll(c,out)); return out; }
+function parseXmlMessage(bytes, iface, opts){
+  const warnings = [], notes = [];
+  if(bytes.length < 5) throw new Error('바이트 수가 '+bytes.length+'개뿐입니다. XML 메시지는 message_length(4바이트) 뒤에 XML이 와야 합니다.');
+  const declared = ((bytes[0]*256+bytes[1])*256+bytes[2])*256+bytes[3];
+  const total = bytes.length;
+  let mode = 'incl', end = total;
+  if(declared === total) mode = 'incl';
+  else if(declared+4 === total){ mode = 'excl'; notes.push('message_length='+declared+'는 length 필드(4B)를 제외한 XML 길이입니다. 스펙(4.4.2)은 length 필드를 포함한 총합('+total+')이므로, 상대 구현이 스펙 문구와 다르게 센 것일 수 있습니다.'); }
+  else if(declared > total){ mode = 'bad'; warnings.push('message_length='+declared+'이지만 실제 입력은 '+total+'바이트뿐입니다. 메시지가 잘렸을 수 있습니다.'); }
+  else if(declared >= 5){ mode = 'bad'; end = declared; warnings.push('message_length='+declared+' 이후 '+(total-declared)+'바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.'); }
+  else { mode = 'bad'; warnings.push('message_length='+declared+'가 너무 작습니다(최소 5). 입력이 XML 메시지의 시작이 아닐 수 있습니다.'); }
+  const trailing = end < total ? bytes.slice(end) : null;
+  const xb = Uint8Array.from(bytes.slice(4, end));
+  let text;
+  try{ text = new TextDecoder('utf-8', {fatal:true}).decode(xb); }
+  catch(e){ text = new TextDecoder('utf-8').decode(xb); warnings.push('XML payload가 유효한 UTF-8이 아닙니다(스펙은 UTF-8 필수). 깨진 문자는 �로 표시됩니다.'); }
+  if(text.charCodeAt(0)===0xFEFF){ text = text.slice(1); notes.push('XML 앞에 UTF-8 BOM이 있습니다.'); }
+  const base = {xml:true, protocol_version:null, message_type:null, message_length:declared, lengthMode:mode, params:[], trailing, warnings, notes,
+    totalBytes:total, payloadEnd:end, msgDef:null, msgDefId:'', forced:false, xmlText:text, xmlEnd:end, root:null, header:null, messages:[], side:null, chips:[], extras:[]};
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const perr = doc.getElementsByTagName('parsererror')[0];
+  if(perr || !doc.documentElement){
+    const m = perr ? perr.textContent.replace(/\s+/g,' ').trim().slice(0,200) : 'root element가 없습니다';
+    warnings.push('XML 파싱 오류: '+m);
+    return base;
+  }
+  const root = xmlNode(doc.documentElement, iface, 0);
+  base.root = root;
+  let header = null, container = null, msgNodes = [];
+  if(root.name === 'EIS_ACG_message'){
+    header = root.children.find(c=>c.name==='msg_header') || null;
+    container = root.children.find(c=>c.name==='EIS_message' || c.name==='ACG_message') || null;
+    const rc = [['msg_header', header?1:0, '1'], ['EIS_message / ACG_message', container?1:0, '1']];
+    for(const [nm,got] of rc.map(x=>[x[0],x[1]])) root.chips.push({ok: got===1, name:nm, text:'EIS_ACG_message/'+nm, need:'정확히 1개', got});
+    if(!header) root.issues.push('필수 자식 요소 <msg_header>가 없습니다');
+    if(!container) root.issues.push('<EIS_message> 또는 <ACG_message>가 없습니다');
+    for(const c of root.children) if(c!==header && c!==container && !c.issues.length) c.issues.push('<EIS_ACG_message>의 스펙에 없는 자식 요소입니다');
+    if(container){ base.side = container.name==='EIS_message' ? 'EIS' : 'ACG'; msgNodes = container.children.filter(c=>c.isMsg);
+      const ok = base.side==='EIS' ? EIS_MSG_OK : ACG_MSG_OK;
+      for(const m of msgNodes) if(!ok.includes(m.key)) m.issues.push('<'+container.name+'> 안에는 스펙상 올 수 없는 메시지입니다 (허용: '+ok.join(', ')+')');
+      for(const c of container.children) if(!c.isMsg && !c.issues.length) c.issues.push('알 수 없는 메시지 요소입니다');
+      if(!msgNodes.length) container.issues.push('메시지 요소가 없습니다');
+    }
+  } else if(root.isMsg){
+    msgNodes = [root]; notes.push('<EIS_ACG_message> 래퍼 없이 메시지 요소 하나만 있습니다. 해당 메시지로 검증했습니다.');
+  } else {
+    warnings.push('root 요소가 <EIS_ACG_message>가 아니라 <'+root.name+'>입니다.');
+    root.issues.push('root 요소는 EIS_ACG_message여야 합니다');
+  }
+  if(header){
+    base.header = header;
+    const pv = header.attrs.find(a=>a.key==='protocol_version');
+    if(pv && /^\d+$/.test(pv.value.trim())){ base.protocol_version = +pv.value.trim();
+      if(base.protocol_version !== iface.protocolVersion) warnings.push('protocol_version = '+pv.value.trim()+'. 기대값은 '+iface.protocolVersion+'(0x04)입니다 (Table 2).'); }
+  }
+  base.messages = msgNodes;
+  let first = msgNodes[0] || null;
+  if(opts && opts.forceMsg && iface.msgDefs[opts.forceMsg]){
+    base.msgDef = iface.msgDefs[opts.forceMsg]; base.msgDefId = opts.forceMsg;
+    if(first && first.key !== opts.forceMsg){ base.forced = true; warnings.push('XML의 메시지 요소 <'+first.name+'> 대신 수동 지정한 '+opts.forceMsg+' 스키마로 검증합니다.'); }
+    if(first && first.key !== opts.forceMsg){
+      const alt = ACG_ELEMS[opts.forceMsg]; const cnt = {}, ac = {};
+      first.attrs.forEach(a=>{ if(a.key) ac[a.key]=(ac[a.key]||0)+1; }); first.children.forEach(c=>{ if(c.key) cnt[c.key]=(cnt[c.key]||0)+1; });
+      first.chips = alt.attrs.map(([n,s])=>{ const [mn,mx]=parseCountSpec(s), g=ac[n]||0; return {ok:g>=mn&&g<=mx,name:n,text:first.name+'@'+n,need:countLabel(s),got:g}; })
+        .concat(alt.children.map(([n,s])=>{ const [mn,mx]=parseCountSpec(s), g=cnt[n]||0; return {ok:g>=mn&&g<=mx,name:n,text:first.name+'/'+n,need:countLabel(s),got:g}; }));
+    }
+  } else if(first){
+    base.msgDef = iface.msgDefs[first.key]; base.msgDefId = first.key;
+  } else if(root.name==='EIS_ACG_message'){
+    warnings.push('메시지 요소를 찾지 못했습니다. 아래 "수동 파싱"에서 메시지를 직접 지정해 보세요.');
+  }
+  // schema chips: header + root + messages (+ nested access_criteria_structure)
+  const chips = [], extras = [];
+  const addChips = n=>{ n.chips.forEach(c=>chips.push(c)); };
+  addChips(root); if(header) addChips(header);
+  if(container) addChips(container);
+  msgNodes.forEach(m=>addChips(m));
+  xmlAll(root).filter(n=>n.key==='access_criteria_structure').forEach(addChips);
+  xmlAll(root).filter(n=>n.key==='AC_parameter'||n.key==='msg_header').forEach(n=>{ if(n!==header && n.key==='AC_parameter') addChips(n); });
+  xmlAll(root).forEach(n=>{
+    n.attrs.forEach(a=>{ if(a.issues.some(i=>/스펙에 없는/.test(i))) extras.push(n.name+'@'+a.name); });
+    n.children.forEach(c=>{ if(c.issues.some(i=>/스펙에 없는 자식|알 수 없는|올 수 없는/.test(i))) extras.push(n.name+'/'+c.name); });
+  });
+  base.chips = chips; base.extras = extras;
+  // collect node-level issues into warnings (kept short)
+  let nIssue = 0;
+  xmlAll(root).forEach(n=>{ n.attrs.forEach(a=>{ if(a.issues.length){ nIssue++; if(nIssue<=8) warnings.push('<'+n.name+' '+a.name+'>: '+a.issues.join('; ')); } });
+    n.issues.forEach(i=>{ nIssue++; if(nIssue<=8) warnings.push('<'+n.name+'>: '+i); }); });
+  if(nIssue>8) warnings.push('… 그 밖에 '+(nIssue-8)+'건의 항목 문제가 더 있습니다(트리에서 ⚠로 표시).');
+  return base;
+}
+function xmlPretty(n, ind){
+  const pad = '  '.repeat(ind);
+  const at = n.attrs.map(a=>' '+a.name+'="'+a.value+'"').join('');
+  if(!n.children.length){
+    const t = n.text.trim();
+    return pad+'<'+n.name+at+(t? '>'+t+'</'+n.name+'>' : '/>');
+  }
+  return pad+'<'+n.name+at+'>\n'+n.children.map(c=>xmlPretty(c,ind+1)).join('\n')+'\n'+pad+'</'+n.name+'>';
+}
+function xmlLenText(p){
+  const L = p.message_length;
+  if(p.lengthMode==='incl') return L+' (length 필드 4B 포함, 스펙 4.4.2와 일치 ✓)';
+  if(p.lengthMode==='excl') return L+' (length 필드 제외 — 스펙 문구와 다름)';
+  return L+' (실제 '+p.totalBytes+' bytes와 불일치)';
+}
+function renderXmlTree(bytes, parsed, iface){
+  const lines = [];
+  lines.push('<span class="n-key">xml_message</span> <span class="n-type">['+esc(iface.label)+'] '+(parsed.virtualLen?bytes.length-4:bytes.length)+' bytes total, XML '+(parsed.xmlEnd-4)+' bytes</span>');
+  const hasTrail = parsed.trailing && parsed.trailing.length>0;
+  lines.push(treeLine(1,false,[false]) + '<span class="n-key"><span'+dd('g','-','message_length')+'>message_length</span></span> <span class="n-type">(4 bytes)</span> = '
+    + (parsed.virtualLen ? '<span class="n-dim">없음 — XML만 입력되어 length 검증 생략</span>' : '<span class="n-val">'+esc(xmlLenText(parsed))+'</span>'+(parsed.lengthMode==='bad' ? ' <span class="n-bad">⚠</span>' : '')));
+  lines.push(treeLine(1,!hasTrail,[false]) + '<span class="n-key">message_data</span> <span class="n-type">(UTF-8 XML, '+(parsed.xmlEnd-4)+' bytes)</span>');
+  const bodyLast = !hasTrail;
+  const emit = (n, depth, isLast, anc)=>{
+    const kind = n.isMsg ? 'm' : 'p';
+    const nm = n.isMsg ? n.name : (n.pdef ? n.pdef.name : n.name);
+    let head = '<span class="n-tag"'+(n.isMsg ? dd('m',iface.key,n.key) : (n.pdef ? dd('p',iface.key,n.pdef.name) : ''))+'>&lt;'+esc(n.name)+'&gt;</span>';
+    if(!n.elem && !n.pdef && !/^(EIS_ACG_message|EIS_message|ACG_message)$/.test(n.name)) head += ' <span class="n-bad">⚠ 사전에 없음</span>';
+    if(n.isMsg && parsed.msgDef) head += ' <span class="n-dim">· '+esc(iface.msgDefs[n.key].dir)+'</span>';
+    lines.push(treeLine(depth,isLast,anc)+head);
+    const items = [];
+    n.issues.forEach(i=>items.push('<span class="n-bad">⚠ '+esc(i)+'</span>'));
+    n.attrs.forEach(a=>{
+      let s = '<span class="n-dim">@</span><span class="n-key"><span'+(a.pdef?dd('p',iface.key,a.pdef.name):'')+'>'+esc(a.name)+'</span></span> = <span class="n-hex">"'+esc(a.value)+'"</span>';
+      if(a.decoded) s += ' → <span class="n-val">'+esc(a.decoded)+'</span>';
+      if(a.issues.length) s += '  <span class="n-bad">⚠ '+esc(a.issues.join('; '))+'</span>';
+      items.push(s);
+    });
+    if(!n.children.length && !/^\s*$/.test(n.text)){
+      const t = n.text.trim();
+      let s = '<span class="n-dim">#text</span> = <span class="n-hex">"'+esc(t.length>120 ? t.slice(0,120)+'…' : t)+'"</span>';
+      if(n.decoded) s += ' → <span class="n-val">'+esc(n.decoded)+'</span>';
+      items.push(s);
+    }
+    const total = items.length + n.children.length;
+    items.forEach((s,i)=>lines.push(treeLine(depth+1,i===total-1,anc.concat([isLast]))+s));
+    n.children.forEach((c,i)=>emit(c, depth+1, items.length+i===total-1, anc.concat([isLast])));
+  };
+  if(parsed.root) emit(parsed.root, 2, true, [bodyLast]);
+  else lines.push(treeLine(2,true,[bodyLast])+'<span class="n-bad">⚠ XML을 해석하지 못했습니다</span> <span class="n-hex">'+esc(parsed.xmlText.slice(0,200))+'</span>');
+  if(hasTrail) lines.push(treeLine(1,true,[false]) + '<span class="n-bad">trailing bytes</span> <span class="n-hex">'+esc(hexStr(parsed.trailing,48))+'</span>');
+  let schemaHtml = '';
+  if(parsed.msgDef){
+    const sv = {chips: parsed.chips, extras: parsed.extras};
+    let out = '';
+    for(const c of sv.chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+'</span> — 필요: '+c.need+' / 실제: '+c.got+'\n';
+    if(sv.extras.length) out += '  <span class="bad">⚠ 스키마에 없는 항목:</span> '+sv.extras.map(esc).join(', ')+'\n';
+    schemaHtml = '<div class="schemabox'+(state.schemaOpen?'':' closed')+'">'+xmlSchemaHead(parsed, iface, sv)+(state.schemaOpen?'<pre>'+out+'</pre>':'')+'</div>';
+  }
+  $('treePane').innerHTML = '<div class="panelabel">텍스트 트리</div>'
+    + '<div class="treewrap"><div class="head">XML 트리 — '+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>' + schemaHtml;
+}
+function xmlSchemaHead(parsed, iface, sv){
+  const bad = sv.chips.filter(c=>!c.ok), n = bad.length + sv.extras.length;
+  let sum = '';
+  if(!state.schemaOpen){
+    if(!n) sum = '<span class="sch-sum ok">✓ 전체 정상 ('+sv.chips.length+'개 항목 충족)</span>';
+    else{
+      const names = bad.map(c=>esc(c.text)+' (필요 '+esc(c.need)+' / 실제 '+c.got+')').concat(sv.extras.map(e=>esc(e)+' (스키마에 없음)'));
+      sum = '<span class="sch-sum bad">⚠ '+n+'건 비정상 — '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'건':'')+'</span>';
+    }
+  }
+  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+'">스키마 검증 — '
+    + esc(parsed.msgDef.name)+' ('+esc(parsed.msgDef.dir)+')</button>'+sum+'</div>';
+}
+function renderXmlDash(bytes, parsed, iface){
+  const md = parsed.msgDef, side = parsed.side;
+  let html = '<div class="panelabel">대시보드</div>';
+  html += '<div class="cards">'
+    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+(parsed.protocol_version===null?'—':parsed.protocol_version)+'</div><div class="sub">msg_header · 기대값 '+iface.protocolVersion+'</div></div>'
+    + '<div class="card type"><div class="label">message</div><div class="value">'+(md?esc(md.name):'—')+'</div><div class="sub">'+(md?esc(md.dir):'')+(side?(' · '+side+'_message'):'')+(parsed.forced?' · <b style="color:var(--red)">수동 지정</b>':'')+'</div></div>'
+    + '<div class="card len"><div class="label"><span'+dd('g','-','message_length')+'>message_length</span></div><div class="value">'+(parsed.virtualLen?'—':parsed.message_length)+'</div><div class="sub">'+(parsed.virtualLen?'length 없음(XML만)':parsed.lengthMode==='incl'?'4B 포함 총합 ✓':parsed.lengthMode==='excl'?'XML만(4B 제외)':'불일치 ⚠')+'</div></div>'
+    + '<div class="card"><div class="label">전체 바이트</div><div class="value">'+(parsed.virtualLen?parsed.totalBytes-4:parsed.totalBytes)+'</div><div class="sub">XML '+(parsed.xmlEnd-4)+' bytes</div></div></div>';
+  html += '<div class="section"><div class="section-title">바이트 맵</div><div class="legend">'
+    + '<span><span class="sw" style="background:var(--b-len)"></span>message_length (4B'+(parsed.virtualLen?', 입력에 없는 가상 값':'')+')</span>'
+    + '<span><span class="sw" style="background:var(--b-p0)"></span>XML (UTF-8)</span>'
+    + '<span><span class="sw" style="border:1px dashed var(--red)"></span>trailing</span></div>'
+    + '<div class="bytemap"><div class="bmrow" id="bmrow"></div></div></div>';
+  if(md){
+    const sv = {chips: parsed.chips, extras: parsed.extras};
+    html += '<div class="section"><div class="section-title">'+xmlSchemaHead(parsed, iface, sv)+'</div><div class="schema"'+(state.schemaOpen?'':' hidden')+'>';
+    for(const c of sv.chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+' <span class="cnt">필요: '+c.need+' · 실제: '+c.got+'</span></span>';
+    html += '</div>';
+    if(sv.extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+'>스키마에 없는 항목: '+sv.extras.map(esc).join(', ')+'</div>';
+    html += '</div>';
+  }
+  html += '<div class="section"><div class="section-title">XML 원문 (정렬)</div><pre class="xmlpre">'+esc(parsed.root ? xmlPretty(parsed.root,0) : parsed.xmlText)+'</pre></div>';
+  if(parsed.root){
+    html += '<div class="section"><div class="section-title">파싱 결과 (XML)</div><div class="tablewrap"><table><thead><tr><th>항목</th><th>종류 / 타입</th><th>값 / 상세</th></tr></thead><tbody>';
+    const walk = (n, d)=>{
+      const pad = 'padding-left:'+(d*14)+'px';
+      html += '<tr class="paramrow p'+(d%2)+'"><td class="mono" style="white-space:nowrap"><span style="'+pad+'"><span'+(n.isMsg?dd('m',iface.key,n.key):(n.pdef?dd('p',iface.key,n.pdef.name):''))+'>&lt;'+esc(n.name)+'&gt;</span></span></td><td>요소'
+        + (n.pdef?'<span class="name">'+esc(n.pdef.type)+'</span>':'')+'</td><td>'
+        + (n.children.length?'<span class="name">자식 '+n.children.length+'개</span>':(/^\s*$/.test(n.text)?'<span class="name">(empty)</span>':'<span class="valhex">'+esc(n.text.trim().slice(0,200))+'</span>'+(n.decoded?'<br><span class="decoded">'+esc(n.decoded)+'</span>':'')))
+        + n.issues.map(i=>'<br><span class="flagbad">⚠ '+esc(i)+'</span>').join('') + '</td></tr>';
+      n.attrs.forEach(a=>{
+        html += '<tr><td class="mono" style="white-space:nowrap"><span style="padding-left:'+((d+1)*14)+'px">@<span'+(a.pdef?dd('p',iface.key,a.pdef.name):'')+'>'+esc(a.name)+'</span></span></td><td>attribute'+(a.pdef?'<span class="name">'+esc(a.pdef.type)+'</span>':'')+'</td><td><span class="valhex">'+esc(a.value)+'</span>'
+          + (a.decoded?'<br><span class="decoded">'+esc(a.decoded)+'</span>':'') + a.issues.map(i=>'<br><span class="flagbad">⚠ '+esc(i)+'</span>').join('') + '</td></tr>';
+      });
+      n.children.forEach(c=>walk(c,d+1));
+    };
+    walk(parsed.root,0);
+    html += '</tbody></table></div></div>';
+  }
+  if(parsed.trailing && parsed.trailing.length){
+    const hx = hexOf(parsed.trailing, 48);
+    html += '<div class="section"><div class="tablewrap"><table><tbody><tr class="trailrow"><td>'+parsed.xmlEnd+'</td><td>trailing bytes</td><td><span class="valhex">'+esc(hx.text)+'</span></td></tr></tbody></table></div></div>';
+  }
+  const pane = $('dashPane'); pane.innerHTML = html;
+  const bm = pane.querySelector('#bmrow'), frag = document.createDocumentFragment();
+  for(let i=0;i<bytes.length;i++){
+    const d = document.createElement('div');
+    d.className = 'byte '+(i<4?(parsed.virtualLen?'gap':'len'):(i<parsed.xmlEnd?'p0':'trail'));
+    d.textContent = toHex2(bytes[i]);
+    d.title = 'offset '+i+' = 0x'+toHex2(bytes[i])+' ('+bytes[i]+')'+(i>=4&&i<parsed.xmlEnd&&bytes[i]>=0x20&&bytes[i]<0x7f?"  '"+String.fromCharCode(bytes[i])+"'":'');
+    frag.appendChild(d);
+  }
+  bm.appendChild(frag);
+}
+
+/* =========================================================================
    Persistence (localStorage, per browser profile + per origin)
    ========================================================================= */
 const STORE_PREFIX = 'dvbSimulcryptParser.v1.';
@@ -1109,16 +1454,17 @@ function applyView(){
 /* ---------- interface / examples ---------- */
 function detectIface(bytes){
   if(bytes.length<3) return null;
+  if(bytes.length>=5 && bytes[0]===0 && (bytes[4]===0x3C || (bytes[4]===0xEF && bytes[5]===0xBB && bytes[6]===0xBF))) return {key:'acg_eis', by:'XML (4바이트 length + "<")'};
   const mt = toHex4((bytes[1]<<8)|bytes[2]);
   const keys = Object.keys(INTERFACES);
-  const hits = keys.filter(k=>INTERFACES[k].msgDefs[mt]);
+  const hits = keys.filter(k=>!INTERFACES[k].xml && INTERFACES[k].msgDefs[mt]);
   if(hits.length===1) return {key:hits[0], by:'message_type '+mt};
   if(hits.length>1){
     const pv = hits.filter(k=>INTERFACES[k].protocolVersion===bytes[0]);
     if(pv.length===1) return {key:pv[0], by:'message_type '+mt+' + protocol_version'};
     if(hits.includes(state.iface)) return {key:state.iface, by:'message_type '+mt+' (여러 인터페이스에 존재)'};
   }
-  const pvm = keys.filter(k=>INTERFACES[k].protocolVersion===bytes[0]);
+  const pvm = keys.filter(k=>!INTERFACES[k].xml && INTERFACES[k].protocolVersion===bytes[0]);
   if(pvm.length===1) return {key:pvm[0], by:'protocol_version 0x'+toHex2(bytes[0])+' (message_type 미등록)'};
   return null;
 }
@@ -1134,15 +1480,16 @@ function renderIfaceButtons(){
   } else if(state.hasInput){
     html = '<div class="detbadge bad"><span class="k">자동 감지 실패</span><span class="sub">message_type을 알 수 없고 protocol_version으로도 구분되지 않습니다. 아래 "수동 파싱"에서 직접 지정하세요.</span></div>';
   } else {
-    html = '<div class="detbadge"><span class="k">자동 감지</span><span class="sub">hex를 입력하면 message_type으로 EIS / ECMG / EMMG 인터페이스를 자동으로 판별합니다.</span></div>';
+    html = '<div class="detbadge"><span class="k">자동 감지</span><span class="sub">hex(또는 XML 텍스트)를 입력하면 message_type·XML 여부로 EIS / ECMG / EMMG / ACG 인터페이스를 자동으로 판별합니다.</span></div>';
   }
   seg.innerHTML = html;
   renderManual();
   const iface = INTERFACES[state.iface];
   let hint = 'protocol_version 기대값 <b>0x'+toHex2(iface.protocolVersion)+'</b> · '+esc(iface.clause);
   hint += '<br>점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.';
+  if(iface.xml) hint += '<br>입력: <code>4바이트 length + UTF-8 XML</code>의 hex, 또는 XML 텍스트를 그대로 붙여넣어도 됩니다.';
   $('ifaceHint').innerHTML = hint;
-  $('footerNote').innerHTML = '구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. '
+  $('footerNote').innerHTML = iface.xml ? ('구조: <code>[message_length:4B][UTF-8 XML]</code>, XML = <code>EIS_ACG_message › msg_header + (EIS_message | ACG_message) › 메시지 요소</code> (clause 4.4.2, 11, annex M). ETSI TS 103 197 V1.5.1의 XSD와 error_status 표(Table 69)를 반영했습니다.') : '구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. '
     + 'ETSI TS 103 197 V1.5.1 '+esc(iface.clause)+'의 parameter_type 표, message_type 표(Table 3), error_status 표를 반영했습니다.';
   const sel = $('exampleSel');
   sel.innerHTML = '<option value="">예시 메시지 불러오기…</option>';
@@ -1175,14 +1522,20 @@ function buildParse(rawBytes, man, autoKey){
     iface = INTERFACES[man.iface];
     const off = Math.min(man.off, bytes.length);
     if(off>0){ bytes = bytes.slice(off); notes.push('앞 '+off+' 바이트를 건너뛰고 해석했습니다. 아래 offset은 건너뛴 위치(0)부터 센 값입니다.'); }
-    if(man.noHdr){
+    if(man.noHdr && iface.xml){
+      const n = bytes.length+4;
+      bytes = [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].concat(bytes);
+      notes.push('헤더 없음 모드: 입력 앞에 가상 length 4바이트(message_length '+n+')를 붙여 해석했습니다. offset 0~3은 실제 입력에 없는 가상 값입니다.');
+      if(man.msg && iface.msgDefs[man.msg]) opts = {forceMsg: man.msg};
+    } else if(man.noHdr){
       if(!man.msg || !iface.msgDefs[man.msg]) throw new Error('"헤더 없음" 모드에서는 메시지를 선택해야 합니다.');
       const n = bytes.length, mt = parseInt(man.msg,16);
       bytes = [iface.protocolVersion, (mt>>8)&255, mt&255, (n>>8)&255, n&255].concat(bytes);
       notes.push('헤더 없음 모드: 입력 앞에 가상 header 5바이트(protocol_version 0x'+toHex2(iface.protocolVersion)+', message_type '+man.msg+', message_length '+n+')를 붙여 해석했습니다. offset 0~4는 실제 입력에 없는 가상 값입니다.');
     } else if(man.msg) opts = {forceMsg: man.msg};
   } else iface = INTERFACES[autoKey];
-  return {bytes, iface, parsed: parseMessage(bytes, iface, opts), notes};
+  const virt = !!(man && man.noHdr && iface.xml);
+  return {bytes, iface, virt, parsed: iface.xml ? parseXmlMessage(bytes, iface, opts) : parseMessage(bytes, iface, opts), notes};
 }
 function findHeaderCandidates(bytes){
   const out = [], keys = Object.keys(INTERFACES), max = Math.min(bytes.length-5, 512);
@@ -1192,9 +1545,14 @@ function findHeaderCandidates(bytes){
     if(len>remain) continue;
     for(const k of keys){
       const I = INTERFACES[k];
-      if(I.protocolVersion!==pv || !I.msgDefs[mt]) continue;
+      if(I.xml || I.protocolVersion!==pv || !I.msgDefs[mt]) continue;
       out.push({off, key:k, mt, name:I.msgDefs[mt].name, exact: len===remain});
     }
+  }
+  for(let off=0; off+5<=bytes.length && off<=512; off++){
+    if(bytes[off]!==0 || bytes[off+4]!==0x3C) continue;
+    const L = ((bytes[off]*256+bytes[off+1])*256+bytes[off+2])*256+bytes[off+3], rem = bytes.length-off;
+    if(L===rem || L===rem-4) out.push({off, key:'acg_eis', mt:'XML', name:'XML message', exact:true});
   }
   out.sort((a,b)=>(b.exact-a.exact)||(a.off-b.off));
   return out.slice(0,6);
@@ -1208,7 +1566,7 @@ function renderManual(){
   const ms = $('manMsg'), want = m.iface+'|'+Object.keys(INTERFACES[m.iface].msgDefs).length;
   if(ms.dataset.for !== want){
     ms.innerHTML = '<option value="">(header의 message_type 사용)</option>'
-      + Object.keys(INTERFACES[m.iface].msgDefs).map(id=>'<option value="'+id+'">'+esc(INTERFACES[m.iface].msgDefs[id].name)+' ('+id+')</option>').join('');
+      + Object.keys(INTERFACES[m.iface].msgDefs).map(id=>'<option value="'+id+'">'+esc(INTERFACES[m.iface].msgDefs[id].name)+(INTERFACES[m.iface].xml?'':' ('+id+')')+'</option>').join('');
     ms.dataset.for = want;
   }
   ms.value = m.msg;
@@ -1223,7 +1581,7 @@ function renderManual(){
     if(state.hasInput){
       const raw = normalizeHex($('hexInput').value);
       const r = state.result && state.result.parsed;
-      const suspect = failed || state.man.on || !r || !r.msgDef || (r.message_length + 5 !== r.totalBytes);
+      const suspect = failed || state.man.on || !r || !r.msgDef || (r.xml ? r.lengthMode!=='incl' : (r.message_length + 5 !== r.totalBytes));
       if(suspect) cands = findHeaderCandidates(Array.from(raw));
     }
   }catch(e){}
@@ -1243,7 +1601,8 @@ function analyze(){
     const r = buildParse(bytes0, state.man.on ? manClean() : null, state.iface);
     state.result = {bytes: r.bytes, parsed: r.parsed, iface: r.iface};
     renderIfaceButtons(); updateDirty(); saveSettings();
-    const lines = r.notes.map(w=>'※ '+w).concat(r.parsed.warnings.map(w=>'⚠ '+w));
+    if(xmlVirtual || r.virt){ r.parsed.virtualLen = true; if(xmlVirtual) r.notes.unshift('XML만 입력되어 message_length(4바이트) 없이 분석했습니다. 길이 검증은 하지 않으며, 저장하면 length를 붙인 hex로 저장됩니다.'); }
+    const lines = r.notes.map(w=>'※ '+w).concat((r.parsed.notes||[]).map(w=>'※ '+w)).concat(r.parsed.warnings.map(w=>'⚠ '+w));
     setBanner(lines.length ? 'warn' : null, lines.join('\n'));
     renderTree(r.bytes, r.parsed, r.iface);
     renderDash(r.bytes, r.parsed, r.iface);
@@ -1391,7 +1750,7 @@ function importJson(text){
   if(!arr) throw new Error('entries 목록이 없습니다.');
   let added = 0, skipped = 0;
   for(const r of arr){
-    if(!r || typeof r.alias!=='string' || typeof r.hex!=='string' || !INTERFACES[r.iface] || r.hex.length>20000){ skipped++; continue; }
+    if(!r || typeof r.alias!=='string' || typeof r.hex!=='string' || !INTERFACES[r.iface] || r.hex.length>120000){ skipped++; continue; }
     const hex = cleanHex(r.hex);
     const base = r.alias.trim().slice(0,60) || '가져온 입력';
     const dup = state.entries.find(e=>e.alias.toLowerCase()===base.toLowerCase() && e.hex===hex && e.iface===r.iface);
@@ -1542,7 +1901,7 @@ function docParts(kind, key, name){
   if(kind==='p'){
     const f = findParamDef(key, name);
     const iface = INTERFACES[key];
-    let sub = iface.label+(f?' · T:'+f.id+' · '+f.def.type+' · '+(f.def.len?f.def.len+' bytes':'가변 길이'):'');
+    let sub = iface.label+(f?(iface.xml ? ' · '+f.def.kind+' · '+f.def.type : ' · T:'+f.id+' · '+f.def.type+' · '+(f.def.len?f.def.len+' bytes':'가변 길이')):'');
     let extra = '';
     if(f){
       const used = msgsUsingParam(key, f.id);
@@ -1556,7 +1915,7 @@ function docParts(kind, key, name){
   if(f){
     extra = '<div class="usedin">파라미터: '+f.def.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; return '<code>'+esc(pd?pd.name:x[0])+'</code> ('+esc(x[1])+')'; }).join(', ')+'</div>';
   }
-  return {title:(f?f.def.name:name), sub: iface.label+(f?' · '+f.id+' · '+f.def.dir:''), text:specText('m',key,name), extra};
+  return {title:(f?f.def.name:name), sub: iface.label+(f?' · '+(iface.xml?'':f.id+' · ')+f.def.dir:''), text:specText('m',key,name), extra};
 }
 
 const pop = { el:null, pinned:false, target:null, showT:null, hideT:null };
@@ -1649,6 +2008,7 @@ function renderSpec(){
   // overview
   h += '<div class="sp-sec" id="sp-overview"><h3>개요</h3><div class="spbox">'
     + '<p style="margin:0 0 8px"><b>'+esc(iface.label)+'</b> · '+esc(iface.clause)+' · protocol_version <code>0x'+toHex2(iface.protocolVersion)+'</code></p>'
+    + (iface.xml ? xmlOverview() : (''
     + '<table class="sptable"><thead><tr><th>필드</th><th>크기</th><th>설명</th></tr></thead><tbody>'
     + ['protocol_version|1 byte','message_type|2 bytes','message_length|2 bytes','parameter_type|2 bytes','parameter_length|2 bytes','parameter_value|parameter_length bytes'].map(x=>{
         const [n, sz] = x.split('|'); const first = specText('g','-',n).split('\n')[0];
@@ -1656,9 +2016,10 @@ function renderSpec(){
       }).join('')
     + '</tbody></table>'
     + '<div class="spnote">메시지 = <code>[protocol_version][message_type][message_length][ (parameter_type, parameter_length, parameter_value) × N ]</code>. 2바이트 이상 값은 big-endian(MSB 먼저), Boolean TRUE=0x01 / FALSE=0x00. 파라미터는 순서 무관, 모르는 message_type·parameter_type은 수신측이 무시합니다.</div>'
+    ))
     + '<h4 style="margin:14px 0 6px;font-size:13px">protocol_version 값 (Table 2)</h4>'
     + '<table class="sptable"><thead><tr><th>인터페이스</th><th>값</th></tr></thead><tbody>'
-    + '<tr><td>ECMG ⇔ SCS</td><td class="mono">0x03</td></tr><tr><td>EMMG ⇔ MUX</td><td class="mono">0x03</td></tr><tr><td>(P)SIG ⇔ MUX</td><td class="mono">0x04</td></tr><tr><td>EIS ⇔ SCS</td><td class="mono">0x04</td></tr></tbody></table>'
+    + '<tr><td>ECMG ⇔ SCS</td><td class="mono">0x03</td></tr><tr><td>EMMG ⇔ MUX</td><td class="mono">0x03</td></tr><tr><td>(P)SIG ⇔ MUX</td><td class="mono">0x04</td></tr><tr><td>EIS ⇔ SCS</td><td class="mono">0x04</td></tr><tr><td>ACG ⇔ EIS</td><td class="mono">4 (XML msg_header의 attribute)</td></tr></tbody></table>'
     + '<div class="spnote">0x05는 ECMG/EMMG의 “IP Datacasting over DVB-H” 전용(annex N)이며 이 도구의 스키마 범위 밖입니다.</div>'
     + '<h4 style="margin:14px 0 6px;font-size:13px">message_type 대역과 자동 감지 규칙</h4>'
     + autoDetectTable()
@@ -1671,10 +2032,10 @@ function renderSpec(){
     const md = iface.msgDefs[mid]; const ln = md.name.toLowerCase();
     const txt = specText('m', key, md.name);
     h += '<div class="spitem" id="'+spId('m',key,md.name)+'" data-sp-text="'+esc((md.name+' '+mid+' '+md.dir+' '+txt).toLowerCase())+'">'
-      + '<h4><span>'+esc(md.name)+'</span><span class="tag">'+mid+'</span><span class="dim">'+esc(md.dir)+'</span></h4>'
-      + '<table class="sptable"><thead><tr><th>파라미터</th><th>T</th><th>개수</th></tr></thead><tbody>'
+      + '<h4><span>'+esc(md.name)+'</span><span class="tag">'+(iface.xml?'XML':mid)+'</span><span class="dim">'+esc(md.dir)+'</span></h4>'
+      + '<table class="sptable"><thead><tr><th>'+(iface.xml?'attribute / 요소':'파라미터')+'</th><th>'+(iface.xml?'종류':'T')+'</th><th>개수</th></tr></thead><tbody>'
       + md.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; const nm = pd?pd.name:x[0];
-          return '<tr><td>'+(pd && docs.params[nm.toLowerCase()] ? '<a data-goto="p:'+key+':'+esc(nm)+'">'+esc(nm)+'</a>' : esc(nm))+'</td><td class="mono">'+x[0]+'</td><td>'+esc(countLabel(x[1]))+' <span class="mono">('+esc(x[1])+')</span></td></tr>'; }).join('')
+          return '<tr><td>'+(pd && docs.params[nm.toLowerCase()] ? '<a data-goto="p:'+key+':'+esc(nm)+'">'+esc(nm)+'</a>' : esc(nm))+'</td><td class="mono">'+(iface.xml ? esc(pd?pd.kind:'') : x[0])+'</td><td>'+esc(countLabel(x[1]))+' <span class="mono">('+esc(x[1])+')</span></td></tr>'; }).join('')
       + '</tbody></table>'
       + textHtml(txt) + '</div>';
   }
@@ -1688,7 +2049,7 @@ function renderSpec(){
     const txt = specText('p', key, pd.name);
     const used = msgsUsingParam(key, pid);
     h += '<div class="spitem" id="'+spId('p',key,pd.name)+'" data-sp-text="'+esc((pd.name+' '+pid+' '+pd.type+' '+txt).toLowerCase())+'">'
-      + '<h4><span>'+esc(pd.name)+'</span><span class="tag">T:'+pid+'</span><span class="dim">'+esc(pd.type)+' · '+(pd.len?pd.len+' bytes':'가변 길이')+'</span></h4>'
+      + '<h4><span>'+esc(pd.name)+'</span>'+(iface.xml ? '<span class="tag">'+esc(pd.kind)+'</span><span class="dim">'+esc(pd.type)+'</span>' : '<span class="tag">T:'+pid+'</span><span class="dim">'+esc(pd.type)+' · '+(pd.len?pd.len+' bytes':'가변 길이')+'</span>')+'</h4>'
       + textHtml(txt)
       + (used.length ? '<div class="usedin">사용 메시지: '+used.map(u=>'<a class="lnk" data-goto="m:'+key+':'+esc(u.name)+'">'+esc(u.name)+'</a> ('+esc(u.spec)+')').join(', ')+'</div>' : '')
       + '</div>';
@@ -1714,7 +2075,7 @@ function renderSpec(){
 }
 function autoDetectTable(){
   const groups = {};
-  for(const k in INTERFACES) for(const mid in INTERFACES[k].msgDefs){
+  for(const k in INTERFACES) if(!INTERFACES[k].xml) for(const mid in INTERFACES[k].msgDefs){
     const v = parseInt(mid,16), g = k+'|'+(v>>4);
     (groups[g] = groups[g] || {key:k, ids:[], names:[]}); groups[g].ids.push(v); groups[g].names.push(INTERFACES[k].msgDefs[mid].name);
   }
@@ -1722,7 +2083,13 @@ function autoDetectTable(){
   return '<table class="sptable"><thead><tr><th>message_type 범위</th><th>인터페이스</th><th>메시지</th></tr></thead><tbody>'
     + rows.map(g=>{ const lo = Math.min(...g.ids), hi = Math.max(...g.ids);
         return '<tr><td class="mono">'+toHex4(lo)+(hi!==lo?' – '+toHex4(hi):'')+'</td><td>'+esc(INTERFACES[g.key].label)+'</td><td>'+g.names.map(n=>esc(n)).join(', ')+'</td></tr>'; }).join('')
-    + '</tbody></table><div class="spnote">message_type 값은 세 인터페이스 사이에 겹치지 않아(Table 3) 값만으로 인터페이스를 판별합니다. 목록에 없는 값이면 protocol_version이 0x04일 때 EIS ⇔ SCS로 보고, 0x03은 ECMG/EMMG를 구분할 수 없어 현재 선택을 유지합니다.</div>';
+    + '</tbody></table><div class="spnote">message_type 값은 세 인터페이스 사이에 겹치지 않아(Table 3) 값만으로 인터페이스를 판별합니다. 목록에 없는 값이면 protocol_version이 0x04일 때 EIS ⇔ SCS로 보고, 0x03은 ECMG/EMMG를 구분할 수 없어 현재 선택을 유지합니다. ACG ⇔ EIS는 TLV가 아니라 XML이어서 message_type이 없습니다. 앞 4바이트(length) 뒤에 "&lt;"가 오면 ACG ⇔ EIS로 판별하며, XML 텍스트를 그대로 붙여넣어도 같은 방식으로 감지합니다.</div>';
+}
+function xmlOverview(){
+  return '<table class="sptable"><thead><tr><th>필드</th><th>크기</th><th>설명</th></tr></thead><tbody>'
+    + '<tr data-sp-text="message_length 4 bytes"><td class="mono"><span'+dd('g','-','message_length')+'>message_length</span></td><td class="mono">4 bytes</td><td>message_length부터 data() 끝까지의 총 바이트 수 (uimsbf, big-endian)</td></tr>'
+    + '<tr data-sp-text="message_data xml utf-8"><td class="mono">message_data</td><td class="mono">가변</td><td>UTF-8로 인코딩된 XML 문서 (annex M의 XSD)</td></tr></tbody></table>'
+    + '<div class="spnote">ACG ⇔ EIS는 TLV가 아니라 <b>XML over TCP</b>입니다(clause 4.4.2, 11). root는 <code>EIS_ACG_message</code>이고 <code>msg_header</code>(protocol_version, ACG_channel_ID) 뒤에 <code>EIS_message</code> 또는 <code>ACG_message</code> 중 하나가 옵니다. EIS가 client, ACG가 server이며 TCP connection 하나에 channel이 하나입니다. message_length는 스펙 문구상 length 필드 4바이트를 포함하지만 구현에 따라 제외하는 경우가 있어 이 분석기는 둘 다 허용하고 후자는 참고로 표시합니다. XSD에는 attribute 철자(MSG_ID/msg_ID, parameter_flag/parameters_flag)와 AC_interrupt의 개수 표기에 불일치가 있어 관대하게 처리합니다.</div>';
 }
 function applySpecFilter(){
   const q = ($('specFilter') ? $('specFilter').value : '').trim().toLowerCase();
