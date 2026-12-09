@@ -1407,8 +1407,8 @@ const Store = {
 Store.init();
 
 const state = {
-  iface: 'eis_scs', view: 'tree', theme: 'auto',
-  mgmtOpen: true, man: {on:false, iface:'eis_scs', msg:'', off:0, noHdr:false}, schemaOpen: true, lang: 'ko', auto: true, detected: null, page: 'analyzer', specIface: null, entries: [], activeId: null, filter: '', result: null
+  iface: 'acg_eis', view: 'tree', theme: 'auto',
+  mgmtOpen: true, man: {on:false, iface:'acg_eis', msg:'', off:0, noHdr:false}, schemaOpen: true, lang: 'ko', auto: true, detected: null, page: 'analyzer', specIface: null, entries: [], activeId: null, filter: '', result: null
 };
 
 function loadSettings(){
@@ -1511,7 +1511,7 @@ function emptyPanes(msg){
 }
 function manClean(){
   const m = state.man;
-  return {iface: INTERFACES[m.iface] ? m.iface : 'eis_scs', msg: (typeof m.msg==='string' ? m.msg : ''), off: Math.max(0, Math.min(4096, parseInt(m.off,10)||0)), noHdr: !!m.noHdr};
+  return {iface: INTERFACES[m.iface] ? m.iface : 'acg_eis', msg: (typeof m.msg==='string' ? m.msg : ''), off: Math.max(0, Math.min(4096, parseInt(m.off,10)||0)), noHdr: !!m.noHdr};
 }
 function buildParse(rawBytes, man, autoKey){
   let bytes = Array.from(rawBytes), notes = [], opts = null, iface;
@@ -2145,7 +2145,7 @@ $('specPage').addEventListener('input', ev=>{ if(ev.target.id==='specFilter') ap
   renderIfaceButtons();
   renderList();
   const draft = (typeof s.draft === 'string') ? s.draft : '';
-  $('hexInput').value = draft.trim() ? draft : INTERFACES[state.iface].examples[state.iface==='eis_scs' ? 'scg_provision' : Object.keys(INTERFACES[state.iface].examples)[0]];
+  $('hexInput').value = draft.trim() ? draft : INTERFACES[state.iface].examples[Object.keys(INTERFACES[state.iface].examples)[state.iface==='eis_scs' ? Object.keys(INTERFACES.eis_scs.examples).indexOf('scg_provision') : 0]];
   updateDirty();
   analyze();
   if(state.page==='spec') state.specVisited = true;
