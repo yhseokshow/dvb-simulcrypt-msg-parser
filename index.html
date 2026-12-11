@@ -238,6 +238,21 @@
   .storenote{display:none;margin-top:10px;font-size:calc(11.5px*var(--fs));color:var(--amber);line-height:1.5;border:1px solid var(--amber);border-radius:8px;padding:8px 10px;}
 
   /* ---------- banner / panes ---------- */
+  .xmlviewseg{margin:0 0 8px;}
+  .rawxml{border:0 !important;margin:0;}
+  .summary{margin-bottom:12px;}
+  .summary .sumtoggle{border:0;background:transparent;padding:0;color:inherit;cursor:pointer;font:inherit;display:inline-flex;gap:6px;align-items:baseline;}
+  .summary .sumtoggle:hover .sumtitle{color:var(--blue);}
+  .summary.closed .sumhead{margin-bottom:0;}
+  .summary .sumhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;}
+  .summary .sumtitle{font-size:calc(12px*var(--fs));font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+  .summary .sumtag{font-family:var(--mono);font-size:calc(11.5px*var(--fs));color:var(--muted-dim);}
+  .summary .sumtext{font-size:calc(14px*var(--fs));line-height:1.65;}
+  .summary .sumtext code,.summary .sumlist code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--border-soft);border-radius:5px;padding:0 5px;}
+  .summary .sumspec{margin-top:6px;font-size:calc(12px*var(--fs));color:var(--muted-dim);font-style:italic;}
+  .summary .sumk{font-family:var(--mono);color:var(--text);font-weight:600;}
+  .summary .sumlist ul{margin:2px 0 4px;padding-left:18px;}
+  .summary .sumlist{margin:8px 0 0;padding-left:20px;font-size:calc(12.5px*var(--fs));line-height:1.7;color:var(--muted);}
   #banner{display:none;border-radius:9px;padding:10px 13px;font-size:calc(12.5px*var(--fs));margin-bottom:12px;font-family:var(--mono);line-height:1.65;}
   #banner.error{display:block;background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);}
   #banner.warn{display:block;background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);color:var(--amber);}
@@ -255,8 +270,22 @@
   .treewrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--panel);}
   .treewrap .head{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel2);
     font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;}
+  .treewrap .head{display:flex;gap:8px;align-items:center;}
+  .foldbar{margin-left:auto;display:inline-flex;gap:4px;} .foldbar button{padding:2px 8px;font-size:calc(11px*var(--fs));}
+  pre#tree .tl{display:block;white-space:pre;height:1.75em;line-height:1.75em;}
+  pre#tree .tg{display:inline-block;width:3ch;height:1.75em;vertical-align:top;position:relative;}
+  pre#tree .tg.v::before,pre#tree .tg.t::before,pre#tree .tg.l::before{content:'';position:absolute;left:.5ch;top:0;border-left:1px solid var(--muted-dim);}
+  pre#tree .tg.v::before,pre#tree .tg.t::before{bottom:0;}
+  pre#tree .tg.l::before{height:50%;}
+  pre#tree .tg.t::after,pre#tree .tg.l::after{content:'';position:absolute;left:.5ch;width:calc(2.5ch - .2em);top:50%;border-top:1px solid var(--muted-dim);}
+  pre#tree .tl[hidden]{display:none;}
+  pre#tree .fold{display:inline-block;position:relative;box-sizing:border-box;width:1em;height:1em;margin:0 .5em 0 -.2em;vertical-align:middle;border:1px solid var(--muted);border-radius:2px;background:var(--panel);cursor:pointer;user-select:none;}
+  pre#tree .fold::before{content:'';position:absolute;left:18%;right:18%;top:50%;border-top:1.5px solid var(--text);transform:translateY(-50%);}
+  pre#tree .fold[aria-expanded="false"]::after{content:'';position:absolute;top:18%;bottom:18%;left:50%;border-left:1.5px solid var(--text);transform:translateX(-50%);}
+  pre#tree .fold:hover,pre#tree .fold:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 1px var(--blue);}
   pre#tree{margin:0;padding:14px 16px;font-family:var(--mono);font-size:calc(12.6px*var(--fs));line-height:1.75;white-space:pre;overflow-x:auto;}
   .xmlpre{margin:0;padding:12px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:calc(12px*var(--fs));line-height:1.6;white-space:pre;overflow-x:auto;max-height:340px;overflow-y:auto;}
+  .xbad{color:var(--red) !important;text-decoration:underline wavy var(--red);}
   .n-key{color:var(--text);} .n-tag{color:var(--blue);font-weight:600;} .n-type{color:var(--muted);}
   .n-val{color:var(--green);font-weight:700;} .n-hex{color:var(--amber);} .n-bad{color:var(--red);font-weight:700;} .n-dim{color:var(--muted-dim);}
   .schemabox{margin-top:12px;font-family:var(--mono);font-size:calc(12px*var(--fs));line-height:1.9;}
@@ -420,6 +449,7 @@
     </section>
 
     <main class="content">
+      <section class="panel summary" id="summaryPanel" aria-live="polite" hidden></section>
       <div id="banner" role="alert"></div>
       <div id="panes" data-view="tree">
         <section class="pane" id="treePane"></section>
@@ -639,7 +669,7 @@ const EN = {
 "가져올 JSON을 위 상자에 붙여넣으세요.": "Paste the JSON to import into the box above.",
 "개 가져옴": " imported",
 "개 건너뜀(중복/형식 오류)": " skipped (duplicate / invalid format)",
-"SCG_provision (0x0408, ECM_Group 포함)": "SCG_provision (0x0408, with ECM_Group)",
+"SCG_provision (0x0408, ECM_Group 2개)": "SCG_provision (0x0408, 2 ECM_Groups)",
 "AC_response (AC 2개, AC_parameter 포함)": "AC_response (2 ACs, with AC_parameter)",
 "DVB SimulCrypt 메시지 분석기": "DVB SimulCrypt Message Analyzer",
 "메시지 바이너리 구조 분석기": "Message Binary Structure Analyzer",
@@ -687,6 +717,16 @@ const EN = {
 "저장 내용은 이 브라우저(이 PC, 이 사용자 프로필)에만 보관됩니다. 다른 사람이나 다른 PC와 나누려면 내보내기 → 가져오기를 쓰세요.": "Saved items are kept only in this browser (this PC, this user profile). To share them with someone else or another PC, use Export → Import.",
 "스펙 설명": "Spec description",
 "글자 크기": "Font size",
+"원문 XML": "Raw XML",
+"모두 접기": "Collapse all",
+"복사": "Copy",
+"복사됨 ✓": "Copied ✓",
+"복사 실패": "Copy failed",
+"모두 펼치기": "Expand all",
+"접기/펼치기": "Collapse / expand",
+"점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.": "Hover over or click a dotted-underlined field to see its spec description.",
+"정렬 XML": "Formatted XML",
+"XML 원문 — ": "XML source — ",
 "글자 크게/작게: 작게": "Decrease font size",
 "글자 크게/작게: 크게": "Increase font size",
 "글자 크기 초기화 (100%)": "Reset font size (100%)",
@@ -757,14 +797,14 @@ const EIS_EXAMPLES = {
   channel_test: "04 04 02 00 06 00 01 00 02 00 01",
   channel_status: "04 04 03 00 1B 00 01 00 02 00 01 00 02 00 01 01 00 03 00 01 00 00 04 00 02 00 40 00 13 00 01 01",
   channel_close: "04 04 04 00 06 00 01 00 02 00 01",
-  channel_error: "04 04 05 00 0C 00 01 00 02 00 01 70 00 00 02 00 13",
-  channel_reset: "04 04 06 00 1E 00 01 00 02 00 01 00 0F 00 02 00 64 00 0F 00 02 00 C8 00 0B 00 08 07 CF 03 1B 0F 1E 00 3C",
-  scg_provision: "04 04 08 00 37 00 01 00 02 00 01 00 06 00 02 00 0A 00 0F 00 02 00 64 00 16 00 02 20 FA 00 0E 00 02 00 C8 00 05 00 15 00 09 00 02 00 01 00 08 00 04 05 00 00 1A 00 0A 00 03 AA BB CC",
+  channel_error: "04 04 05 00 5C 00 01 00 02 00 01 70 00 00 02 00 13 70 00 00 02 00 07 70 01 00 02 00 01 70 01 00 02 00 0A 70 02 00 1D 45 49 53 5F 63 68 61 6E 6E 65 6C 5F 49 44 20 61 6C 72 65 61 64 79 20 69 6E 20 75 73 65 70 02 00 19 69 6E 76 61 6C 69 64 20 76 61 6C 75 65 20 66 6F 72 20 6D 61 78 5F 53 43 47",
+  channel_reset: "04 04 06 00 2A 00 01 00 02 00 01 00 0F 00 02 00 64 00 0F 00 02 00 C8 00 0F 00 02 01 2C 00 0F 00 02 01 90 00 0B 00 08 07 CF 03 1B 0F 1E 00 3C",
+  scg_provision: "04 04 08 00 5D 00 01 00 02 00 01 00 06 00 02 00 0A 00 0F 00 02 00 64 00 16 00 02 20 FA 00 0E 00 02 00 C8 00 0E 00 02 00 C9 00 0E 00 02 00 CA 00 05 00 15 00 09 00 02 00 01 00 08 00 04 05 00 00 1A 00 0A 00 03 AA BB CC 00 05 00 16 00 09 00 02 00 02 00 08 00 04 06 00 00 10 00 0A 00 04 DD EE FF 01",
   scg_test: "04 04 09 00 0C 00 01 00 02 00 01 00 06 00 02 00 0A",
   scg_status: "04 04 0A 00 1F 00 01 00 02 00 01 00 06 00 02 00 0A 00 11 00 04 00 00 00 01 00 15 00 02 00 64 00 0C 00 01 00",
-  scg_error: "04 04 0B 00 12 00 01 00 02 00 01 00 06 00 02 00 0A 70 00 00 02 00 09",
+  scg_error: "04 04 0B 00 8D 00 01 00 02 00 01 00 06 00 02 00 0A 70 00 00 02 00 10 70 00 00 02 00 11 70 00 00 02 00 07 70 01 00 02 00 C8 70 01 00 02 00 C9 70 02 00 27 73 65 72 76 69 63 65 20 32 30 30 20 69 73 20 61 6C 72 65 61 64 79 20 64 65 66 69 6E 65 64 20 69 6E 20 53 43 47 20 33 70 02 00 34 53 43 47 20 6D 61 79 20 6E 6F 74 20 63 6F 6E 74 61 69 6E 20 63 6F 6E 74 65 6E 74 20 65 6E 74 72 69 65 73 20 61 6E 64 20 6E 6F 20 45 43 4D 5F 47 72 6F 75 70",
   scg_list_request: "04 04 0C 00 06 00 01 00 02 00 01",
-  scg_list_response: "04 04 0D 00 18 00 01 00 02 00 01 00 06 00 02 00 0A 00 06 00 02 00 0B 00 06 00 02 00 0C"
+  scg_list_response: "04 04 0D 00 24 00 01 00 02 00 01 00 06 00 02 00 0A 00 06 00 02 00 0B 00 06 00 02 00 0C 00 06 00 02 00 0D 00 06 00 02 00 14"
 };
 
 /* ---------- ECMG ⇔ SCS (clause 5, protocol_version = 0x03) ---------- */
@@ -825,17 +865,17 @@ const ECMG_ERROR_DEFS = {
 const ECMG_EXAMPLES = {
   channel_setup: "03 00 01 00 0E 00 0E 00 02 00 01 00 01 00 04 05 00 00 1A",
   channel_test: "03 00 02 00 06 00 0E 00 02 00 01",
-  channel_status: "03 00 03 00 39 00 0E 00 02 00 01 00 02 00 01 00 00 03 00 02 00 64 00 04 00 02 FF CE 00 07 00 02 00 C8 00 08 00 02 00 0A 00 09 00 02 00 64 00 0A 00 01 01 00 0B 00 01 02 00 0C 00 02 00 32",
+  channel_status: "03 00 03 00 39 00 0E 00 02 00 01 00 02 00 01 01 00 03 00 02 00 64 00 04 00 02 FF CE 00 07 00 02 00 C8 00 08 00 02 00 0A 00 09 00 02 00 64 00 0A 00 01 01 00 0B 00 01 02 00 0C 00 02 00 32",
   channel_close: "03 00 04 00 06 00 0E 00 02 00 01",
-  channel_error: "03 00 05 00 0C 00 0E 00 02 00 01 70 00 00 02 00 06",
+  channel_error: "03 00 05 00 47 00 0E 00 02 00 01 70 00 00 02 00 06 70 00 00 02 00 13 70 01 00 10 45 43 4D 5F 63 68 61 6E 6E 65 6C 5F 69 64 3D 39 70 01 00 1D 61 6C 72 65 61 64 79 20 69 6E 20 75 73 65 20 62 79 20 61 6E 6F 74 68 65 72 20 53 43 53",
   stream_setup: "03 01 01 00 18 00 0E 00 02 00 01 00 0F 00 02 00 01 00 19 00 02 00 01 00 10 00 02 00 64",
   stream_test: "03 01 02 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
   stream_status: "03 01 03 00 17 00 0E 00 02 00 01 00 0F 00 02 00 01 00 19 00 02 00 01 00 11 00 01 01",
   stream_close_request: "03 01 04 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
   stream_close_response: "03 01 05 00 0C 00 0E 00 02 00 01 00 0F 00 02 00 01",
-  stream_error: "03 01 06 00 12 00 0E 00 02 00 01 00 0F 00 02 00 01 70 00 00 02 00 07",
-  cw_provision: "03 02 01 00 2E 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 14 00 0A 00 05 AA BB CC DD 11 22 33 44 00 14 00 0A 00 06 55 66 77 88 99 AA BB CC",
-  ecm_response: "03 02 02 00 1A 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 15 00 04 DE AD BE EF"
+  stream_error: "03 01 06 00 4A 00 0E 00 02 00 01 00 0F 00 02 00 01 70 00 00 02 00 07 70 00 00 02 00 0B 70 01 00 0F 45 43 4D 5F 73 74 72 65 61 6D 5F 69 64 3D 37 70 01 00 1B 43 50 5F 6E 75 6D 62 65 72 20 31 32 20 6E 65 65 64 73 20 6D 6F 72 65 20 43 57 73",
+  cw_provision: "03 02 01 00 3C 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 14 00 0A 00 05 E7 EE E7 61 5E F3 5F 30 00 14 00 0A 00 06 E4 9B 48 2E 15 CA E7 50 00 14 00 0A 00 07 07 20 1E 12 61 7B 0F ED",
+  ecm_response: "03 02 02 01 8E 00 0E 00 02 00 01 00 0F 00 02 00 01 00 12 00 02 00 05 00 15 01 78 47 41 00 10 00 80 70 C8 82 B7 0E EE 7F 1A 50 39 BE F0 7E C2 34 7F 06 6E D0 8F 5D C7 51 24 47 E3 40 43 00 02 6B 6E 54 55 94 A0 65 68 5D 64 C4 98 0B B8 D4 54 4A 87 21 A9 9A 01 AD 21 9E B5 9C F6 A1 5E F6 F1 5A 1D 83 0B B7 CE 09 D6 BB C0 04 E7 17 5C 64 3C 7D EC B0 B5 80 EC 37 BC 97 12 DD 2E 6A AE B9 4B AE 8D 2F 9F A2 9C 5A 28 4C 9E F7 52 18 29 CF 10 79 B0 80 E9 D7 4A 1C 10 FC AB 6A 42 43 D3 36 56 DE BE 4C 1E D7 96 48 E8 56 E8 F9 A2 F5 8C 95 F0 CE 4B 39 C1 5B FF AD 5C 2D FB 8B B8 20 B6 11 9C BA 8F F8 87 96 AE 5B 05 F2 80 A6 8C ED 93 B6 B2 8C B0 D1 B3 58 E6 BA AB 47 01 00 11 48 55 65 B9 F4 90 28 D5 57 D7 9A 8A 0E 64 51 E1 5C 70 5C 15 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF"
 };
 
 /* ---------- EMMG/PDG ⇔ MUX (clause 6.2 TCP, protocol_version = 0x03) ---------- */
@@ -881,16 +921,16 @@ const EMMG_EXAMPLES = {
   channel_test: "03 00 12 00 0E 00 01 00 04 00 00 10 01 00 03 00 02 00 01",
   channel_status: "03 00 13 00 13 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 02 00 01 00",
   channel_close: "03 00 14 00 0E 00 01 00 04 00 00 10 01 00 03 00 02 00 01",
-  channel_error: "03 00 15 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 70 00 00 02 00 06",
+  channel_error: "03 00 15 00 41 00 01 00 04 00 00 10 01 00 03 00 02 00 01 70 00 00 02 00 06 70 00 00 02 00 11 70 01 00 11 64 61 74 61 5F 63 68 61 6E 6E 65 6C 5F 69 64 3D 39 70 01 00 0E 61 6C 72 65 61 64 79 20 69 6E 20 75 73 65",
   stream_setup: "03 01 11 00 1F 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 07 00 01 00",
   stream_test: "03 01 12 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
   stream_status: "03 01 13 00 1F 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 07 00 01 00",
   stream_close_request: "03 01 14 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
   stream_close_response: "03 01 15 00 14 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01",
-  stream_error: "03 01 16 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 70 00 00 02 00 05",
+  stream_error: "03 01 16 00 56 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 70 00 00 02 00 05 70 00 00 02 00 0F 70 01 00 10 64 61 74 61 5F 73 74 72 65 61 6D 5F 69 64 3D 37 70 01 00 1E 65 78 63 65 65 64 65 64 20 62 61 6E 64 77 69 64 74 68 3A 20 35 30 30 20 6B 62 69 74 2F 73",
   stream_bw_request: "03 01 17 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 06 00 02 01 F4",
   stream_bw_allocation: "03 01 18 00 1A 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 06 00 02 01 F4",
-  data_provision: "03 02 11 00 22 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 05 00 04 AA BB CC DD"
+  data_provision: "03 02 11 00 69 00 01 00 04 00 00 10 01 00 03 00 02 00 01 00 04 00 02 00 01 00 08 00 02 00 01 00 05 00 13 82 70 10 A7 E1 64 77 96 FF 02 2B EA 8E D0 2A 82 A1 75 93 00 05 00 24 82 70 21 0F 23 37 CD 37 94 C5 22 08 00 6D 6B 1A F0 C0 CB D6 25 65 8A AC 2C 9F AA 07 D1 3C 44 7E 33 05 1E EE 00 05 00 0C 82 70 09 F9 5A 60 E5 61 43 D6 C4 3B"
 };
 
 const INTERFACES = {
@@ -901,7 +941,7 @@ const INTERFACES = {
       channel_setup:"channel_setup (0x0401)", channel_test:"channel_test (0x0402)",
       channel_status:"channel_status (0x0403)", channel_close:"channel_close (0x0404)",
       channel_error:"channel_error (0x0405)", channel_reset:"channel_reset (0x0406)",
-      scg_provision:"SCG_provision (0x0408, ECM_Group 포함)", scg_test:"SCG_test (0x0409)",
+      scg_provision:"SCG_provision (0x0408, ECM_Group 2개)", scg_test:"SCG_test (0x0409)",
       scg_status:"SCG_status (0x040A)", scg_error:"SCG_error (0x040B)",
       scg_list_request:"SCG_list_request (0x040C)", scg_list_response:"SCG_list_response (0x040D)"
     }
@@ -916,7 +956,7 @@ const INTERFACES = {
       stream_setup:"Stream_setup (0x0101)", stream_test:"Stream_test (0x0102)",
       stream_status:"Stream_status (0x0103)", stream_close_request:"Stream_close_request (0x0104)",
       stream_close_response:"Stream_close_response (0x0105)", stream_error:"Stream_error (0x0106)",
-      cw_provision:"CW_provision (0x0201, CP_CW_combination×2)", ecm_response:"ECM_response (0x0202)"
+      cw_provision:"CW_provision (0x0201, CP_CW_combination×3)", ecm_response:"ECM_response (0x0202, ECM_datagram = 2 TS packets, 376 B)"
     }
   },
   emmg_mux: {
@@ -947,7 +987,7 @@ const ACG_ELEMS = {"msg_header": {"attrs": [["protocol_version", "1"], ["ACG_cha
 const ACG_MSG_DEFS = {"channel_setup": {"name": "channel_setup", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"], ["super_CAS_ID", "1"], ["parameter_flag", "1"], ["interrupt_flag", "1"]]}, "channel_test": {"name": "channel_test", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"]]}, "channel_status": {"name": "channel_status", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"], ["max_comp_time", "1"], ["private_CA_element_flag", "1"], ["interrupt_flag", "1"], ["parameter_flag", "1"]]}, "channel_close": {"name": "channel_close", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"]]}, "channel_error": {"name": "channel_error", "dir": "EIS⇔ACG", "schema": [["msg_ID", "1"], ["error_status", "1..n"], ["error_information", "0..1"]]}, "AC_request": {"name": "AC_request", "dir": "EIS⇒ACG", "schema": [["msg_ID", "1"], ["commercial_event_info", "1"]]}, "AC_response": {"name": "AC_response", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["access_criteria_structure", "1..n"]]}, "AC_interrupt": {"name": "AC_interrupt", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["AC_ID", "1"], ["AC_expiration_time", "0..1"], ["ACG_access_criteria", "1"], ["AC_parameter", "0..n"], ["private_CA_element", "0..1"]]}, "AC_error": {"name": "AC_error", "dir": "ACG⇒EIS", "schema": [["msg_ID", "1"], ["error_status", "1..n"], ["error_information", "0..1"]]}};
 const ACG_ERROR_DEFS = {"0": "DVB Reserved", "1": "Invalid message", "2": "Unsupported protocol version", "3": "Message too long", "4": "Inconsistent type of parameter", "5": "Missing mandatory parameter", "6": "Invalid value of parameter", "7": "Unknown ACG_channel_ID value", "8": "Unknown AC_ID value", "9": "Interrupt mode not supported", "10": "Parameter mode not supported", "11": "Unknown parameter tag", "28672": "Unknown error", "28673": "Unrecoverable error"};
 const ACG_TAGS = {"24577": "start_time", "24578": "event_ID", "24579": "original_network_ID", "24580": "transport_stream_ID", "24581": "service_ID", "24582": "component_ID"};
-const ACG_EXAMPLES = {"channel_setup": "00 00 00 FD 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 65 74 75 70 20 4D 53 47 5F 49 44 3D 22 31 22 20 73 75 70 65 72 5F 43 41 53 5F 49 44 3D 22 33 30 35 33 39 37 37 36 31 22 20 70 61 72 61 6D 65 74 65 72 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_test": "00 00 00 91 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 74 65 73 74 20 6D 73 67 5F 49 44 3D 22 32 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_status": "00 00 01 1A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 74 61 74 75 73 20 4D 53 47 5F 49 44 3D 22 31 22 20 6D 61 78 5F 63 6F 6D 70 5F 74 69 6D 65 3D 22 35 30 30 22 20 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 5F 66 6C 61 67 3D 22 66 61 6C 73 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 70 61 72 61 6D 65 74 65 72 73 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_close": "00 00 00 92 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 63 6C 6F 73 65 20 6D 73 67 5F 49 44 3D 22 33 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_error": "00 00 01 27 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 37 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 20 39 20 69 73 20 75 6E 6B 6E 6F 77 6E 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_request": "00 00 01 4A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 71 75 65 73 74 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 70 72 6F 64 75 63 74 5F 69 64 3E 31 30 31 3C 2F 70 72 6F 64 75 63 74 5F 69 64 3E 3C 70 72 6F 66 69 6C 65 3E 70 72 65 6D 69 75 6D 3C 2F 70 72 6F 66 69 6C 65 3E 3C 73 74 61 72 74 3E 32 30 32 36 2D 31 32 2D 32 34 54 31 38 3A 30 30 3A 30 30 5A 3C 2F 73 74 61 72 74 3E 3C 2F 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 2F 41 43 5F 72 65 71 75 65 73 74 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_response": "00 00 02 63 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 73 70 6F 6E 73 65 20 4D 53 47 5F 49 44 3D 22 31 30 22 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 34 54 31 37 3A 33 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 31 30 32 30 33 30 34 30 35 30 36 30 37 30 38 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 37 22 2F 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 38 22 2F 3E 3C 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 41 31 42 32 43 33 3C 2F 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 32 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 41 30 42 30 43 30 44 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 2F 41 43 5F 72 65 73 70 6F 6E 73 65 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_interrupt": "00 00 01 5B 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 69 6E 74 65 72 72 75 70 74 20 4D 53 47 5F 49 44 3D 22 33 32 37 36 38 22 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 35 54 30 30 3A 30 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 46 46 45 45 44 44 43 43 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 31 22 2F 3E 3C 2F 41 43 5F 69 6E 74 65 72 72 75 70 74 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_error": "00 00 01 24 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 36 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3A 20 70 72 6F 64 75 63 74 5F 69 64 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 41 43 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E"};
+const ACG_EXAMPLES = {"channel_setup": "00 00 00 FD 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 65 74 75 70 20 4D 53 47 5F 49 44 3D 22 31 22 20 73 75 70 65 72 5F 43 41 53 5F 49 44 3D 22 33 30 35 33 39 37 37 36 31 22 20 70 61 72 61 6D 65 74 65 72 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_test": "00 00 00 91 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 74 65 73 74 20 6D 73 67 5F 49 44 3D 22 32 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_status": "00 00 01 1A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 73 74 61 74 75 73 20 4D 53 47 5F 49 44 3D 22 31 22 20 6D 61 78 5F 63 6F 6D 70 5F 74 69 6D 65 3D 22 35 30 30 22 20 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 5F 66 6C 61 67 3D 22 66 61 6C 73 65 22 20 69 6E 74 65 72 72 75 70 74 5F 66 6C 61 67 3D 22 74 72 75 65 22 20 70 61 72 61 6D 65 74 65 72 73 5F 66 6C 61 67 3D 22 74 72 75 65 22 2F 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_close": "00 00 00 92 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 63 6C 6F 73 65 20 6D 73 67 5F 49 44 3D 22 33 22 2F 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "channel_error": "00 00 01 63 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 37 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 31 31 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 20 39 20 69 73 20 75 6E 6B 6E 6F 77 6E 3B 20 75 6E 6B 6E 6F 77 6E 20 70 61 72 61 6D 65 74 65 72 20 74 61 67 20 32 34 39 39 39 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 63 68 61 6E 6E 65 6C 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_request": "00 00 01 4A 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 71 75 65 73 74 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 70 72 6F 64 75 63 74 5F 69 64 3E 31 30 31 3C 2F 70 72 6F 64 75 63 74 5F 69 64 3E 3C 70 72 6F 66 69 6C 65 3E 70 72 65 6D 69 75 6D 3C 2F 70 72 6F 66 69 6C 65 3E 3C 73 74 61 72 74 3E 32 30 32 36 2D 31 32 2D 32 34 54 31 38 3A 30 30 3A 30 30 5A 3C 2F 73 74 61 72 74 3E 3C 2F 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3E 3C 2F 41 43 5F 72 65 71 75 65 73 74 3E 3C 2F 45 49 53 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_response": "00 00 04 54 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 72 65 73 70 6F 6E 73 65 20 4D 53 47 5F 49 44 3D 22 31 30 22 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 34 54 31 37 3A 33 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 31 30 32 30 33 30 34 30 35 30 36 30 37 30 38 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 37 22 3E 32 30 32 36 2D 31 32 2D 32 34 54 31 38 3A 30 30 3A 30 30 5A 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 38 22 3E 34 37 31 31 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 39 22 3E 38 34 34 32 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 41 31 42 32 43 33 3C 2F 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 32 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 30 41 30 42 30 43 30 44 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 30 22 3E 31 30 30 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 31 22 3E 32 30 30 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 20 41 43 5F 49 44 3D 22 31 30 30 33 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 33 31 54 32 33 3A 35 39 3A 35 39 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 44 45 41 44 42 45 45 46 30 30 31 31 32 32 33 33 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 32 22 3E 31 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 30 46 30 45 30 44 30 43 3C 2F 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 3C 2F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 5F 73 74 72 75 63 74 75 72 65 3E 3C 2F 41 43 5F 72 65 73 70 6F 6E 73 65 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_interrupt": "00 00 02 45 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 69 6E 74 65 72 72 75 70 74 20 4D 53 47 5F 49 44 3D 22 33 32 37 36 38 22 20 41 43 5F 49 44 3D 22 31 30 30 31 22 20 41 43 5F 65 78 70 69 72 61 74 69 6F 6E 5F 74 69 6D 65 3D 22 32 30 32 36 2D 31 32 2D 32 35 54 30 30 3A 30 30 3A 30 30 5A 22 3E 3C 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 46 46 45 45 44 44 43 43 3C 2F 41 43 47 5F 61 63 63 65 73 73 5F 63 72 69 74 65 72 69 61 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 37 39 22 3E 38 34 34 32 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 30 22 3E 31 30 30 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 31 22 3E 32 30 30 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 41 43 5F 70 61 72 61 6D 65 74 65 72 20 41 43 5F 70 61 72 61 6D 65 74 65 72 5F 74 61 67 3D 22 32 34 35 38 32 22 3E 31 3C 2F 41 43 5F 70 61 72 61 6D 65 74 65 72 3E 3C 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 41 31 42 32 43 33 3C 2F 70 72 69 76 61 74 65 5F 43 41 5F 65 6C 65 6D 65 6E 74 3E 3C 2F 41 43 5F 69 6E 74 65 72 72 75 70 74 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E", "ac_error": "00 00 01 59 3C 3F 78 6D 6C 20 76 65 72 73 69 6F 6E 3D 22 31 2E 30 22 20 65 6E 63 6F 64 69 6E 67 3D 22 55 54 46 2D 38 22 3F 3E 3C 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 6D 73 67 5F 68 65 61 64 65 72 20 70 72 6F 74 6F 63 6F 6C 5F 76 65 72 73 69 6F 6E 3D 22 34 22 20 41 43 47 5F 63 68 61 6E 6E 65 6C 5F 49 44 3D 22 31 22 2F 3E 3C 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 41 43 5F 65 72 72 6F 72 20 6D 73 67 5F 49 44 3D 22 31 30 22 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 36 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 38 3C 2F 65 72 72 6F 72 5F 73 74 61 74 75 73 3E 3C 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 63 6F 6D 6D 65 72 63 69 61 6C 5F 65 76 65 6E 74 5F 69 6E 66 6F 3A 20 70 72 6F 64 75 63 74 5F 69 64 3B 20 41 43 5F 49 44 20 39 39 39 39 20 69 73 20 75 6E 6B 6E 6F 77 6E 3C 2F 65 72 72 6F 72 5F 69 6E 66 6F 72 6D 61 74 69 6F 6E 3E 3C 2F 41 43 5F 65 72 72 6F 72 3E 3C 2F 41 43 47 5F 6D 65 73 73 61 67 65 3E 3C 2F 45 49 53 5F 41 43 47 5F 6D 65 73 73 61 67 65 3E"};
 const ACG_EXAMPLE_MSG = {"channel_setup": "channel_setup", "channel_test": "channel_test", "channel_status": "channel_status", "channel_close": "channel_close", "channel_error": "channel_error", "ac_request": "AC_request", "ac_response": "AC_response", "ac_interrupt": "AC_interrupt", "ac_error": "AC_error"};
 INTERFACES.acg_eis = {
   label:"ACG ↔ EIS", sub:"clause 11 · XML/TCP · 0x04", clause:"clause 11 (XML over TCP, annex M)", protocolVersion:0x04, xml:true,
@@ -995,6 +1035,24 @@ function signedFromBytes(bytes){
 }
 for(const k in INTERFACES) INTERFACES[k].key = k;
 /* data-doc attribute for elements that have spec text (shown in popover / linked to spec page) */
+function xmlPrettyHtml(n, ind, iface){
+  const pad = '  '.repeat(ind), key = iface.key;
+  const docAttr = n.isMsg ? dd('m', key, n.key) : (n.pdef ? dd('p', key, n.pdef.name) : '');
+  const tip = n.issues && n.issues.length ? ' title="'+esc(n.issues.join('; '))+'"' : '';
+  const nm = '<span class="n-tag'+(n.issues&&n.issues.length?' xbad':'')+'"'+docAttr+tip+'>'+esc(n.name)+'</span>';
+  const at = n.attrs.map(a=>{
+    const t = [a.decoded ? '→ '+a.decoded : '', a.issues.length ? '⚠ '+a.issues.join('; ') : ''].filter(Boolean).join('  ');
+    return ' <span class="n-key'+(a.issues.length?' xbad':'')+'"'+(a.pdef?dd('p',key,a.pdef.name):'')+(t?' title="'+esc(t)+'"':'')+'>'+esc(a.name)+'</span>=<span class="n-hex"'+(t?' title="'+esc(t)+'"':'')+'>"'+esc(a.value)+'"</span>';
+  }).join('');
+  const lt = '<span class="n-dim">&lt;</span>', gt = '<span class="n-dim">&gt;</span>', sl = '<span class="n-dim">/</span>';
+  if(!n.children.length){
+    const t = n.text.trim();
+    if(!t) return pad+lt+nm+at+sl+gt;
+    const dt = n.decoded ? ' title="→ '+esc(n.decoded)+'"' : '';
+    return pad+lt+nm+at+gt+'<span class="n-val"'+dt+'>'+esc(t)+'</span>'+lt+sl+nm+gt;
+  }
+  return pad+lt+nm+at+gt+'\n'+n.children.map(c=>xmlPrettyHtml(c,ind+1,iface)).join('\n')+'\n'+pad+lt+sl+nm+gt;
+}
 function dd(kind, key, name){
   if(name==null) return '';
   const ln = String(name).toLowerCase();
@@ -1122,10 +1180,58 @@ function validateSchema(schemaDefs, actualParams, paramDefs){
 /* =========================================================================
    Renderer 1 — text tree   (T:0x0001 (name) L:2 bytes V:00 07 → 7)
    ========================================================================= */
+function foldTree(lines){
+  const re = /^<i class="td" data-d="(\d+)"><\/i>/;
+  const tgre = /^(?:<span class="tg [^"]*" data-c="[^"]*"><\/span>)*/;
+  const ds = lines.map(l=>{ const m = l.match(re); return m ? +m[1] : 0; });
+  return lines.map((l,i)=>{
+    const has = i+1<lines.length && ds[i+1]>ds[i];
+    const body = l.replace(re,'');
+    const pre = body.match(tgre)[0];
+    const box = has ? '<span class="fold" data-fold role="button" tabindex="0" aria-expanded="true" title="'+esc(T('접기/펼치기'))+'"></span>' : '';
+    return '<span class="tl" data-d="'+ds[i]+'">'+pre+box+body.slice(pre.length)+'</span>';
+  }).join('');
+}
+function foldApply(pre){
+  let hide = null;
+  pre.querySelectorAll('.tl').forEach(tl=>{
+    const d = +tl.dataset.d;
+    if(hide!==null && d>hide){ tl.hidden = true; return; }
+    tl.hidden = false; hide = null;
+    const f = tl.querySelector('[data-fold]');
+    if(f && f.getAttribute('aria-expanded')==='false') hide = d;
+  });
+}
+function foldToggle(f){
+  const open = f.getAttribute('aria-expanded')!=='false';
+  f.setAttribute('aria-expanded', String(!open));
+  foldApply(f.closest('pre'));
+}
+function foldAll(pre, collapse){
+  pre.querySelectorAll('.tl').forEach(tl=>{
+    const f = tl.querySelector('[data-fold]'); if(!f) return;
+    const d = +tl.dataset.d; const c = collapse && d>=1;
+    f.setAttribute('aria-expanded', String(!c));
+  });
+  foldApply(pre);
+}
+function copyBtn(){ return '<button type="button" data-treecopy>'+T('복사')+'</button>'; }
+function treeText(pre){
+  const tls = pre.querySelectorAll('.tl');
+  if(!tls.length) return pre.textContent;
+  return Array.from(tls).map(tl=>{ const c = tl.cloneNode(true); const f = c.querySelector('.fold'); if(f) f.remove(); c.querySelectorAll('.tg').forEach(g=>g.replaceWith(document.createTextNode(g.dataset.c))); return c.textContent; }).join('\n');
+}
+function copyText(text, btn){
+  const done = ok=>{ const o = btn.dataset.label || btn.textContent; btn.dataset.label = o; btn.textContent = ok ? T('복사됨 ✓') : T('복사 실패'); clearTimeout(btn._t); btn._t = setTimeout(()=>{ btn.textContent = o; }, 1500); };
+  const fallback = ()=>{ try{ const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); done(ok); }catch(e){ done(false); } };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>done(true), fallback); else fallback();
+}
+function foldBar(){ return '<span class="foldbar">'+copyBtn()+'<button type="button" data-foldall="collapse">'+T('모두 접기')+'</button><button type="button" data-foldall="expand">'+T('모두 펼치기')+'</button></span>'; }
 function treeLine(depth, isLast, ancestorsLast){
-  let line = '';
-  for(let i=0;i<depth-1;i++) line += ancestorsLast[i] ? '   ' : '│  ';
-  if(depth>0) line += isLast ? '└─ ' : '├─ ';
+  const g = (cls, c)=>'<span class="tg '+cls+'" data-c="'+c+'"></span>';
+  let line = '<i class="td" data-d="'+depth+'"></i>';
+  for(let i=0;i<depth-1;i++) line += ancestorsLast[i] ? g('e','   ') : g('v','│  ');
+  if(depth>0) line += isLast ? g('l','└─ ') : g('t','├─ ');
   return line;
 }
 
@@ -1171,6 +1277,334 @@ document.addEventListener('click', ev=>{
   state.schemaOpen = !state.schemaOpen; saveSettings();
   if(state.result){ renderTree(state.result.bytes, state.result.parsed, state.result.iface); renderDash(state.result.bytes, state.result.parsed, state.result.iface); }
 });
+
+/* ---------- Message summary panel (what does this message do?) ---------- */
+const SUM_K = v => '<code>'+esc(String(v))+'</code>';
+function sumAscii(bytes){
+  const ok = bytes.length && Array.from(bytes).every(b=>b>=0x20 && b<0x7F);
+  return ok ? String.fromCharCode.apply(null, Array.from(bytes)) : null;
+}
+function sumCtx(parsed, iface){
+  const by = {};
+  for(const p of parsed.params){
+    if(p.incomplete) continue;
+    const def = iface.paramDefs[toHex4(p.ptype)]; if(!def) continue;
+    (by[def.name.toLowerCase()] = by[def.name.toLowerCase()] || []).push({p, def});
+  }
+  const dec = x => { const v = decodeValue(x.p.value, x.def, iface.errorDefs); return (v!==null && v!==undefined) ? v : hexStr(x.p.value, 16); };
+  const get = n => by[n.toLowerCase()] || [];
+  return {
+    has: n => get(n).length>0,
+    num: n => get(n).length ? numFromBytes(get(n)[0].p.value) : null,
+    nums: n => get(n).map(x=>numFromBytes(x.p.value)),
+    d: n => get(n).length ? dec(get(n)[0]) : null,
+    ds: n => get(n).map(dec),
+    items: get,
+    hex32: n => get(n).length ? '0x'+Array.from(get(n)[0].p.value).map(toHex2).join('') : null,
+    len: n => get(n).length ? get(n)[0].p.value.length : null,
+    lens: n => get(n).map(x=>x.p.value.length),
+    rest: (skip) => { const sk = skip.map(s=>s.toLowerCase()); const out = [];
+      for(const k in by) if(!sk.includes(k)) for(const x of by[k]) out.push(esc(x.def.name+' = '+dec(x))); return out; },
+    errs: () => get('error_status').map(dec),
+    infos: () => { const a = get('error_information').map(x=>sumAscii(x.p.value) || hexStr(x.p.value, 16));
+      const b = get('error_description').map(x=>sumAscii(x.p.value) || hexStr(x.p.value, 16)); return a.concat(b); },
+    parsed
+  };
+}
+function sumErrItems(c){
+  const it = c.errs().map(e=>L('오류 ','Error ')+SUM_K(e));
+  c.infos().forEach(t=>it.push(L('정보: ','Info: ')+esc(t)));
+  return it;
+}
+
+/* ---------- Detailed per-parameter explanations for the message summary ---------- */
+function sumFirst(txt){
+  if(!txt) return '';
+  let t = String(txt).split('\n').filter(x=>x.trim() && !/^NOTE\b/.test(x.trim()))[0] || '';
+  t = t.replace(/^•\s*/, '').trim();
+  const m = t.match(/^(.+?[.。다])(\s|$)/);
+  if(m && m[1].length>20) t = m[1];
+  return t.length>260 ? t.slice(0,257)+'…' : t;
+}
+function sumBool(v){ return /^(true|1)$/i.test(String(v||'').trim()); }
+function sumSigned(n, pos, neg, zero){ return n>0 ? pos(n) : (n<0 ? neg(-n) : zero); }
+/* returns html (already escaped) or null. nm = param name, bytes = raw value (TLV) or null, val = decoded/attr string, ctx = {msg, key} */
+function sumInterp(nm, bytes, val, ctx){
+  const n = bytes ? numFromBytes(bytes) : (/^-?\d+$/.test(String(val)) ? +val : null);
+  const sn = bytes ? signedFromBytes(bytes) : n;
+  const msg = (ctx.msg||'').toLowerCase();
+  const ms = x => esc(x)+' ms';
+  switch(nm.toLowerCase()){
+    case 'section_tspkt_flag': {
+      if(n===0) return L('ECM/EMM 데이터를 MPEG-2 section 형식으로 주고받음','ECM/EMM data is exchanged in MPEG-2 section format');
+      if(n===1) return L('ECM/EMM 데이터를 188바이트 TS packet 형식으로 주고받음','ECM/EMM data is exchanged as 188-byte TS packets');
+      if(n===2) return L('임의 길이 datagram 형식 (IPDC/DVB-H)','arbitrary-length datagram format (IPDC/DVB-H)'); return null; }
+    case 'delay_start': case 'transition_delay_start': if(sn===null) return null;
+      return sumSigned(sn, x=>L('crypto period 시작보다 '+ms(x)+' 늦게 ECM 방송을 시작','ECM broadcast starts '+ms(x)+' after the start of the crypto period'), x=>L('crypto period 시작보다 '+ms(x)+' 앞서 ECM 방송을 시작','ECM broadcast starts '+ms(x)+' ahead of the start of the crypto period'), L('crypto period 시작과 동시에 ECM 방송을 시작','ECM broadcast starts exactly at the start of the crypto period'))
+        + (nm.toLowerCase().startsWith('transition') ? L(' (AC 변경 구간용)',' (for the AC-change transition)') : '');
+    case 'delay_stop': case 'transition_delay_stop': if(sn===null) return null;
+      return sumSigned(sn, x=>L('crypto period 종료보다 '+ms(x)+' 늦게 ECM 방송을 종료','ECM broadcast ends '+ms(x)+' after the end of the crypto period'), x=>L('crypto period 종료보다 '+ms(x)+' 앞서 ECM 방송을 종료','ECM broadcast ends '+ms(x)+' ahead of the end of the crypto period'), L('crypto period 종료와 동시에 ECM 방송을 종료','ECM broadcast ends exactly at the end of the crypto period'))
+        + (nm.toLowerCase().startsWith('transition') ? L(' (AC 변경 구간용)',' (for the AC-change transition)') : '');
+    case 'ac_delay_start': if(sn===null) return null; return L('AC 변경 직후 첫 crypto period에 delay_start 대신 '+ms(sn)+' 적용','applied instead of delay_start for the first crypto period after an AC change: '+ms(sn));
+    case 'ac_delay_stop': if(sn===null) return null; return L('AC 변경 직전 마지막 crypto period에 delay_stop 대신 '+ms(sn)+' 적용','applied instead of delay_stop for the last crypto period before an AC change: '+ms(sn));
+    case 'ecm_rep_period': if(n===null) return null; return L('ECM을 '+ms(n)+' 주기로 반복 전송','each ECM is repeated every '+ms(n));
+    case 'max_comp_time': if(n===null) return null;
+      return ctx.xml ? L('ACG가 AC_request에 대한 응답(AC_response)을 계산하는 데 걸리는 최대 시간이 '+esc(n)+' 밀리세컨드','the maximum time the ACG needs to compute the response (AC_response) to an AC_request is '+esc(n)+' milliseconds')
+                     : L('ECMG가 ECM 하나를 계산하는 데 걸리는 최대 시간 '+ms(n),'maximum time the ECMG needs to compute one ECM: '+ms(n));
+    case 'min_cp_duration': if(n===null) return null; return L('ECMG가 지원하는 최소 crypto period 길이 '+(n/10)+'초 ('+n+' × 100ms)','minimum crypto period length supported by the ECMG: '+(n/10)+' s ('+n+' × 100ms)');
+    case 'nominal_cp_duration': if(n===null) return null; return L('이 스트림의 기본 crypto period 길이 '+(n/10)+'초 ('+n+' × 100ms)','nominal crypto period length of this stream: '+(n/10)+' s ('+n+' × 100ms)');
+    case 'recommended_cp_duration': if(n===null) return null; return L('ECM이 권장하는 crypto period 길이 '+(n/10)+'초 ('+n+' × 100ms)','recommended crypto period length: '+(n/10)+' s ('+n+' × 100ms)');
+    case 'scg_nominal_cp_duration': if(n===null) return null; return L('이 SCG의 기본 crypto period 길이 '+(n/10)+'초 ('+n+' × 100ms)','nominal crypto period length of this SCG: '+(n/10)+' s ('+n+' × 100ms)');
+    case 'cp_duration': if(n===null) return null; return L('이 crypto period의 실제 길이 '+(n/10)+'초 (nominal_CP_duration과 다를 때만 지정)','actual length of this crypto period: '+(n/10)+' s (only given when it differs from nominal_CP_duration)');
+    case 'cp_number': if(n===null) return null; return L('crypto period 번호 '+n+' ('+(n%2?'홀수':'짝수')+' parity — 해당 control word의 parity와 동일)','crypto period number '+n+' ('+(n%2?'odd':'even')+' parity — same as the parity of its control word)');
+    case 'cp_cw_combination': if(!bytes || bytes.length<3) return null; { const cp = (bytes[0]<<8)|bytes[1];
+      return L('crypto period '+cp+'에 붙는 control word '+(bytes.length-2)+'바이트 ('+(cp%2?'odd':'even')+' CW)','control word of '+(bytes.length-2)+' bytes attached to crypto period '+cp+' ('+(cp%2?'odd':'even')+' CW)'); }
+    case 'ecm_datagram': if(!bytes) return null; { const t = bytes.length>0 && bytes.length%188===0 && bytes[0]===0x47;
+      return L('ECMG가 만든 ECM '+bytes.length+'바이트'+(t?' = TS packet '+(bytes.length/188)+'개 (SCS가 MUX로 그대로 전달)':' (section 형식)'),'ECM of '+bytes.length+' bytes built by the ECMG'+(t?' = '+(bytes.length/188)+' TS packet(s) (passed by the SCS to the MUX as is)':' (section format)')); }
+    case 'datagram': if(!bytes) return null; { const t = bytes.length>0 && bytes.length%188===0 && bytes[0]===0x47;
+      return L('MUX로 보내는 EMM/private data '+bytes.length+'바이트'+(t?' (TS packet '+(bytes.length/188)+'개)':''),'EMM / private data of '+bytes.length+' bytes sent to the MUX'+(t?' ('+(bytes.length/188)+' TS packet(s))':'')); }
+    case 'access_criteria': if(bytes) return L('CA 시스템 고유의 access criteria 정보 '+bytes.length+'바이트 (ECMG가 ECM 생성에 사용)','CA-system specific access criteria information of '+bytes.length+' bytes (used by the ECMG to build the ECM)'); return null;
+    case 'access_criteria_transfer_mode': if(n===0) return L('access_criteria는 내용이 바뀔 때만 CW_provision에 포함','access_criteria is needed in CW_provision only when its content changes'); if(n===1) return L('모든 CW_provision에 access_criteria를 포함해야 함','access_criteria must be present in every CW_provision'); return null;
+    case 'super_cas_id': case 'super_cas_id_': if(bytes && bytes.length===4) return L('CA system 식별자: CA_system_id '+toHex4((bytes[0]<<8)|bytes[1])+', CA_subsystem_id '+toHex4((bytes[2]<<8)|bytes[3]),'CA system identifier: CA_system_id '+toHex4((bytes[0]<<8)|bytes[1])+', CA_subsystem_id '+toHex4((bytes[2]<<8)|bytes[3]));
+      if(!bytes && /^\d+$/.test(String(val)) && +val<=4294967295){ const v = +val; return L('CA system 식별자: CA_system_id '+toHex4(Math.floor(v/65536))+', CA_subsystem_id '+toHex4(v%65536),'CA system identifier: CA_system_id '+toHex4(Math.floor(v/65536))+', CA_subsystem_id '+toHex4(v%65536)); } return null;
+    case 'max_streams': if(n===null) return null; return L('이 채널에서 동시에 열 수 있는 최대 스트림 수 '+n,'maximum number of simultaneous streams on this channel: '+n);
+    case 'lead_cw': if(n===null) return null; return L('ECM 생성을 위해 현재 crypto period보다 '+n+'개 앞선 control word를 미리 필요로 함','the ECMG needs control words '+n+' crypto period(s) ahead of the current one');
+    case 'cw_per_msg': if(n===null) return null; return L('CW_provision 메시지 하나에 control word '+n+'개를 담아야 함','each CW_provision message must carry '+n+' control word(s)');
+    case 'bandwidth': if(n===null) return null; return L('스트림에 요청/할당된 대역폭 '+n+' kbit/s','bandwidth requested / allocated for the stream: '+n+' kbit/s');
+    case 'data_type': if(n===0) return L('EMM 데이터','EMM data'); if(n===1) return L('private data','private data'); if(n!==null) return L('DVB reserved 값','DVB reserved value'); return null;
+    case 'max_scg': if(n===null) return null; return L('이 채널에서 정의할 수 있는 SCG의 최대 개수 '+n,'maximum number of SCGs that can be defined on this channel: '+n);
+    case 'service_flag': return L(sumBool(val)||n===1 ? 'service 단위(service_ID)의 SCG 정의를 지원/사용' : 'service 단위 SCG 정의를 지원하지 않음', sumBool(val)||n===1 ? 'service-level SCG definitions (service_ID) are supported / used' : 'service-level SCG definitions are not supported');
+    case 'component_flag': return L(sumBool(val)||n===1 ? 'elementary stream(component_ID) 단위의 SCG 정의를 지원/사용' : 'elementary stream 단위 SCG 정의를 지원하지 않음', sumBool(val)||n===1 ? 'elementary-stream-level SCG definitions (component_ID) are supported / used' : 'elementary-stream-level SCG definitions are not supported');
+    case 'activation_pending_flag': return L(sumBool(val)||n===1 ? '아직 적용되지 않은(activation 대기 중) 변경이 있음' : '대기 중인 activation 없음', sumBool(val)||n===1 ? 'there is a pending change that is not yet active' : 'no activation is pending');
+    case 'ac_changed_flag': return L(sumBool(val)||n===1 ? 'Access Criteria가 바뀌었음' : 'Access Criteria가 바뀌지 않았음', sumBool(val)||n===1 ? 'the Access Criteria have changed' : 'the Access Criteria have not changed');
+    case 'cp_duration_flag': return L(sumBool(val)||n===1 ? 'CP duration(recommended_CP_duration)이 함께 제공됨' : 'CP duration 정보 없음', sumBool(val)||n===1 ? 'CP duration (recommended_CP_duration) information is provided' : 'no CP duration information');
+    case 'activation_time': return val ? L('이 정의가 적용되는 시각 '+esc(val),'time at which this definition becomes active: '+esc(val)) : null;
+    case 'interrupt_flag':
+      if(ctx.xml){ const o = sumBool(val); return msg==='channel_setup'
+        ? (o ? L('EIS가 AC_interrupt(ACG의 능동 전송) 사용을 요청','the EIS requests use of AC_interrupt (unsolicited sending by the ACG)') : L('EIS는 AC_interrupt를 사용하지 않음','the EIS does not use AC_interrupt'))
+        : (o ? L('ACG는 EIS의 요청 없이 능동적으로 AC_interrupt 메시지를 전송할 수 있음','the ACG may proactively send AC_interrupt messages without a request from the EIS') : L('ACG는 AC_interrupt 메시지를 보내지 않음 (interrupt 모드 미지원)','the ACG does not send AC_interrupt messages (interrupt mode not supported)')); } return null;
+    case 'parameter_flag': case 'parameters_flag': case 'parameter(s)_flag':
+      if(ctx.xml){ const o = sumBool(val); return msg==='channel_setup'
+        ? (o ? L('EIS가 AC_parameter 사용을 요청','the EIS requests use of AC_parameter') : L('EIS는 AC_parameter를 사용하지 않음','the EIS does not use AC_parameter'))
+        : (o ? L('AC_response / AC_interrupt에 AC_parameter(들)를 포함할 수 있음','AC_response / AC_interrupt may carry AC_parameter element(s)') : L('AC_parameter를 사용하지 않음 (parameter mode 미지원)','AC_parameter is not used (parameter mode not supported)')); } return null;
+    case 'private_ca_element_flag': if(ctx.xml) return sumBool(val) ? L('private_CA_element를 사용할 수 있음','private_CA_element may be used') : L('private_CA_element는 사용하지 않음','private_CA_element is not used'); return null;
+    case 'msg_id': if(n===null) return null; return L('요청과 응답을 짝짓는 메시지 ID — '+(n<=32767?'EIS가 발신한 요청(0–32767)':'ACG가 발신한 메시지(32768–65535)'),'message ID that pairs a request with its reply — '+(n<=32767?'sent by the EIS (0–32767)':'sent by the ACG (32768–65535)'));
+    case 'acg_channel_id': return L('ACG 채널 식별자 (msg_header)','ACG channel identifier (msg_header)');
+    case 'protocol_version': if(ctx.xml) return L('프로토콜 버전 (ACG ⇔ EIS는 4)','protocol version (4 for ACG ⇔ EIS)'); return null;
+    case 'super_cas_id_xml': return null;
+    case 'ac_id': return L('Access Criteria를 식별하는 ID','identifier of this Access Criteria');
+    case 'ac_expiration_time': return L('이 Access Criteria의 만료 시각 '+esc(val),'expiry time of this Access Criteria: '+esc(val));
+    case 'ac_parameter_tag': return null;
+    case 'error_status': return null;
+  }
+  return null;
+}
+function sumDisp(def, p){
+  const v = decodeValue(p.value, def, null);
+  if(def && (def.decode==='hexascii' || def.decode==='ascii')){ const a = sumAscii(p.value); if(a!==null) return '"'+a+'"'; }
+  return (v!==null && v!==undefined) ? v : hexStr(p.value, 16);
+}
+function sumParamLine(def, p, iface, key, msg, shown){
+  const val = (def.decode==='errorstatus') ? (decodeValue(p.value, def, iface.errorDefs) || hexStr(p.value, 16)) : sumDisp(def, p);
+  let why = sumInterp(def.name, p.value, val, {msg, xml:false, key});
+  if(why===null || why===undefined){
+    if(def.decode==='errorstatus') why = L('발생한 오류의 종류','kind of error that occurred');
+    else if(/error_information/i.test(def.name)) why = L('오류에 대한 추가 정보','additional information about the error');
+    else if(/error_description/i.test(def.name)) why = L('오류에 대한 설명 문자열','textual description of the error');
+    else { const f = sumFirst(specText('p', key, def.name)); why = f ? esc(f) : null; }
+  }
+  return '<span class="sumk">'+esc(def.name)+'</span> '+SUM_K(shown!==undefined ? shown : val)+(why ? ' → '+why : '');
+}
+function sumParamList(parsed, iface, msg){
+  const key = iface.key, out = []; const groupable = ['service_id','component_id','transport_stream_id','scg_id'];
+  const done = {};
+  for(const p of parsed.params){
+    if(p.incomplete) continue;
+    const def = iface.paramDefs[toHex4(p.ptype)]; if(!def){ out.push('<span class="sumk">T:'+toHex4(p.ptype)+'</span> '+SUM_K(hexStr(p.value,16))+' → '+L('스펙 사전에 없는 파라미터','parameter not in the spec dictionary')); continue; }
+    const ln = def.name.toLowerCase();
+    if(groupable.includes(ln)){
+      if(done[ln]) continue; done[ln] = true;
+      const all = parsed.params.filter(q=>!q.incomplete && iface.paramDefs[toHex4(q.ptype)] && iface.paramDefs[toHex4(q.ptype)].name.toLowerCase()===ln);
+      if(all.length>1){
+        const f = sumFirst(specText('p', key, def.name));
+        out.push('<span class="sumk">'+esc(def.name)+'</span> '+SUM_K(all.map(q=>numFromBytes(q.value)).join(', '))+' → '+L(all.length+'개 지정'+(f?' — '+esc(f):''), all.length+' entries'+(f?' — '+esc(f):'')));
+        continue;
+      }
+    }
+    let line = sumParamLine(def, p, iface, key, msg);
+    if(def.decode==='ecmgroup' && p.nested){
+      const subs = p.nested.filter(x=>!x.incomplete).map(sp=>{ const sd = iface.paramDefs[toHex4(sp.ptype)]; return sd ? '<li>'+sumParamLine(sd, sp, iface, key, msg)+'</li>' : ''; }).join('');
+      const f = sumFirst(specText('p', key, def.name));
+      line = '<span class="sumk">'+esc(def.name)+'</span> → '+(f?esc(f):'')+'<ul>'+subs+'</ul>';
+    }
+    out.push(line);
+  }
+  return out;
+}
+function sumXmlLine(n, key, msg, depth){
+  const out = [];
+  const nm = n.name;
+  const pre = a => '<span class="sumk">'+esc(a.name)+'</span> '+SUM_K('"'+a.value+'"');
+  const attrLines = n.attrs.map(a=>{ let why = sumInterp(a.name, null, a.value, {msg, xml:true, key});
+    if(why===null) { const f = sumFirst(specText('p', key, a.name)); why = f ? esc(f) : null; }
+    return '<li>'+pre(a)+(why ? ' → '+why : '')+'</li>'; });
+  const kidLines = n.children.map(c=>{
+    const hasKids = c.children.length || c.attrs.length;
+    const f = sumFirst(specText('p', key, c.name));
+    const t = c.text.trim();
+    let why = (c.name==='error_status') ? (ACG_ERROR_DEFS[+t] ? esc(ACG_ERROR_DEFS[+t]) : null) : null;
+    if(why===null && !hasKids) why = f ? esc(f) : null;
+    if(why===null && !hasKids && n.name==='commercial_event_info') why = L('상업 이벤트를 설명하는 항목 (내용은 CAS/ACG가 정의)','item describing the commercial event (content defined by the CAS / ACG)');
+    let s = '<span class="sumk">&lt;'+esc(c.name)+'&gt;</span>'+(t && !c.children.length ? ' '+SUM_K(t.length>60 ? t.slice(0,57)+'…' : t) : '');
+    if(c.name==='ACG_access_criteria' && /^[0-9A-Fa-f]+$/.test(t)) s += ' → '+L('ACG가 만든 access criteria '+(t.length/2)+'바이트','access criteria of '+(t.length/2)+' bytes built by the ACG');
+    else if(c.name==='private_CA_element' && /^[0-9A-Fa-f]+$/.test(t)) s += ' → '+L('CA 시스템 고유(private) 데이터 '+(t.length/2)+'바이트','CA-system specific (private) data of '+(t.length/2)+' bytes');
+    else if(c.name==='AC_parameter'){ const tg = c.attrs.find(a=>a.name==='AC_parameter_tag'); s += ' → '+L('이벤트/서비스 관련 파라미터 '+(tg && tg.decoded ? esc(tg.decoded.replace(/^0x[0-9A-F]+ — /,'')) : '')+' (tag '+esc(tg?tg.value:'?')+')','event / service related parameter '+(tg && tg.decoded ? esc(tg.decoded.replace(/^0x[0-9A-F]+ — /,'')) : '')+' (tag '+esc(tg?tg.value:'?')+')'); }
+    else if(why) s += ' → '+why;
+    if(hasKids){
+      const sub = sumXmlLine(c, key, msg, depth+1);
+      const skipAttrs = c.name==='AC_parameter';
+      s += (sub && !skipAttrs ? '<ul>'+sub+'</ul>' : (sub && c.children.length ? '<ul>'+sub+'</ul>' : ''));
+    }
+    return '<li>'+s+'</li>'; });
+  if(depth===0) return attrLines.join('')+kidLines.join('');
+  return (n.name==='AC_parameter' ? '' : attrLines.join(''))+kidLines.join('');
+}
+
+function sumTlv(parsed, iface){
+  const key = iface.key, c = sumCtx(parsed, iface), name = parsed.msgDef ? parsed.msgDef.name.toLowerCase() : null;
+  const emmg = key==='emmg_mux', ecmg = key==='ecmg_scs', eis = key==='eis_scs';
+  const A = ecmg ? 'SCS' : emmg ? 'EMMG/PDG' : 'EIS', B = ecmg ? 'ECMG' : emmg ? 'MUX' : 'SCS';
+  const chn = ecmg ? 'ECM_channel_id' : emmg ? 'data_channel_id' : 'EIS_channel_ID';
+  const stn = ecmg ? 'ECM_stream_id' : 'data_stream_id';
+  const ch = c.num(chn), st = c.num(stn);
+  const chS = SUM_K(chn+' '+ch), stS = SUM_K(stn+' '+st);
+  if(!name) return null;
+  let head = '', items = [];
+  const idl = [chn, stn];
+  switch(name){
+    case 'channel_setup':
+      if(eis){ head = L(A+'가 '+B+'에 채널('+chS+')을 수립합니다.', 'The '+A+' establishes channel ('+chS+') on the '+B+'.'); items = c.rest([chn]); }
+      else if(ecmg){ head = L(A+'가 '+B+'에 Super_CAS_id '+SUM_K(c.hex32('Super_CAS_id'))+'용 채널('+chS+')을 수립합니다.', 'The '+A+' establishes channel ('+chS+') on the '+B+' for Super_CAS_id '+SUM_K(c.hex32('Super_CAS_id'))+'.'); items = c.rest([chn,'Super_CAS_id']); }
+      else { head = L(A+'(client_id '+SUM_K(c.hex32('client_id'))+')가 '+B+'에 채널('+chS+')을 수립합니다.', 'The '+A+' (client_id '+SUM_K(c.hex32('client_id'))+') establishes channel ('+chS+') on the '+B+'.'); items = c.rest([chn,'client_id']); }
+      break;
+    case 'channel_test': head = L('채널('+chS+')이 살아 있는지 확인합니다 (keep-alive). 수신측은 channel_status로 응답합니다.', 'Checks that channel ('+chS+') is alive (keep-alive). The receiver answers with channel_status.'); break;
+    case 'channel_status': head = L('채널('+chS+')의 현재 동작 파라미터를 알립니다 (channel_setup / channel_test에 대한 응답).', 'Reports the current parameters of channel ('+chS+') (reply to channel_setup / channel_test).'); items = c.rest([chn]); break;
+    case 'channel_close': head = L(A+'가 채널('+chS+')을 닫습니다. 응답 메시지는 없습니다.', 'The '+A+' closes channel ('+chS+'). No reply message is defined.'); break;
+    case 'channel_error': head = L('채널('+chS+')에서 오류가 발생했음을 알립니다.', 'Reports an error on channel ('+chS+').'); items = sumErrItems(c); break;
+    case 'channel_reset': {
+      const ts = c.nums('transport_stream_ID');
+      head = L(A+'가 채널('+chS+')의 SCG 정의를 초기화합니다 — '+(ts.length ? '대상 transport_stream_ID: '+ts.map(SUM_K).join(', ') : '모든 transport stream')+'.',
+               'The '+A+' resets the SCG definitions of channel ('+chS+') — '+(ts.length ? 'transport_stream_ID: '+ts.map(SUM_K).join(', ') : 'all transport streams')+'.');
+      items = c.rest([chn,'transport_stream_ID']); break; }
+    case 'stream_setup':
+      head = L(A+'가 채널 '+SUM_K(ch)+' 위에 스트림('+stS+')을 수립합니다.', 'The '+A+' establishes stream ('+stS+') on channel '+SUM_K(ch)+'.');
+      items = c.rest([chn,stn]); break;
+    case 'stream_test': head = L('스트림('+stS+')의 상태를 확인합니다. 수신측은 stream_status로 응답합니다.', 'Checks stream ('+stS+'). The receiver answers with stream_status.'); break;
+    case 'stream_status': head = L('스트림('+stS+')의 현재 설정을 알립니다 (stream_setup / stream_test에 대한 응답).', 'Reports the current settings of stream ('+stS+') (reply to stream_setup / stream_test).'); items = c.rest([chn,stn]); break;
+    case 'stream_close_request': head = L(A+'가 스트림('+stS+')의 종료를 요청합니다.', 'The '+A+' requests closing of stream ('+stS+').'); break;
+    case 'stream_close_response': head = L('스트림('+stS+')이 종료되었음을 알립니다.', 'Confirms that stream ('+stS+') is closed.'); break;
+    case 'stream_error': head = L('스트림('+stS+')에서 오류가 발생했음을 알립니다.', 'Reports an error on stream ('+stS+').'); items = sumErrItems(c); break;
+    case 'stream_bw_request': head = L(A+'가 스트림('+stS+')에 대역폭 '+SUM_K(c.d('bandwidth'))+'을 요청합니다.', 'The '+A+' requests bandwidth '+SUM_K(c.d('bandwidth'))+' for stream ('+stS+').'); break;
+    case 'stream_bw_allocation': head = L(B+'가 스트림('+stS+')에 대역폭 '+SUM_K(c.d('bandwidth'))+'을 할당합니다.', 'The '+B+' allocates bandwidth '+SUM_K(c.d('bandwidth'))+' to stream ('+stS+').'); break;
+    case 'data_provision': {
+      const ls = c.lens('datagram');
+      head = L(A+'가 스트림('+stS+')으로 데이터그램 '+SUM_K(ls.length)+'개(크기 '+ls.map(x=>x+'B').join(', ')+')를 전송합니다. 응답은 없습니다.',
+               'The '+A+' sends '+SUM_K(ls.length)+' datagram(s) (sizes '+ls.map(x=>x+'B').join(', ')+') on stream ('+stS+'). No reply is defined.');
+      items = c.rest([chn,stn,'datagram']); break; }
+    case 'cw_provision': {
+      const cp = c.num('CP_number'), combos = c.items('CP_CW_combination');
+      head = L(A+'가 스트림('+stS+', 채널 '+SUM_K(ch)+')에 crypto period '+SUM_K(cp)+' 기준 control word 조합 '+SUM_K(combos.length)+'개를 주고 ECM 생성을 요청합니다.',
+               'The '+A+' provides '+SUM_K(combos.length)+' control-word combination(s) starting at crypto period '+SUM_K(cp)+' for stream ('+stS+', channel '+SUM_K(ch)+') and asks for ECM generation.');
+      items = combos.map(x=>'CP_CW_combination: '+esc(decodeValue(x.p.value, x.def, iface.errorDefs) || hexStr(x.p.value, 16)));
+      c.rest([chn,stn,'CP_number','CP_CW_combination']).forEach(t=>items.push(t)); break; }
+    case 'ecm_response': {
+      const dg = c.items('ECM_datagram')[0], n = dg ? dg.p.value.length : 0;
+      const isTs = dg && n>0 && n%188===0 && dg.p.value[0]===0x47;
+      head = L(B+'가 스트림('+stS+')에 crypto period '+SUM_K(c.num('CP_number'))+'용 ECM을 돌려줍니다 — ECM_datagram '+SUM_K(n+' B')+(isTs ? ' ('+(n/188)+'개의 TS packet)' : '')+'.',
+               'The '+B+' returns the ECM for crypto period '+SUM_K(c.num('CP_number'))+' on stream ('+stS+') — ECM_datagram '+SUM_K(n+' B')+(isTs ? ' ('+(n/188)+' TS packet(s))' : '')+'.');
+      items = c.rest([chn,stn,'CP_number','ECM_datagram']); break; }
+    case 'scg_provision': {
+      const scg = c.num('SCG_ID'), groups = c.items('ECM_Group'), svc = c.nums('service_ID'), comp = c.nums('component_ID');
+      head = L(A+'가 채널 '+SUM_K(ch)+'에 SCG('+SUM_K('SCG_ID '+scg)+')를 정의(갱신)합니다 — transport_stream_ID '+SUM_K(c.num('transport_stream_ID'))+', original_network_ID '+SUM_K(c.num('original_network_ID'))+', ECM_Group '+SUM_K(groups.length)+'개.',
+               'The '+A+' defines (updates) SCG '+SUM_K(scg)+' on channel '+SUM_K(ch)+' — transport_stream_ID '+SUM_K(c.num('transport_stream_ID'))+', original_network_ID '+SUM_K(c.num('original_network_ID'))+', '+SUM_K(groups.length)+' ECM_Group(s).');
+      if(svc.length) items.push(L('service_ID: ','service_ID: ')+svc.map(SUM_K).join(', '));
+      if(comp.length) items.push(L('component_ID: ','component_ID: ')+comp.map(SUM_K).join(', '));
+      groups.forEach((g, i)=>{ const sub = g.p.nested || []; const f = nm => { const s = sub.find(x=>{ const d = iface.paramDefs[toHex4(x.ptype)]; return d && d.name.toLowerCase()===nm.toLowerCase(); }); return s ? s.value : null; };
+        const ecmId = f('ECM_ID'), cas = f('Super_CAS_ID'), ac = f('access_criteria');
+        items.push('ECM_Group #'+(i+1)+': ECM_ID '+SUM_K(ecmId?numFromBytes(ecmId):'?')+', Super_CAS_ID '+SUM_K(cas?'0x'+Array.from(cas).map(toHex2).join(''):'?')+(ac ? ', access_criteria '+SUM_K(ac.length+' B') : '')); });
+      c.rest([chn,'SCG_ID','transport_stream_ID','original_network_ID','service_ID','component_ID','ECM_Group']).forEach(t=>items.push(t)); break; }
+    case 'scg_test': head = L(A+'가 SCG '+SUM_K(c.num('SCG_ID'))+'의 상태를 확인합니다. '+B+'는 SCG_status로 응답합니다.', 'The '+A+' checks the status of SCG '+SUM_K(c.num('SCG_ID'))+'. The '+B+' answers with SCG_status.'); break;
+    case 'scg_status': head = L(B+'가 SCG '+SUM_K(c.num('SCG_ID'))+'의 현재 상태를 알립니다 (채널 '+SUM_K(ch)+').', 'The '+B+' reports the current state of SCG '+SUM_K(c.num('SCG_ID'))+' (channel '+SUM_K(ch)+').'); items = c.rest([chn,'SCG_ID']); break;
+    case 'scg_error': head = L(B+'가 SCG '+SUM_K(c.num('SCG_ID'))+' 처리 중 오류가 발생했음을 알립니다.', 'The '+B+' reports an error while handling SCG '+SUM_K(c.num('SCG_ID'))+'.'); items = sumErrItems(c); break;
+    case 'scg_list_request': head = L(A+'가 채널 '+SUM_K(ch)+'에 정의된 SCG 목록을 요청합니다.', 'The '+A+' asks for the list of SCGs defined on channel '+SUM_K(ch)+'.'); break;
+    case 'scg_list_response': { const ids = c.nums('SCG_ID'); head = L(B+'가 채널 '+SUM_K(ch)+'의 SCG '+SUM_K(ids.length)+'개를 알립니다: '+(ids.map(SUM_K).join(', ')||'(없음)')+'.', 'The '+B+' lists '+SUM_K(ids.length)+' SCG(s) on channel '+SUM_K(ch)+': '+(ids.map(SUM_K).join(', ')||'(none)')+'.'); break; }
+    default: return null;
+  }
+  return {head, items: sumParamList(parsed, iface, parsed.msgDef.name)};
+}
+function sumXml(parsed, iface){
+  const m = parsed.messages && parsed.messages[0]; if(!m || !m.key) return null;
+  const A = n => (m.attrs.find(a=>a.name.toLowerCase()===n.toLowerCase())||{}).value;
+  const kids = n => m.children.filter(x=>x.name.toLowerCase()===n.toLowerCase());
+  const txt = n => { const k = kids(n)[0]; return k ? k.text.trim() : null; };
+  const chId = parsed.header ? ((parsed.header.attrs.find(a=>a.name.toLowerCase()==='acg_channel_id')||{}).value) : null;
+  const chS = SUM_K('ACG_channel_ID '+(chId||'?'));
+  const mid = A('msg_ID');
+  const cas = A('super_CAS_ID'); const casHex = cas && /^\d+$/.test(cas) ? '0x'+(+cas).toString(16).toUpperCase() : cas;
+  const errs = () => kids('error_status').map(k=>{ const n = +k.text.trim(); return L('오류 ','Error ')+SUM_K(k.text.trim()+(ACG_ERROR_DEFS[n] ? ' — '+ACG_ERROR_DEFS[n] : '')); }).concat(kids('error_information').map(k=>L('정보: ','Info: ')+esc(k.text.trim())));
+  const acStruct = n => { const out = []; out.push('AC_ID '+SUM_K(n.attrs.find(a=>a.name==='AC_ID')?.value)+((n.attrs.find(a=>a.name==='AC_expiration_time'))?(L(', 만료 ',', expires ')+SUM_K(n.attrs.find(a=>a.name==='AC_expiration_time').value)):''));
+    const ac = n.children.find(x=>x.name==='ACG_access_criteria'); if(ac) out.push('ACG_access_criteria '+SUM_K(ac.text.trim().length/2+' B'));
+    const ps = n.children.filter(x=>x.name==='AC_parameter').map(x=>{ const t = x.attrs.find(a=>a.name==='AC_parameter_tag'); return (t&&t.decoded ? t.decoded.replace(/^0x[0-9A-F]+ — /,'') : 'tag '+(t&&t.value))+'='+x.text.trim(); });
+    if(ps.length) out.push('AC_parameter: '+ps.join(', '));
+    if(n.children.some(x=>x.name==='private_CA_element')) out.push('private_CA_element');
+    return out.join(' · '); };
+  let head = '', items = [];
+  switch(m.key.toLowerCase()){
+    case 'channel_setup': head = L('EIS가 ACG에 채널('+chS+')을 수립합니다 — super_CAS_ID '+SUM_K(cas)+' ('+SUM_K(casHex)+'), parameter_flag '+SUM_K(A('parameter_flag'))+', interrupt_flag '+SUM_K(A('interrupt_flag'))+'.',
+        'The EIS establishes channel ('+chS+') on the ACG — super_CAS_ID '+SUM_K(cas)+' ('+SUM_K(casHex)+'), parameter_flag '+SUM_K(A('parameter_flag'))+', interrupt_flag '+SUM_K(A('interrupt_flag'))+'.'); break;
+    case 'channel_test': head = L('채널('+chS+')이 살아 있는지 확인합니다 (keep-alive). 수신측은 channel_status로 응답합니다.', 'Checks that channel ('+chS+') is alive (keep-alive). The receiver answers with channel_status.'); break;
+    case 'channel_status': {
+      const on = v => /^(true|1)$/i.test(String(v||'').trim());
+      const mct = A('max_comp_time'), ifl = A('interrupt_flag'), pfl = A('parameters_flag')||A('parameter_flag'), cfl = A('private_CA_element_flag');
+      head = L('ACG가 채널('+chS+')의 동작 조건을 다음과 같이 알립니다.', 'The ACG reports the operating conditions of channel ('+chS+') as follows.');
+      if(mct!==undefined) items.push(SUM_K('max_comp_time '+mct+' ms')+' → '+L('ACG가 AC_request에 대한 응답(AC_response)을 계산하는 데 걸리는 최대 시간이 '+esc(mct)+' 밀리세컨드', 'the maximum time the ACG needs to compute the response (AC_response) to an AC_request is '+esc(mct)+' milliseconds'));
+      if(ifl!==undefined) items.push(SUM_K('interrupt_flag '+ifl)+' → '+(on(ifl) ? L('ACG는 EIS의 요청 없이 능동적으로 AC_interrupt 메시지를 전송할 수 있음', 'the ACG may proactively send AC_interrupt messages without a request from the EIS') : L('ACG는 AC_interrupt 메시지를 보내지 않음 (interrupt 모드 미지원)', 'the ACG does not send AC_interrupt messages (interrupt mode not supported)')));
+      if(pfl!==undefined) items.push(SUM_K('parameter(s)_flag '+pfl)+' → '+(on(pfl) ? L('AC_response / AC_interrupt에 AC_parameter(들)를 포함할 수 있음', 'AC_response / AC_interrupt may carry AC_parameter element(s)') : L('AC_parameter를 사용하지 않음 (parameter mode 미지원)', 'AC_parameter is not used (parameter mode not supported)')));
+      if(cfl!==undefined) items.push(SUM_K('private_CA_element_flag '+cfl)+' → '+(on(cfl) ? L('private_CA_element를 사용할 수 있음', 'private_CA_element may be used') : L('private_CA_element는 사용하지 않음', 'private_CA_element is not used')));
+      break; }
+    case 'channel_close': head = L('EIS가 채널('+chS+')을 닫습니다. 응답 메시지는 없습니다.', 'The EIS closes channel ('+chS+'). No reply message is defined.'); break;
+    case 'channel_error': head = L('채널('+chS+')에서 오류가 발생했음을 알립니다.', 'Reports an error on channel ('+chS+').'); items = errs(); break;
+    case 'ac_request': { const ce = kids('commercial_event_info')[0]; head = L('EIS가 ACG에 상업 이벤트('+SUM_K('msg_ID '+mid)+')에 대한 Access Criteria를 요청합니다.', 'The EIS asks the ACG for the Access Criteria of a commercial event ('+SUM_K('msg_ID '+mid)+').');
+      if(ce) ce.children.forEach(x=>items.push(esc(x.name+' = '+x.text.trim()))); break; }
+    case 'ac_response': { const st = kids('access_criteria_structure'); head = L('ACG가 요청('+SUM_K('msg_ID '+mid)+')에 대한 Access Criteria '+SUM_K(st.length)+'개를 돌려줍니다.', 'The ACG answers request ('+SUM_K('msg_ID '+mid)+') with '+SUM_K(st.length)+' Access Criteria structure(s).');
+      st.forEach((n,i)=>items.push('#'+(i+1)+': '+acStruct(n))); break; }
+    case 'ac_interrupt': head = L('ACG가 요청 없이 AC_ID '+SUM_K(A('AC_ID'))+'의 Access Criteria를 갱신하여 EIS에 알립니다 (interrupt'+(A('AC_expiration_time') ? ', 만료 '+SUM_K(A('AC_expiration_time')) : '')+').',
+        'The ACG notifies the EIS, unsolicited, of an updated Access Criteria for AC_ID '+SUM_K(A('AC_ID'))+' (interrupt'+(A('AC_expiration_time') ? ', expires '+SUM_K(A('AC_expiration_time')) : '')+').');
+      items.push(acStruct(m)); break;
+    case 'ac_error': head = L('ACG가 요청('+SUM_K('msg_ID '+mid)+') 처리 중 오류가 발생했음을 알립니다.', 'The ACG reports an error while handling request ('+SUM_K('msg_ID '+mid)+').'); items = errs(); break;
+    default: return null;
+  }
+  const hdr = parsed.header ? parsed.header.attrs.map(a=>{ let why = sumInterp(a.name, null, a.value, {msg:'', xml:true, key:iface.key}); return '<li><span class="sumk">msg_header@'+esc(a.name)+'</span> '+SUM_K('"'+a.value+'"')+(why ? ' → '+why : '')+'</li>'; }).join('') : '';
+  return {head, items: [], listHtml: hdr + sumXmlLine(m, iface.key, m.key, 0)};
+}
+function sumRender(parsed, iface){
+  const el = $('summaryPanel'); if(!el) return;
+  let r = null;
+  try{ r = parsed ? (parsed.xml ? sumXml(parsed, iface) : sumTlv(parsed, iface)) : null; }catch(e){ r = null; }
+  if(!r){ el.hidden = true; el.innerHTML = ''; return; }
+  const name = parsed.xml ? (parsed.messages[0] && parsed.messages[0].name) : (parsed.msgDef && parsed.msgDef.name);
+  const dir = parsed.xml ? (parsed.msgDef ? parsed.msgDef.dir : '') : (parsed.msgDef ? parsed.msgDef.dir : '');
+  const spec = sumFirst(specText('m', iface.key, name||''));
+  el.hidden = false;
+  const open = state.sumOpen;
+  el.classList.toggle('closed', !open);
+  el.innerHTML = '<div class="sumhead"><button type="button" class="sumtoggle" data-sum-toggle aria-expanded="'+open+'"><span class="sumcaret">'+(open?'▾':'▸')+'</span> <span class="sumtitle">'+L('메시지 설명','What this message does')+'</span></button><span class="sumtag">'+esc(iface.label)+' · '+esc(name||'')+(dir?' · '+esc(dir):'')+'</span></div>'
+    + (open ? '<div class="sumbody"><div class="sumtext">'+r.head+'</div>'
+      + (spec ? '<div class="sumspec">'+L('규격','Spec')+': '+esc(spec)+'</div>' : '')
+      + (r.listHtml ? '<ul class="sumlist">'+r.listHtml+'</ul>' : (r.items.length ? '<ul class="sumlist">'+r.items.map(x=>'<li>'+x+'</li>').join('')+'</ul>' : ''))
+      + '</div>' : '');
+}
+
 function renderTree(bytes, parsed, iface){
   if(parsed.xml) return renderXmlTree(bytes, parsed, iface);
   const lines = [];
@@ -1229,7 +1663,7 @@ function renderTree(bytes, parsed, iface){
   }
   $('treePane').innerHTML =
     T('<div class="panelabel">텍스트 트리</div>')
-    + T('<div class="treewrap"><div class="head">TLV 트리 — ')+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>'
+    + T('<div class="treewrap"><div class="head">TLV 트리 — ')+esc(iface.label)+foldBar()+'</div><pre id="tree">'+foldTree(lines)+'</pre></div>'
     + schemaHtml;
 }
 
@@ -1610,8 +2044,18 @@ function renderXmlTree(bytes, parsed, iface){
     if(sv.extras.length) out += T('  <span class="bad">⚠ 스키마에 없는 항목:</span> ')+sv.extras.map(esc).join(', ')+'\n';
     schemaHtml = '<div class="schemabox'+(state.schemaOpen?'':' closed')+'">'+xmlSchemaHead(parsed, iface, sv)+(state.schemaOpen?'<pre>'+out+'</pre>':'')+'</div>';
   }
-  $('treePane').innerHTML = T('<div class="panelabel">텍스트 트리</div>')
-    + T('<div class="treewrap"><div class="head">XML 트리 — ')+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>' + schemaHtml;
+  const xv = state.xmlView;
+  const seg = '<div class="seg small xmlviewseg" id="xmlViewSeg" role="group" aria-label="XML view">'
+    + [['tree',T('트리')],['raw',T('원문 XML')],['pretty',T('정렬 XML')]].map(x=>'<button type="button" data-xv="'+x[0]+'" aria-pressed="'+(xv===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+  if(xv==='tree'){
+    $('treePane').innerHTML = T('<div class="panelabel">텍스트 트리</div>') + seg
+      + T('<div class="treewrap"><div class="head">XML 트리 — ')+esc(iface.label)+foldBar()+'</div><pre id="tree">'+foldTree(lines)+'</pre></div>' + schemaHtml;
+  } else {
+    const txt = xv==='raw' ? esc(parsed.xmlText) : (parsed.root ? xmlPrettyHtml(parsed.root,0,iface) : esc(parsed.xmlText));
+    $('treePane').innerHTML = T('<div class="panelabel">텍스트 트리</div>') + seg
+      + '<div class="treewrap"><div class="head">'+T('XML 원문 — ')+esc(iface.label)+' · '+(xv==='raw' ? T('원문 XML') : T('정렬 XML'))+' · '+new TextEncoder().encode(parsed.xmlText).length+' bytes<span class="foldbar">'+copyBtn()+'</span></div>'
+      + '<pre id="tree" class="xmlpre rawxml" style="white-space:pre-wrap;word-break:break-all">'+txt+'</pre></div>'+(xv==='pretty' ? '<div class="hint" style="margin-top:6px">'+T('점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.')+'</div>' : '');
+  }
 }
 function xmlSchemaHead(parsed, iface, sv){
   const bad = sv.chips.filter(c=>!c.ok), n = bad.length + sv.extras.length;
@@ -1647,7 +2091,7 @@ function renderXmlDash(bytes, parsed, iface){
     if(sv.extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+T('>스키마에 없는 항목: ')+sv.extras.map(esc).join(', ')+'</div>';
     html += '</div>';
   }
-  html += T('<div class="section"><div class="section-title">XML 원문 (정렬)</div><pre class="xmlpre">')+esc(parsed.root ? xmlPretty(parsed.root,0) : parsed.xmlText)+'</pre></div>';
+  html += T('<div class="section"><div class="section-title">XML 원문 (정렬)</div><pre class="xmlpre">')+(parsed.root ? xmlPrettyHtml(parsed.root,0,iface) : esc(parsed.xmlText))+'</pre></div>';
   if(parsed.root){
     html += T('<div class="section"><div class="section-title">파싱 결과 (XML)</div><div class="tablewrap"><table><thead><tr><th>항목</th><th>종류 / 타입</th><th>값 / 상세</th></tr></thead><tbody>');
     const walk = (n, d)=>{
@@ -1707,7 +2151,7 @@ Store.init();
 
 const state = {
   iface: 'acg_eis', view: 'tree', theme: 'auto',
-  mgmtOpen: true, man: {on:false, iface:'acg_eis', msg:'', off:0, noHdr:false}, schemaOpen: true, lang: 'ko', fs: 1, auto: true, detected: null, page: 'analyzer', specIface: null, entries: [], activeId: null, filter: '', result: null
+  mgmtOpen: true, man: {on:false, iface:'acg_eis', msg:'', off:0, noHdr:false}, schemaOpen: true, lang: 'ko', fs: 1, xmlView: 'tree', sumOpen: true, auto: true, detected: null, page: 'analyzer', specIface: null, entries: [], activeId: null, filter: '', result: null
 };
 
 function loadSettings(){
@@ -1719,6 +2163,8 @@ function loadSettings(){
   state.auto = true;
   state.schemaOpen = s.schemaOpen !== false;
   if(s.lang==='en'||s.lang==='ko') state.lang = s.lang;
+  state.sumOpen = s.sumOpen !== false;
+  if(['tree','raw','pretty'].includes(s.xmlView)) state.xmlView = s.xmlView;
   if(typeof s.fs==='number' && s.fs>=0.8 && s.fs<=1.6) state.fs = Math.round(s.fs*10)/10;
   if(s.page==='spec') state.page = 'spec';
   if(INTERFACES[s.specIface]) state.specIface = s.specIface;
@@ -1727,7 +2173,7 @@ function loadSettings(){
   return s;
 }
 function saveSettings(){
-  Store.set('settings', {iface: state.iface, view: state.view, theme: state.theme, mgmtOpen: state.mgmtOpen, schemaOpen: state.schemaOpen, lang: state.lang, fs: state.fs, auto: state.auto, page: state.page, specIface: state.specIface, draft: $('hexInput').value});
+  Store.set('settings', {iface: state.iface, view: state.view, theme: state.theme, mgmtOpen: state.mgmtOpen, schemaOpen: state.schemaOpen, lang: state.lang, fs: state.fs, xmlView: state.xmlView, sumOpen: state.sumOpen, auto: state.auto, page: state.page, specIface: state.specIface, draft: $('hexInput').value});
 }
 function saveEntries(){ Store.set('entries', state.entries); }
 
@@ -1816,6 +2262,7 @@ function setBanner(kind, text){
   b.style.display=''; b.className = kind; b.textContent = text;
 }
 function emptyPanes(msg){
+  if($('summaryPanel')){ $('summaryPanel').hidden = true; }
   const m = '<div class="empty">'+esc(msg)+'</div>';
   $('treePane').innerHTML = m; $('dashPane').innerHTML = m;
 }
@@ -1913,6 +2360,7 @@ function analyze(){
     setBanner(lines.length ? 'warn' : null, lines.join('\n'));
     renderTree(r.bytes, r.parsed, r.iface);
     renderDash(r.bytes, r.parsed, r.iface);
+    sumRender(r.parsed, r.iface);
   }catch(e){
     state.result = null; saveSettings();
     try{ renderIfaceButtons(); }catch(_){}
@@ -2668,6 +3116,26 @@ $('pageSeg').addEventListener('click', ev=>{
   state.specVisited = true;
   state.specRendered = null; applyPage(); saveSettings();
   window.scrollTo(0,0);
+});
+function foldHandle(ev){
+  const f = ev.target.closest && ev.target.closest('[data-fold]');
+  if(f){ if(ev.type==='keydown' && ev.key!=='Enter' && ev.key!==' ') return; ev.preventDefault(); foldToggle(f); return; }
+  const cp = ev.type==='click' && ev.target.closest && ev.target.closest('[data-treecopy]');
+  if(cp){ const pre = cp.closest('.treewrap').querySelector('pre#tree'); if(pre) copyText(treeText(pre), cp); return; }
+  const a = ev.type==='click' && ev.target.closest && ev.target.closest('[data-foldall]');
+  if(a){ const pre = a.closest('.treewrap').querySelector('pre#tree'); if(pre) foldAll(pre, a.dataset.foldall==='collapse'); }
+}
+$('treePane').addEventListener('click', foldHandle);
+$('treePane').addEventListener('keydown', foldHandle);
+$('summaryPanel').addEventListener('click', ev=>{
+  if(!ev.target.closest('[data-sum-toggle]')) return;
+  state.sumOpen = !state.sumOpen; saveSettings();
+  if(state.result) sumRender(state.result.parsed, state.result.iface);
+});
+$('treePane').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-xv]'); if(!b) return;
+  state.xmlView = b.dataset.xv; saveSettings();
+  if(state.result && state.result.parsed && state.result.parsed.xml) renderXmlTree(state.result.bytes, state.result.parsed, state.result.iface);
 });
 $('fontSeg').addEventListener('click', ev=>{
   const b = ev.target.closest('button[data-fs]'); if(b) stepFont(+b.dataset.fs);
