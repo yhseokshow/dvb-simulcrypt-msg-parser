@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ACG ↔ EIS — 채널 설정 · 유지 · 종료
+
+participant "EIS (client)" as A
+participant "ACG (server)" as B
+
+A -> B : channel_setup
+B --> A : channel_status
+== 유지 확인 (선택) ==
+A -> B : channel_test
+B --> A : channel_status
+== 종료 ==
+A -> B : channel_close
+note over A, B : TCP connection 하나에 channel 하나이며, 메시지는 XML(message_length + UTF-8 XML)입니다.
+@enduml

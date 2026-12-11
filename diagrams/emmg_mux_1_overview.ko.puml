@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EMMG/PDG ↔ MUX — 종합 시퀀스 (채널 · 다중 스트림 · 데이터 · 오류 · 종료)
+
+participant "EMMG/PDG" as A
+participant "MUX" as B
+
+group ① 채널 수립 (TCP connection 1개)
+A -> B : Channel_setup\n(client_id, data_channel_id, section_TSpkt_flag)
+B --> A : Channel_status\n(data_channel_id, client_id, section_TSpkt_flag)
+end
+group ② 스트림 수립 — 하나의 채널에 stream 여러 개
+A -> B : Stream_setup\n(data_stream_id=1, data_id, data_type)
+B --> A : Stream_status\n(data_stream_id=1)
+A -> B : Stream_setup\n(data_stream_id=2)
+B --> A : Stream_status\n(data_stream_id=2)
+end
+group ③ 대역폭 협상 (선택, 필요할 때)
+A -> B : Stream_BW_request\n(bandwidth)
+B --> A : Stream_BW_allocation\n(bandwidth)
+end
+loop ④ 데이터 전송 — stream마다 반복 (응답 없음)
+A -> B : Data_provision\n(data_stream_id=1 · datagram)
+A -> B : Data_provision\n(data_stream_id=2 · datagram)
+end
+loop 유지 확인 — 주기적 (어느 쪽에서든)
+A -> B : Channel_test
+B --> A : Channel_status
+end
+alt 오류 — 언제든 발생 가능
+B --> A : Stream_error\n(스트림 범위 오류 (error_status))
+else 채널 범위 오류
+B --> A : Channel_error\n(error_status)
+end
+group ⑤ 종료
+A -> B : Stream_close_request\n(data_stream_id=1)
+B --> A : Stream_close_response\n(data_stream_id=1)
+A -> B : Stream_close_request\n(data_stream_id=2)
+B --> A : Stream_close_response\n(data_stream_id=2)
+A -> B : Channel_close
+end
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ACG ↔ EIS — 종합 시퀀스 (채널 · AC 요청/응답 · 인터럽트 · 오류 · 종료)
+
+participant "EIS (client)" as A
+participant "ACG (server)" as B
+
+note over A, B : 모든 메시지는 XML (message_length + UTF-8 XML), TCP connection 하나에 channel 하나
+group ① 채널 수립
+A -> B : channel_setup\n(super_CAS_ID, parameter_flag, interrupt_flag)
+B --> A : channel_status\n(max_comp_time, interrupt_flag, parameter_flag …)
+end
+loop ② Access Criteria 요청/응답 — 필요할 때마다 반복
+A -> B : AC_request\n(commercial_event_info)
+B --> A : AC_response\n(access_criteria_structure (1..n))
+end
+opt ③ AC 인터럽트 — ACG가 먼저 전송 (interrupt_flag 사용 시)
+B --> A : AC_interrupt\n(AC_ID, ACG_access_criteria, AC_expiration_time)
+end
+loop 유지 확인 — 주기적
+A -> B : channel_test
+B --> A : channel_status
+end
+alt 오류 — 언제든 발생 가능
+B --> A : AC_error\n(AC 요청 처리 오류 (error_status))
+else 채널 범위 오류
+B --> A : channel_error\n(error_status)
+end
+group ④ 종료
+A -> B : channel_close
+end
+@enduml

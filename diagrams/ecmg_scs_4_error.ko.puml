@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — 오류 처리
+
+participant "SCS" as A
+participant "ECMG" as B
+
+A -> B : Stream_setup
+B --> A : Stream_error\n(잘못된 요청에 대한 응답)
+note over A, B : Channel_error / Stream_error는 error_status를 담아 어느 쪽에서든 보낼 수 있습니다.
+@enduml

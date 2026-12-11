@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — 오류 · 채널 리셋
+
+participant "EIS" as A
+participant "SCS" as B
+
+A -> B : SCG_provision
+B --> A : SCG_error\n(프로비저닝 실패)
+A -> B : channel_reset\n(채널 상태 초기화)
+note over A, B : channel_error는 error_status를 담아 어느 쪽에서든 보낼 수 있습니다.
+@enduml

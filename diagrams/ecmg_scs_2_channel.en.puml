@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — Channel setup, keep-alive and close
+
+participant "SCS" as A
+participant "ECMG" as B
+
+A -> B : Channel_setup
+B --> A : Channel_status
+== Keep-alive (optional) ==
+A -> B : Channel_test
+B --> A : Channel_status
+note over A, B : Channel_test may be sent by either side; the receiver answers with Channel_status.
+== Close ==
+A -> B : Channel_close
+note over A, B : No reply message is defined; the connection is released afterwards.
+@enduml

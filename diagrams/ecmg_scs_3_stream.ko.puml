@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — 하나의 채널에서 여러 스트림 · ECM 생성
+
+participant "SCS" as A
+participant "ECMG" as B
+
+note over A, B : 채널(ECM_channel_id=1)은 이미 설정됨 — 하나의 채널(TCP connection)에서 여러 stream이 동시에 동작
+group 스트림 1 설정
+A -> B : Stream_setup\n(ECM_stream_id=1)
+B --> A : Stream_status\n(ECM_stream_id=1)
+end
+group 스트림 2 설정
+A -> B : Stream_setup\n(ECM_stream_id=2)
+B --> A : Stream_status\n(ECM_stream_id=2)
+end
+loop 스트림마다 crypto period 단위로 (서로 겹쳐 진행)
+A -> B : CW_provision\n(stream 1 · CP_number=n)
+A -> B : CW_provision\n(stream 2 · CP_number=m)
+B --> A : ECM_response\n(stream 2 · CP_number=m)
+B --> A : ECM_response\n(stream 1 · CP_number=n)
+end
+note over A, B : ECM_response는 ECM_stream_id / CP_number로 요청과 짝지어집니다 (도착 순서는 보장되지 않음)
+group 스트림 단위 종료 (채널은 유지)
+A -> B : Stream_close_request\n(ECM_stream_id=1)
+B --> A : Stream_close_response\n(ECM_stream_id=1)
+end
+@enduml

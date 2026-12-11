@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — One channel, multiple streams and ECM generation
+
+participant "SCS" as A
+participant "ECMG" as B
+
+note over A, B : Channel (ECM_channel_id=1) already set up — one channel (TCP connection) carries many streams at once
+group Stream 1 setup
+A -> B : Stream_setup\n(ECM_stream_id=1)
+B --> A : Stream_status\n(ECM_stream_id=1)
+end
+group Stream 2 setup
+A -> B : Stream_setup\n(ECM_stream_id=2)
+B --> A : Stream_status\n(ECM_stream_id=2)
+end
+loop per stream, every crypto period (interleaved)
+A -> B : CW_provision\n(stream 1 · CP_number=n)
+A -> B : CW_provision\n(stream 2 · CP_number=m)
+B --> A : ECM_response\n(stream 2 · CP_number=m)
+B --> A : ECM_response\n(stream 1 · CP_number=n)
+end
+note over A, B : ECM_response is matched to its CW_provision by ECM_stream_id / CP_number (arrival order is not guaranteed)
+group Per-stream close (channel stays up)
+A -> B : Stream_close_request\n(ECM_stream_id=1)
+B --> A : Stream_close_response\n(ECM_stream_id=1)
+end
+@enduml

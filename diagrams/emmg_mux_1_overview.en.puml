@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EMMG/PDG ↔ MUX — Comprehensive sequence (channel, multiple streams, data, errors, close)
+
+participant "EMMG/PDG" as A
+participant "MUX" as B
+
+group ① Channel establishment (one TCP connection)
+A -> B : Channel_setup\n(client_id, data_channel_id, section_TSpkt_flag)
+B --> A : Channel_status\n(data_channel_id, client_id, section_TSpkt_flag)
+end
+group ② Stream establishment — many streams on one channel
+A -> B : Stream_setup\n(data_stream_id=1, data_id, data_type)
+B --> A : Stream_status\n(data_stream_id=1)
+A -> B : Stream_setup\n(data_stream_id=2)
+B --> A : Stream_status\n(data_stream_id=2)
+end
+group ③ Bandwidth negotiation (optional, when needed)
+A -> B : Stream_BW_request\n(bandwidth)
+B --> A : Stream_BW_allocation\n(bandwidth)
+end
+loop ④ Data transfer — repeated per stream (no reply)
+A -> B : Data_provision\n(data_stream_id=1 · datagram)
+A -> B : Data_provision\n(data_stream_id=2 · datagram)
+end
+loop Keep-alive — periodic (either side)
+A -> B : Channel_test
+B --> A : Channel_status
+end
+alt Errors — can occur at any time
+B --> A : Stream_error\n(stream-level error (error_status))
+else channel-level error
+B --> A : Channel_error\n(error_status)
+end
+group ⑤ Teardown
+A -> B : Stream_close_request\n(data_stream_id=1)
+B --> A : Stream_close_response\n(data_stream_id=1)
+A -> B : Stream_close_request\n(data_stream_id=2)
+B --> A : Stream_close_response\n(data_stream_id=2)
+A -> B : Channel_close
+end
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — Comprehensive sequence (channel, multiple streams, ECM, errors, close)
+
+participant "SCS" as A
+participant "ECMG" as B
+
+group ① Channel establishment (one TCP connection)
+A -> B : Channel_setup\n(ECM_channel_id, Super_CAS_id)
+B --> A : Channel_status\n(section_TSpkt_flag, delay_start/stop, max_streams …)
+end
+group ② Stream establishment — many streams on one channel
+A -> B : Stream_setup\n(ECM_stream_id=1, ECM_id, nominal_CP_duration)
+B --> A : Stream_status\n(ECM_stream_id=1)
+A -> B : Stream_setup\n(ECM_stream_id=2)
+B --> A : Stream_status\n(ECM_stream_id=2)
+end
+loop ③ ECM generation — repeated per stream and per crypto period (interleaved)
+A -> B : CW_provision\n(stream 1 · CP_number, CP_CW_combination, access_criteria)
+A -> B : CW_provision\n(stream 2 · CP_number, …)
+B --> A : ECM_response\n(stream 1 · ECM_datagram)
+B --> A : ECM_response\n(stream 2 · ECM_datagram)
+end
+loop Keep-alive — periodic (either side)
+A -> B : Channel_test
+B --> A : Channel_status
+end
+alt Errors — can occur at any time
+B --> A : Stream_error\n(stream-level error (error_status))
+else channel-level error
+B --> A : Channel_error\n(error_status)
+end
+group ④ Teardown
+A -> B : Stream_close_request\n(ECM_stream_id=1)
+B --> A : Stream_close_response\n(ECM_stream_id=1)
+A -> B : Stream_close_request\n(ECM_stream_id=2)
+B --> A : Stream_close_response\n(ECM_stream_id=2)
+A -> B : Channel_close
+end
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — 채널 설정 · 유지 · 종료
+
+participant "EIS" as A
+participant "SCS" as B
+
+A -> B : channel_setup
+B --> A : channel_status
+== 유지 확인 (선택) ==
+A -> B : channel_test
+B --> A : channel_status
+== 종료 ==
+A -> B : channel_close
+@enduml

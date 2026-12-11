@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — Channel setup, keep-alive and close
+
+participant "EIS" as A
+participant "SCS" as B
+
+A -> B : channel_setup
+B --> A : channel_status
+== Keep-alive (optional) ==
+A -> B : channel_test
+B --> A : channel_status
+== Close ==
+A -> B : channel_close
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — SCG provisioning
+
+participant "EIS" as A
+participant "SCS" as B
+
+A -> B : SCG_provision
+B --> A : SCG_status
+== Status check ==
+A -> B : SCG_test
+B --> A : SCG_status
+== List query ==
+A -> B : SCG_list_request
+B --> A : SCG_list_response
+@enduml

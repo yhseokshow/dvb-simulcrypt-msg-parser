@@ -1,0 +1,45 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ACG ↔ EIS — Comprehensive sequence (channel, AC request/response, interrupt, errors, close)
+
+participant "EIS (client)" as A
+participant "ACG (server)" as B
+
+note over A, B : Every message is XML (message_length + UTF-8 XML); one channel per TCP connection
+group ① Channel establishment
+A -> B : channel_setup\n(super_CAS_ID, parameter_flag, interrupt_flag)
+B --> A : channel_status\n(max_comp_time, interrupt_flag, parameter_flag …)
+end
+loop ② Access Criteria request / response — repeated as needed
+A -> B : AC_request\n(commercial_event_info)
+B --> A : AC_response\n(access_criteria_structure (1..n))
+end
+opt ③ AC interrupt — sent unsolicited by the ACG (when interrupt_flag is used)
+B --> A : AC_interrupt\n(AC_ID, ACG_access_criteria, AC_expiration_time)
+end
+loop Keep-alive — periodic
+A -> B : channel_test
+B --> A : channel_status
+end
+alt Errors — can occur at any time
+B --> A : AC_error\n(AC request error (error_status))
+else channel-level error
+B --> A : channel_error\n(error_status)
+end
+group ④ Teardown
+A -> B : channel_close
+end
+@enduml

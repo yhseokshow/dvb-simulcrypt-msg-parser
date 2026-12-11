@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — 채널 설정 · 유지 · 종료
+
+participant "SCS" as A
+participant "ECMG" as B
+
+A -> B : Channel_setup
+B --> A : Channel_status
+== 유지 확인 (선택) ==
+A -> B : Channel_test
+B --> A : Channel_status
+note over A, B : Channel_test는 어느 쪽에서든 보낼 수 있고, 수신측은 Channel_status로 응답합니다.
+== 종료 ==
+A -> B : Channel_close
+note over A, B : 응답 메시지는 정의되어 있지 않으며 이후 연결을 해제합니다.
+@enduml

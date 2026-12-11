@@ -159,6 +159,11 @@
   .usedin code,.doctext code{font-family:var(--mono);font-size:11px;}
 
   /* ---------- spec page ---------- */
+  body[data-page="spec"]{height:100vh;overflow:hidden;}
+  body[data-page="spec"] .app{height:100vh;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:12px;}
+  body[data-page="spec"] .layout{flex:1;min-height:0;display:flex;flex-direction:column;}
+  #specPage:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;}
+  .sp-scroll{flex:1;min-height:0;overflow-y:auto;padding:2px 8px 40px 0;overscroll-behavior:contain;}
   .sp-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
   .sp-bar .grow{flex:1;min-width:200px;}
   .sp-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
@@ -182,6 +187,26 @@
   .sp-sec details{margin-top:6px;border-top:0;padding-top:0;}
   .sp-sec details > summary{padding:7px 2px;border-bottom:1px solid var(--border-soft);text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--text);}
   .sp-sec details > .doctext{padding:6px 4px 10px 18px;}
+  .seqpng{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;background:#fff;display:block;}
+  .seqdet{margin-top:8px;} .seqdet summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .seqsvg{width:100%;height:auto;max-width:760px;display:block;}
+  .seqsvg text{font-family:inherit;fill:var(--text);font-size:12px;}
+  .seqsvg .actor rect{fill:var(--panel2);stroke:var(--border);}
+  .seqsvg .actor text{font-weight:700;font-size:13px;}
+  .seqsvg .life{stroke:var(--border);stroke-dasharray:4 4;}
+  .seqsvg .arr{stroke:var(--blue);stroke-width:1.6;fill:none;}
+  .seqsvg .arr.back{stroke:var(--green);stroke-dasharray:6 3;}
+  .seqsvg .ah{fill:var(--blue);} .seqsvg .ah.back{fill:var(--green);}
+  .seqsvg .mname{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:var(--text);}
+  .seqsvg a{cursor:pointer;} .seqsvg a:hover .mname{fill:var(--blue);text-decoration:underline;}
+  .seqsvg .sub{font-size:10.5px;fill:var(--muted);}
+  .seqsvg .sep rect{fill:var(--panel2);stroke:var(--border);}
+  .seqsvg .sep text{font-size:11px;fill:var(--muted);font-weight:600;}
+  .seqsvg .grp rect{fill:none;stroke:var(--violet);stroke-dasharray:5 3;}
+  .seqsvg .grp line{stroke:var(--violet);}
+  .seqsvg .grp text{font-size:11px;font-weight:600;fill:var(--violet);}
+  .seqsvg .note rect{fill:var(--panel2);stroke:var(--amber);}
+  .seqsvg .note text{font-size:11px;fill:var(--muted);}
   .spnote{font-size:11.5px;color:var(--muted-dim);margin-top:8px;line-height:1.6;}
   .spempty{color:var(--muted-dim);font-size:13px;padding:14px 4px;}
 
@@ -311,6 +336,10 @@
         <button role="tab" data-view="dash">대시보드</button>
         <button role="tab" data-view="both">나란히</button>
       </div>
+      <div class="seg small" id="langSeg" role="group" aria-label="언어">
+        <button data-lang="ko">한국어</button>
+        <button data-lang="en">English</button>
+      </div>
       <div class="seg small" id="themeSeg" role="group" aria-label="테마">
         <button data-theme="auto" title="OS 설정을 따름">자동</button>
         <button data-theme="light">라이트</button>
@@ -335,7 +364,7 @@
               <label>시작 offset <input type="number" id="manOff" min="0" max="4096" value="0"> bytes</label>
               <label class="chk"><input type="checkbox" id="manNoHdr"> 헤더 없음 (TLV 파라미터만)</label>
             </div>
-            <div class="hint">바이트가 밀렸거나 header가 깨져 자동 감지가 안 될 때 사용합니다. <b>시작 offset</b>은 앞쪽 불필요한 바이트를 건너뛰고, <b>메시지</b>를 고르면 header의 message_type 대신 그 메시지로 검증합니다. <b>헤더 없음</b>은 입력을 TLV 파라미터 나열로 보고 가상 header를 붙여 해석합니다. 값을 바꾸면 자동으로 켜집니다.</div>
+            <div class="hint" data-i18n-html="manHint">바이트가 밀렸거나 header가 깨져 자동 감지가 안 될 때 사용합니다. <b>시작 offset</b>은 앞쪽 불필요한 바이트를 건너뛰고, <b>메시지</b>를 고르면 header의 message_type 대신 그 메시지로 검증합니다. <b>헤더 없음</b>은 입력을 TLV 파라미터 나열로 보고 가상 header를 붙여 해석합니다. 값을 바꾸면 자동으로 켜집니다.</div>
             <div id="manCands"></div>
           </div>
         </details>
@@ -399,6 +428,262 @@
 </div>
 
 <script>
+const EN = {
+"정확히 1개": "exactly 1",
+"0 또는 1개": "0 or 1",
+"1개 이상": "1 or more",
+"0개 이상": "0 or more",
+"오프셋 ": "Offset ",
+"에서 TLV 헤더(4바이트)를 채우기에 데이터가 부족합니다. 남은 ": ": not enough data to fill a TLV header (4 bytes). The remaining ",
+"바이트는 불완전한 파라미터로 처리합니다.": " bytes are treated as an incomplete parameter.",
+"의 파라미터(type=": ": parameter (type=",
+")는 length=": ") has length=",
+"이지만 경계 내 값이 부족합니다. 값이 잘려 표시됩니다.": ", but the value does not fit within the boundary. The value is shown truncated.",
+")의 length가 ": ") has length ",
+"이지만 스펙상 고정 길이는 ": ", but the spec fixes its length at ",
+"바이트입니다.": " bytes.",
+"바이트 수가 ": "Only ",
+"개뿐입니다. 헤더(protocol_version+message_type+message_length)만도 최소 5바이트가 필요합니다.": " bytes were provided. Even the header (protocol_version+message_type+message_length) needs at least 5 bytes.",
+" 기대값은 0x": " expects 0x",
+"입니다 (Table 2). 인터페이스 선택이 맞는지 확인하세요.": " (Table 2). Check that the interface selection is correct.",
+"이지만 실제 남은 바이트는 ": ", but only ",
+"개뿐입니다. 메시지가 잘렸을 수 있습니다.": " bytes actually remain. The message may be truncated.",
+"message_length 이후 ": "After message_length, ",
+"바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.": " more bytes follow. The next message may be concatenated, or this may be extra data.",
+" 내부: ": " inside: ",
+"헤더의 message_type ": "The header message_type ",
+" 대신 수동 지정한 ": " is ignored; validating against the manually selected ",
+") 스키마로 검증합니다.": ") schema instead.",
+"은(는) ": " is not in the ",
+" 스키마(Table 3)에 없습니다. 아래 \"수동 파싱\"으로 인터페이스·메시지·시작 offset을 직접 지정해 보세요.": " schema (Table 3). Use \"Manual parsing\" below to specify the interface, message and start offset yourself.",
+"0x00 section 포맷": "0x00 section format",
+"0x01 TS packet(188B) 포맷": "0x01 TS packet (188B) format",
+" — (에러 표에 없는 값)": " — (value not in the error table)",
+"(사전에 없음)": "(not in dictionary)",
+"  <span class=\"n-bad\">⚠ 값 잘림</span>": "  <span class=\"n-bad\">⚠ value truncated</span>",
+"  <span class=\"n-bad\">⚠ 길이 불일치(기대 ": "  <span class=\"n-bad\">⚠ length mismatch (expected ",
+"<span class=\"sch-sum ok\">✓ 전체 정상 (": "<span class=\"sch-sum ok\">✓ All OK (",
+"개 항목 충족)</span>": " items satisfied)</span>",
+" (필요 ": " (need ",
+" / 실제 ": " / actual ",
+" (스키마에 없음)": " (not in schema)",
+"건 비정상 — ": " item(s) abnormal — ",
+" 외 ": " and ",
+"건": " more",
+"\">스키마 검증 — ": "\">Schema validation — ",
+"  <span class=\"n-bad\">⚠ 기대값 0x": "  <span class=\"n-bad\">⚠ expected 0x",
+" <span class=\"n-bad\">⚠ 수동 지정</span>": " <span class=\"n-bad\">⚠ manual</span>",
+"개)</span>": " items)</span>",
+"</span> — 필요: ": "</span> — need: ",
+" / 실제: ": " / actual: ",
+"  <span class=\"bad\">⚠ 스키마에 없는 파라미터:</span> ": "  <span class=\"bad\">⚠ Parameters not in schema:</span> ",
+"미등록": "unregistered",
+"<div class=\"panelabel\">텍스트 트리</div>": "<div class=\"panelabel\">Text tree</div>",
+"<div class=\"treewrap\"><div class=\"head\">TLV 트리 — ": "<div class=\"treewrap\"><div class=\"head\">TLV tree — ",
+"<table><thead><tr><th>Offset(내부)</th><th>필드</th><th>이름</th><th>Value</th></tr></thead><tbody>": "<table><thead><tr><th>Offset (inner)</th><th>Field</th><th>Name</th><th>Value</th></tr></thead><tbody>",
+"</td><td>—</td><td>불완전한 데이터</td><td>": "</td><td>—</td><td>Incomplete data</td><td>",
+"<br><span class=\"flagbad\">⚠ 길이 불일치</span>": "<br><span class=\"flagbad\">⚠ length mismatch</span>",
+"<br><span class=\"flagbad\">⚠ 값이 payload 경계에서 잘림</span>": "<br><span class=\"flagbad\">⚠ value truncated at the payload boundary</span>",
+"<br><span class=\"flagbad\">⚠ 스펙 고정 길이와 불일치 (len=": "<br><span class=\"flagbad\">⚠ differs from the spec fixed length (len=",
+", 기대=": ", expected=",
+"<div class=\"panelabel\">대시보드</div>": "<div class=\"panelabel\">Dashboard</div>",
+" · 기대값 0x": " · expected 0x",
+" · <b style=\"color:var(--red)\">수동 지정</b>": " · <b style=\"color:var(--red)\">manual</b>",
+"<div class=\"card\"><div class=\"label\">전체 바이트</div><div class=\"value\">": "<div class=\"card\"><div class=\"label\">Total bytes</div><div class=\"value\">",
+"</div><div class=\"sub\">파라미터 ": "</div><div class=\"sub\">Parameters ",
+"개</div></div>": "</div></div>",
+"<div class=\"section\"><div class=\"section-title\">바이트 맵</div><div class=\"legend\">": "<div class=\"section\"><div class=\"section-title\">Byte map</div><div class=\"legend\">",
+"<span><span class=\"sw\" style=\"background:var(--b-p0)\"></span>파라미터(짝수)</span>": "<span><span class=\"sw\" style=\"background:var(--b-p0)\"></span>Parameter (even)</span>",
+"<span><span class=\"sw\" style=\"background:var(--b-p1)\"></span>파라미터(홀수)</span>": "<span><span class=\"sw\" style=\"background:var(--b-p1)\"></span>Parameter (odd)</span>",
+"<span><span class=\"sw\" style=\"background:var(--b-head)\"></span>TLV 헤더</span>": "<span><span class=\"sw\" style=\"background:var(--b-head)\"></span>TLV header</span>",
+"<span><span class=\"sw\" style=\"border:1px dashed var(--red)\"></span>trailing/불완전</span>": "<span><span class=\"sw\" style=\"border:1px dashed var(--red)\"></span>trailing / incomplete</span>",
+" <span class=\"cnt\">필요: ": " <span class=\"cnt\">need: ",
+" · 실제: ": " · actual: ",
+">스키마에 없는 추가 파라미터: ": ">Additional parameters not in schema: ",
+"<div class=\"section\"><div class=\"section-title\">파싱 결과 (TLV)</div><div class=\"tablewrap\"><table><thead><tr><th>Offset</th><th>필드</th><th>이름</th><th>Value / 상세</th></tr></thead><tbody>": "<div class=\"section\"><div class=\"section-title\">Parse result (TLV)</div><div class=\"tablewrap\"><table><thead><tr><th>Offset</th><th>Field</th><th>Name</th><th>Value / Details</th></tr></thead><tbody>",
+"</td><td>—</td><td>불완전한 데이터</td><td><span class=\"valhex\">": "</td><td>—</td><td>Incomplete data</td><td><span class=\"valhex\">",
+"0–255 정수여야 합니다": "must be an integer 0–255",
+"0–65535 정수여야 합니다": "must be an integer 0–65535",
+"0–4294967295 정수여야 합니다": "must be an integer 0–4294967295",
+"true/false(또는 1/0)여야 합니다": "must be true/false (or 1/0)",
+"짝수 자리의 hex 문자열이어야 합니다": "must be a hex string with an even number of digits",
+"xs:dateTime(YYYY-MM-DDThh:mm:ss[Z]) 형식이 아닙니다": "is not in xs:dateTime format (YYYY-MM-DDThh:mm:ss[Z])",
+"65535자를 넘습니다": "exceeds 65535 characters",
+"EIS 발신 범위(0–32767)": "EIS sender range (0–32767)",
+"ACG 발신 범위(32768–65535)": "ACG sender range (32768–65535)",
+"(에러 표에 없는 값)": "(value not in the error table)",
+"사용자 정의/미등록 tag": "user-defined / unregistered tag",
+"이 요소의 스펙에 없는 attribute입니다": "attribute not defined for this element in the spec",
+"필수 attribute ": "Required attribute ",
+"이(가) 없습니다": " is missing",
+">의 스펙에 없는 자식 요소입니다": "> does not allow this child element in the spec",
+"필수 자식 요소 <": "Required child element <",
+">이(가) 없습니다": "> is missing",
+"> 요소가 ": "> element has ",
+"개로 너무 많습니다(최대 ": " occurrences, too many (max ",
+"값이 비어 있습니다": "value is empty",
+"개뿐입니다. XML 메시지는 message_length(4바이트) 뒤에 XML이 와야 합니다.": " bytes were provided. An XML message must have the XML after message_length (4 bytes).",
+"는 length 필드(4B)를 제외한 XML 길이입니다. 스펙(4.4.2)은 length 필드를 포함한 총합(": " is the XML length excluding the 4-byte length field. The spec (4.4.2) specifies the total including the length field (",
+")이므로, 상대 구현이 스펙 문구와 다르게 센 것일 수 있습니다.": "), so the peer implementation may be counting differently from the spec wording.",
+"이지만 실제 입력은 ": ", but the actual input is ",
+"바이트뿐입니다. 메시지가 잘렸을 수 있습니다.": " bytes only. The message may be truncated.",
+" 이후 ": ": after it, ",
+"가 너무 작습니다(최소 5). 입력이 XML 메시지의 시작이 아닐 수 있습니다.": " is too small (minimum 5). The input may not be the start of an XML message.",
+"XML payload가 유효한 UTF-8이 아닙니다(스펙은 UTF-8 필수). 깨진 문자는 �로 표시됩니다.": "The XML payload is not valid UTF-8 (the spec requires UTF-8). Broken characters are shown as �.",
+"XML 앞에 UTF-8 BOM이 있습니다.": "The XML is preceded by a UTF-8 BOM.",
+"root element가 없습니다": "No root element",
+"XML 파싱 오류: ": "XML parse error: ",
+"필수 자식 요소 <msg_header>가 없습니다": "Required child element <msg_header> is missing",
+"<EIS_message> 또는 <ACG_message>가 없습니다": "<EIS_message> or <ACG_message> is missing",
+"<EIS_ACG_message>의 스펙에 없는 자식 요소입니다": "<EIS_ACG_message> does not allow this child element in the spec",
+"> 안에는 스펙상 올 수 없는 메시지입니다 (허용: ": "> cannot contain this message per the spec (allowed: ",
+"알 수 없는 메시지 요소입니다": "Unknown message element",
+"메시지 요소가 없습니다": "No message element",
+"<EIS_ACG_message> 래퍼 없이 메시지 요소 하나만 있습니다. 해당 메시지로 검증했습니다.": "Only a single message element is present, without the <EIS_ACG_message> wrapper. Validated against that message.",
+"root 요소가 <EIS_ACG_message>가 아니라 <": "The root element is not <EIS_ACG_message> but <",
+">입니다.": ">.",
+"root 요소는 EIS_ACG_message여야 합니다": "The root element must be EIS_ACG_message",
+". 기대값은 ": ". Expected value: ",
+"(0x04)입니다 (Table 2).": " (0x04) (Table 2).",
+"XML의 메시지 요소 <": "Ignoring the XML message element <",
+"> 대신 수동 지정한 ": ">; validating against the manually selected ",
+" 스키마로 검증합니다.": " schema instead.",
+"메시지 요소를 찾지 못했습니다. 아래 \"수동 파싱\"에서 메시지를 직접 지정해 보세요.": "No message element found. Use \"Manual parsing\" below to specify the message yourself.",
+"… 그 밖에 ": "… and ",
+"건의 항목 문제가 더 있습니다(트리에서 ⚠로 표시).": " more item issues (marked with ⚠ in the tree).",
+" (length 필드 4B 포함, 스펙 4.4.2와 일치 ✓)": " (includes the 4-byte length field; matches spec 4.4.2 ✓)",
+" (length 필드 제외 — 스펙 문구와 다름)": " (excludes the length field — differs from the spec wording)",
+" (실제 ": " (actual ",
+" bytes와 불일치)": " bytes — mismatch)",
+"<span class=\"n-dim\">없음 — XML만 입력되어 length 검증 생략</span>": "<span class=\"n-dim\">none — input is XML only, length check skipped</span>",
+" <span class=\"n-bad\">⚠ 사전에 없음</span>": " <span class=\"n-bad\">⚠ not in dictionary</span>",
+"<span class=\"n-bad\">⚠ XML을 해석하지 못했습니다</span> <span class=\"n-hex\">": "<span class=\"n-bad\">⚠ Could not parse the XML</span> <span class=\"n-hex\">",
+"  <span class=\"bad\">⚠ 스키마에 없는 항목:</span> ": "  <span class=\"bad\">⚠ Items not in schema:</span> ",
+"<div class=\"treewrap\"><div class=\"head\">XML 트리 — ": "<div class=\"treewrap\"><div class=\"head\">XML tree — ",
+"</div><div class=\"sub\">msg_header · 기대값 ": "</div><div class=\"sub\">msg_header · expected ",
+"length 없음(XML만)": "no length (XML only)",
+"4B 포함 총합 ✓": "total incl. 4B ✓",
+"XML만(4B 제외)": "XML only (excl. 4B)",
+"불일치 ⚠": "mismatch ⚠",
+", 입력에 없는 가상 값": ", virtual value not in the input",
+">스키마에 없는 항목: ": ">Items not in schema: ",
+"<div class=\"section\"><div class=\"section-title\">XML 원문 (정렬)</div><pre class=\"xmlpre\">": "<div class=\"section\"><div class=\"section-title\">XML source (formatted)</div><pre class=\"xmlpre\">",
+"<div class=\"section\"><div class=\"section-title\">파싱 결과 (XML)</div><div class=\"tablewrap\"><table><thead><tr><th>항목</th><th>종류 / 타입</th><th>값 / 상세</th></tr></thead><tbody>": "<div class=\"section\"><div class=\"section-title\">Parse result (XML)</div><div class=\"tablewrap\"><table><thead><tr><th>Item</th><th>Kind / Type</th><th>Value / Details</th></tr></thead><tbody>",
+"&gt;</span></span></td><td>요소": "&gt;</span></span></td><td>element",
+"<span class=\"name\">자식 ": "<span class=\"name\">children: ",
+"개</span>": "</span>",
+"XML (4바이트 length + \"<\")": "XML (4-byte length + \"<\")",
+" (여러 인터페이스에 존재)": " (exists in several interfaces)",
+" (message_type 미등록)": " (message_type not registered)",
+"<div class=\"detbadge ok\"><span class=\"k\">수동 지정</span><b>": "<div class=\"detbadge ok\"><span class=\"k\">Manual</span><b>",
+"header의 message_type · ": "header message_type · ",
+" · 헤더 없음": " · no header",
+"<div class=\"detbadge ok\"><span class=\"k\">자동 감지</span><b>": "<div class=\"detbadge ok\"><span class=\"k\">Auto-detected</span><b>",
+" 기준</span></div>": " (detection basis)</span></div>",
+"<div class=\"detbadge bad\"><span class=\"k\">자동 감지 실패</span><span class=\"sub\">message_type을 알 수 없고 protocol_version으로도 구분되지 않습니다. 아래 \"수동 파싱\"에서 직접 지정하세요.</span></div>": "<div class=\"detbadge bad\"><span class=\"k\">Auto-detect failed</span><span class=\"sub\">The message_type is unknown and protocol_version cannot disambiguate it. Specify it yourself under \"Manual parsing\" below.</span></div>",
+"<div class=\"detbadge\"><span class=\"k\">자동 감지</span><span class=\"sub\">hex(또는 XML 텍스트)를 입력하면 message_type·XML 여부로 EIS / ECMG / EMMG / ACG 인터페이스를 자동으로 판별합니다.</span></div>": "<div class=\"detbadge\"><span class=\"k\">Auto-detect</span><span class=\"sub\">Enter hex (or XML text) and the interface — EIS / ECMG / EMMG / ACG — is detected automatically from the message_type or XML.</span></div>",
+"protocol_version 기대값 <b>0x": "protocol_version expected <b>0x",
+"<br>점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.": "<br>Hover over or click a dotted-underlined field to see its spec description.",
+"<br>입력: <code>4바이트 length + UTF-8 XML</code>의 hex, 또는 XML 텍스트를 그대로 붙여넣어도 됩니다.": "<br>Input: hex of <code>4-byte length + UTF-8 XML</code>, or paste the XML text as is.",
+"구조: <code>[message_length:4B][UTF-8 XML]</code>, XML = <code>EIS_ACG_message › msg_header + (EIS_message | ACG_message) › 메시지 요소</code> (clause 4.4.2, 11, annex M). ETSI TS 103 197 V1.5.1의 XSD와 error_status 표(Table 69)를 반영했습니다.": "Structure: <code>[message_length:4B][UTF-8 XML]</code>, XML = <code>EIS_ACG_message › msg_header + (EIS_message | ACG_message) › message element</code> (clause 4.4.2, 11, annex M). Reflects the XSD and the error_status table (Table 69) of ETSI TS 103 197 V1.5.1.",
+"구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. ": "Structure: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. ",
+"의 parameter_type 표, message_type 표(Table 3), error_status 표를 반영했습니다.": " — reflects the parameter_type table, message_type table (Table 3) and error_status table.",
+"<option value=\"\">예시 메시지 불러오기…</option>": "<option value=\"\">Load an example message…</option>",
+"앞 ": "Skipped the first ",
+" 바이트를 건너뛰고 해석했습니다. 아래 offset은 건너뛴 위치(0)부터 센 값입니다.": " bytes before parsing. Offsets below are counted from the skipped position (0).",
+"헤더 없음 모드: 입력 앞에 가상 length 4바이트(message_length ": "No-header mode: a virtual 4-byte length (message_length ",
+")를 붙여 해석했습니다. offset 0~3은 실제 입력에 없는 가상 값입니다.": ") was prepended before parsing. Offsets 0–3 are virtual values not in the actual input.",
+"\"헤더 없음\" 모드에서는 메시지를 선택해야 합니다.": "In \"No header\" mode a message must be selected.",
+"헤더 없음 모드: 입력 앞에 가상 header 5바이트(protocol_version 0x": "No-header mode: a virtual 5-byte header (protocol_version 0x",
+")를 붙여 해석했습니다. offset 0~4는 실제 입력에 없는 가상 값입니다.": ") was prepended before parsing. Offsets 0–4 are virtual values not in the actual input.",
+"<option value=\"\">(header의 message_type 사용)</option>": "<option value=\"\">(use the header message_type)</option>",
+"· 켜짐": "· on",
+"· ⚠ 자동 감지 실패": "· ⚠ auto-detect failed",
+"<div class=\"candt\">header 후보 위치</div>": "<div class=\"candt\">Candidate header positions</div>",
+"<span class=\"good\">message_length 일치</span>": "<span class=\"good\">message_length matches</span>",
+"<span class=\"mono\">길이 이하</span>": "<span class=\"mono\">fits within length</span>",
+"<div class=\"hint\">header로 보이는 위치를 찾지 못했습니다. 인터페이스와 메시지를 직접 고르고, 앞부분 header가 없다면 \"헤더 없음\"을 켜 보세요.</div>": "<div class=\"hint\">No position that looks like a header was found. Select the interface and message yourself, or turn on \"No header\" if the leading header is missing.</div>",
+"hex를 입력한 뒤 \"분석하기\"를 누르세요. 인터페이스는 message_type으로 자동 감지되며, 입력 하나로 트리와 대시보드를 함께 볼 수 있습니다.": "Enter hex and press \"Analyze\". The interface is auto-detected from message_type, and a single input shows both the tree and the dashboard.",
+"XML만 입력되어 message_length(4바이트) 없이 분석했습니다. 길이 검증은 하지 않으며, 저장하면 length를 붙인 hex로 저장됩니다.": "Only XML was provided, so it was analyzed without message_length (4 bytes). Length is not validated, and saving stores hex with a length prepended.",
+"입력을 확인한 뒤 다시 시도하세요.": "Check the input and try again.",
+"메시지": "Message",
+"저장할 입력이 비어 있습니다.": "There is no input to save.",
+"이미 있는 별칭입니다. 다른 별칭을 쓰거나 목록에서 불러와 \"덮어쓰기\"를 누르세요.": "That alias already exists. Use another alias, or load it from the list and press \"Overwrite\".",
+"저장했습니다: ": "Saved: ",
+"덮어쓸 저장 항목이 선택되지 않았습니다.": "No saved entry is selected to overwrite.",
+"입력이 비어 있어 덮어쓸 수 없습니다.": "The input is empty, so nothing can be overwritten.",
+"이미 있는 별칭입니다.": "That alias already exists.",
+"수정했습니다: ": "Updated: ",
+"정말?": "Sure?",
+"● 저장본과 다름": "● differs from saved",
+"수동 · ": "manual · ",
+"알 수 없는 type": "unknown type",
+"해석 불가": "cannot be parsed",
+"조건에 맞는 항목이 없습니다": "No matching entries",
+"저장된 입력이 없습니다": "No saved inputs",
+"JSON 형식이 올바르지 않습니다.": "Invalid JSON format.",
+"entries 목록이 없습니다.": "No entries list.",
+"가져온 입력": "Imported input",
+"개 항목을 JSON으로 표시했습니다. 복사해서 보관하세요.": " entries shown as JSON. Copy it and keep it.",
+"파일 저장을 요청했습니다. 막히면 \"내보내기\"로 JSON을 복사하세요.": "File save requested. If it is blocked, copy the JSON with \"Export\".",
+"파일 저장에 실패했습니다. \"내보내기\"로 JSON을 복사하세요.": "Failed to save the file. Copy the JSON with \"Export\".",
+"파일을 읽었습니다. \"가져오기\"를 눌러 합치세요.": "File read. Press \"Import\" to merge it.",
+"파일을 읽지 못했습니다.": "Could not read the file.",
+"가져올 JSON을 위 상자에 붙여넣으세요.": "Paste the JSON to import into the box above.",
+"개 가져옴": " imported",
+"개 건너뜀(중복/형식 오류)": " skipped (duplicate / invalid format)",
+"SCG_provision (0x0408, ECM_Group 포함)": "SCG_provision (0x0408, with ECM_Group)",
+"AC_response (AC 2개, AC_parameter 포함)": "AC_response (2 ACs, with AC_parameter)",
+"DVB SimulCrypt 메시지 분석기": "DVB SimulCrypt Message Analyzer",
+"메시지 바이너리 구조 분석기": "Message Binary Structure Analyzer",
+"분석기": "Analyzer",
+"스펙": "Spec",
+"트리": "Tree",
+"대시보드": "Dashboard",
+"나란히": "Side by side",
+"자동": "Auto",
+"라이트": "Light",
+"다크": "Dark",
+"페이지": "Page",
+"보기 방식": "View",
+"테마": "Theme",
+"OS 설정을 따름": "Follow OS setting",
+"입력": "Input",
+"수동 파싱": "Manual parsing",
+"수동 지정 사용 (자동 감지 끄기)": "Use manual selection (turn off auto-detect)",
+"인터페이스": "Interface",
+"시작 offset": "Start offset",
+"헤더 없음 (TLV 파라미터만)": "No header (TLV parameters only)",
+"hex 문자열 입력 (공백·줄바꿈·0x·콤마 허용)\nCtrl+Enter 로 분석": "Enter a hex string (spaces, line breaks, 0x and commas allowed)\nCtrl+Enter to analyze",
+"분석하기": "Analyze",
+"지우기": "Clear",
+"예시 메시지": "Example message",
+"저장 관리": "Saved inputs",
+"개": " items",
+"별칭 (예: 채널 설정 실패 케이스)": "Alias (e.g. channel setup failure case)",
+"별칭": "Alias",
+"새로 저장": "Save as new",
+"덮어쓰기": "Overwrite",
+"저장된 입력 검색 (별칭·hex)": "Search saved inputs (alias / hex)",
+"저장 목록 검색": "Search saved list",
+"저장된 입력 목록": "Saved inputs list",
+"선택 삭제": "Delete selected",
+"전체 삭제": "Delete all",
+"선택하면 불러옵니다": "Select an item to load it",
+"이 환경에서는 브라우저 저장소를 쓸 수 없어, 저장한 내용이 새로고침하면 사라집니다. 아래 백업으로 내보내 두세요.": "Browser storage is unavailable in this environment, so saved items disappear on reload. Export them with the backup below.",
+"백업 (내보내기 / 가져오기)": "Backup (export / import)",
+"내보내기를 누르면 JSON이 여기에 표시됩니다. 다른 곳의 JSON을 붙여넣고 '가져오기'를 눌러 합칠 수도 있습니다.": "Press Export to show the JSON here. You can also paste JSON from elsewhere and press 'Import' to merge it.",
+"내보내기": "Export",
+"파일로 저장": "Save to file",
+"파일 열기": "Open file",
+"가져오기": "Import",
+"저장 내용은 이 브라우저(이 PC, 이 사용자 프로필)에만 보관됩니다. 다른 사람이나 다른 PC와 나누려면 내보내기 → 가져오기를 쓰세요.": "Saved items are kept only in this browser (this PC, this user profile). To share them with someone else or another PC, use Export → Import.",
+"스펙 설명": "Spec description",
+"언어": "Language"
+};
+const EN_HTML = {"manHint": "Use this when bytes are shifted or the header is broken and auto-detect fails. <b>Start offset</b> skips unneeded leading bytes; choosing a <b>Message</b> validates against that message instead of the header's message_type. <b>No header</b> treats the input as a list of TLV parameters and prepends a virtual header before parsing. Changing a value turns manual mode on automatically."};
+function T(s){ let e = false; try{ e = state.lang==='en'; }catch(_){} if(!e) return s; const v = EN[s]; return v===undefined ? s : v; }
+
 /* =========================================================================
    ETSI TS 103 197 V1.5.1 spec tables — three interfaces
    ========================================================================= */
@@ -711,7 +996,7 @@ function parseCountSpec(spec){
   if(spec==="1") return [1,1]; if(spec==="0..1") return [0,1];
   if(spec==="1..n") return [1,Infinity]; if(spec==="0..n") return [0,Infinity]; return [0,Infinity];
 }
-function countLabel(spec){ return {"1":"정확히 1개","0..1":"0 또는 1개","1..n":"1개 이상","0..n":"0개 이상"}[spec] || spec; }
+function countLabel(spec){ return {"1":T("정확히 1개"),"0..1":T("0 또는 1개"),"1..n":T("1개 이상"),"0..n":T("0개 이상")}[spec] || spec; }
 
 /* =========================================================================
    Parsing engine
@@ -720,7 +1005,7 @@ function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
   const params = []; let offset = start; let idx = 0;
   while(offset < end){
     if(offset + 4 > end){
-      warnings.push(prefix+'오프셋 '+offset+'에서 TLV 헤더(4바이트)를 채우기에 데이터가 부족합니다. 남은 '+(end-offset)+'바이트는 불완전한 파라미터로 처리합니다.');
+      warnings.push(prefix+T('오프셋 ')+offset+T('에서 TLV 헤더(4바이트)를 채우기에 데이터가 부족합니다. 남은 ')+(end-offset)+T('바이트는 불완전한 파라미터로 처리합니다.'));
       params.push({incomplete:true, offset, raw: bytes.slice(offset,end)});
       offset = end; break;
     }
@@ -729,7 +1014,7 @@ function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
     const valStart = offset+4; let valEnd = valStart+plen; let truncatedValue=false;
     if(valEnd > end){
       truncatedValue = true;
-      warnings.push(prefix+'오프셋 '+offset+'의 파라미터(type='+toHex4(ptype)+')는 length='+plen+'이지만 경계 내 값이 부족합니다. 값이 잘려 표시됩니다.');
+      warnings.push(prefix+T('오프셋 ')+offset+T('의 파라미터(type=')+toHex4(ptype)+T(')는 length=')+plen+T('이지만 경계 내 값이 부족합니다. 값이 잘려 표시됩니다.'));
       valEnd = end;
     }
     const value = bytes.slice(valStart, valEnd);
@@ -737,7 +1022,7 @@ function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
     let lenMismatch = false;
     if(def && typeof def.len === 'number' && !truncatedValue && plen !== def.len){
       lenMismatch = true;
-      warnings.push(prefix+toHex4(ptype)+' ('+def.name+')의 length가 '+plen+'이지만 스펙상 고정 길이는 '+def.len+'바이트입니다.');
+      warnings.push(prefix+toHex4(ptype)+' ('+def.name+T(')의 length가 ')+plen+T('이지만 스펙상 고정 길이는 ')+def.len+T('바이트입니다.'));
     }
     params.push({idx, offset, ptype, plen, value, truncatedValue, lenMismatch});
     offset = valStart + plen; idx++;
@@ -747,14 +1032,14 @@ function parseTLVSequence(bytes, start, end, warnings, prefix, paramDefs){
 
 function parseMessage(bytes, iface, opts){
   const warnings = [];
-  if(bytes.length < 5) throw new Error('바이트 수가 '+bytes.length+'개뿐입니다. 헤더(protocol_version+message_type+message_length)만도 최소 5바이트가 필요합니다.');
+  if(bytes.length < 5) throw new Error(T('바이트 수가 ')+bytes.length+T('개뿐입니다. 헤더(protocol_version+message_type+message_length)만도 최소 5바이트가 필요합니다.'));
   const protocol_version = bytes[0];
   const message_type = (bytes[1]<<8)|bytes[2];
   const message_length = (bytes[3]<<8)|bytes[4];
-  if(protocol_version !== iface.protocolVersion) warnings.push('protocol_version = 0x'+toHex2(protocol_version)+'. '+iface.label+' 기대값은 0x'+toHex2(iface.protocolVersion)+'입니다 (Table 2). 인터페이스 선택이 맞는지 확인하세요.');
+  if(protocol_version !== iface.protocolVersion) warnings.push('protocol_version = 0x'+toHex2(protocol_version)+'. '+iface.label+T(' 기대값은 0x')+toHex2(iface.protocolVersion)+T('입니다 (Table 2). 인터페이스 선택이 맞는지 확인하세요.'));
   const declaredEnd = 5 + message_length; const actualEnd = bytes.length;
-  if(declaredEnd > actualEnd) warnings.push('message_length='+message_length+'이지만 실제 남은 바이트는 '+(actualEnd-5)+'개뿐입니다. 메시지가 잘렸을 수 있습니다.');
-  else if(declaredEnd < actualEnd) warnings.push('message_length 이후 '+(actualEnd-declaredEnd)+'바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.');
+  if(declaredEnd > actualEnd) warnings.push('message_length='+message_length+T('이지만 실제 남은 바이트는 ')+(actualEnd-5)+T('개뿐입니다. 메시지가 잘렸을 수 있습니다.'));
+  else if(declaredEnd < actualEnd) warnings.push(T('message_length 이후 ')+(actualEnd-declaredEnd)+T('바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.'));
   const payloadEnd = Math.min(declaredEnd, actualEnd);
   const {params} = parseTLVSequence(bytes, 5, payloadEnd, warnings, '', iface.paramDefs);
   let trailing = null;
@@ -763,16 +1048,16 @@ function parseMessage(bytes, iface, opts){
     if(p.incomplete) continue;
     const def = iface.paramDefs[toHex4(p.ptype)];
     if(def && def.decode === 'ecmgroup'){
-      const sub = parseTLVSequence(p.value, 0, p.value.length, warnings, '  ↳ '+def.name+' 내부: ', iface.paramDefs);
+      const sub = parseTLVSequence(p.value, 0, p.value.length, warnings, '  ↳ '+def.name+T(' 내부: '), iface.paramDefs);
       p.nested = sub.params;
     }
   }
   let msgDefId = toHex4(message_type), msgDef = iface.msgDefs[msgDefId], forced = false;
   if(opts && opts.forceMsg && iface.msgDefs[opts.forceMsg]){
     forced = opts.forceMsg !== msgDefId;
-    if(forced) warnings.push('헤더의 message_type '+msgDefId+' 대신 수동 지정한 '+iface.msgDefs[opts.forceMsg].name+' ('+opts.forceMsg+') 스키마로 검증합니다.');
+    if(forced) warnings.push(T('헤더의 message_type ')+msgDefId+T(' 대신 수동 지정한 ')+iface.msgDefs[opts.forceMsg].name+' ('+opts.forceMsg+T(') 스키마로 검증합니다.'));
     msgDefId = opts.forceMsg; msgDef = iface.msgDefs[msgDefId];
-  } else if(!msgDef) warnings.push('message_type '+msgDefId+'은(는) '+iface.label+' 스키마(Table 3)에 없습니다. 아래 "수동 파싱"으로 인터페이스·메시지·시작 offset을 직접 지정해 보세요.');
+  } else if(!msgDef) warnings.push('message_type '+msgDefId+T('은(는) ')+iface.label+T(' 스키마(Table 3)에 없습니다. 아래 "수동 파싱"으로 인터페이스·메시지·시작 offset을 직접 지정해 보세요.'));
   return {protocol_version, message_type, message_length, params, trailing, warnings, totalBytes: bytes.length, payloadEnd, msgDef, msgDefId, forced};
 }
 
@@ -787,7 +1072,7 @@ function decodeValue(value, def, errorDefs){
     case 'sint_ms': { const s = signedFromBytes(value); return s!==null ? (s+' ms') : null; }
     case 'cp100ms': { if(num===null) return null; const ms=num*100; return num+' × 100ms = '+ms+'ms ('+(ms/1000).toFixed(1)+'s)'; }
     case 'tspktflag': { if(value.length<1) return null;
-      const m = {0:'0x00 section 포맷',1:'0x01 TS packet(188B) 포맷',2:'0x02 arbitrary length (IPDC/DVB-H)'};
+      const m = {0:T('0x00 section 포맷'),1:T('0x01 TS packet(188B) 포맷'),2:'0x02 arbitrary length (IPDC/DVB-H)'};
       return m[value[0]] || ('0x'+toHex2(value[0])+' (DVB reserved)'); }
     case 'datatype': { if(value.length<1) return null;
       const m = {0:'0x00 EMM',1:'0x01 private data',2:'0x02 DVB reserved (ECM)'};
@@ -802,7 +1087,7 @@ function decodeValue(value, def, errorDefs){
       const year=(value[0]<<8)|value[1],month=value[2],day=value[3],hour=value[4],minute=value[5],second=value[6],hund=value[7];
       return year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0')+' '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':'+String(second).padStart(2,'0')+'.'+String(hund).padStart(2,'0')+' (UTC)'; }
     case 'errorstatus': { if(num===null) return null; const label=(errorDefs||{})[num];
-      return '0x'+num.toString(16).padStart(4,'0').toUpperCase()+(label?(' — '+label):' — (에러 표에 없는 값)'); }
+      return '0x'+num.toString(16).padStart(4,'0').toUpperCase()+(label?(' — '+label):T(' — (에러 표에 없는 값)')); }
     default: return null;
   }
 }
@@ -835,7 +1120,7 @@ function treeLine(depth, isLast, ancestorsLast){
 
 function paramLineHtml(p, iface){
   const def = iface.paramDefs[toHex4(p.ptype)];
-  const name = def ? def.name : '(사전에 없음)';
+  const name = def ? def.name : T('(사전에 없음)');
   let s = '<span class="n-tag">T:'+toHex4(p.ptype)+'</span> <span class="n-key">(<span'+(def?dd('p',iface.key,def.name):'')+'>'+esc(name)+'</span>)</span> '
         + '<span class="n-type">L:'+p.plen+' bytes</span> <span class="n-type">V:</span>';
   if(def && def.decode === 'ecmgroup'){
@@ -850,8 +1135,8 @@ function paramLineHtml(p, iface){
       if(/[a-zA-Z0-9]/.test(a.replace(/\./g,''))) s += '  <span class="n-dim">ascii: '+esc(a)+'</span>';
     }
   }
-  if(p.truncatedValue) s += '  <span class="n-bad">⚠ 값 잘림</span>';
-  if(p.lenMismatch) s += '  <span class="n-bad">⚠ 길이 불일치(기대 '+def.len+'B)</span>';
+  if(p.truncatedValue) s += T('  <span class="n-bad">⚠ 값 잘림</span>');
+  if(p.lenMismatch) s += T('  <span class="n-bad">⚠ 길이 불일치(기대 ')+def.len+'B)</span>';
   return s;
 }
 
@@ -860,14 +1145,14 @@ function schemaHead(parsed, iface, sv){
   const n = bad.length + sv.extras.length;
   let sum = '';
   if(!state.schemaOpen){
-    if(!n) sum = '<span class="sch-sum ok">✓ 전체 정상 ('+sv.chips.length+'개 항목 충족)</span>';
+    if(!n) sum = T('<span class="sch-sum ok">✓ 전체 정상 (')+sv.chips.length+T('개 항목 충족)</span>');
     else {
-      const names = bad.map(c=>esc(c.name)+' (필요 '+esc(c.need)+' / 실제 '+c.got+')')
-        .concat(sv.extras.map(e=>esc((iface.paramDefs[e]||{}).name||e)+' (스키마에 없음)'));
-      sum = '<span class="sch-sum bad">⚠ '+n+'건 비정상 — '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'건':'')+'</span>';
+      const names = bad.map(c=>esc(c.name)+T(' (필요 ')+esc(c.need)+T(' / 실제 ')+c.got+')')
+        .concat(sv.extras.map(e=>esc((iface.paramDefs[e]||{}).name||e)+T(' (스키마에 없음)')));
+      sum = '<span class="sch-sum bad">⚠ '+n+T('건 비정상 — ')+names.slice(0,3).join(', ')+(names.length>3?T(' 외 ')+(names.length-3)+T('건'):'')+'</span>';
     }
   }
-  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+'">스키마 검증 — '
+  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+T('">스키마 검증 — ')
     + esc(parsed.msgDef.name)+' ('+(parsed.msgDefId||toHex4(parsed.message_type))+', '+esc(parsed.msgDef.dir)+')</button>'+sum+'</div>';
 }
 document.addEventListener('click', ev=>{
@@ -878,7 +1163,7 @@ document.addEventListener('click', ev=>{
 function renderTree(bytes, parsed, iface){
   if(parsed.xml) return renderXmlTree(bytes, parsed, iface);
   const lines = [];
-  const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
+  const msgName = parsed.msgDef ? parsed.msgDef.name : T('(사전에 없음)');
   const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
   const totalParams = parsed.params.filter(p=>!p.incomplete).length;
 
@@ -891,15 +1176,15 @@ function renderTree(bytes, parsed, iface){
   lines.push(treeLine(1,isLastHeader,[false]) + '<span class="n-key">header</span>');
   const headerFields = [
     ['protocol_version','1 byte', parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')'
-        + (parsed.protocol_version!==iface.protocolVersion ? '  <span class="n-bad">⚠ 기대값 0x'+toHex2(iface.protocolVersion)+'</span>' : '')],
-    ['message_type','2 bytes', toHex4(parsed.message_type)+'  <span class="n-tag"'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(parsed.forced?' <span class="n-bad">⚠ 수동 지정</span>':'')+(msgDir?' <span class="n-dim">· '+esc(msgDir)+'</span>':'')],
+        + (parsed.protocol_version!==iface.protocolVersion ? T('  <span class="n-bad">⚠ 기대값 0x')+toHex2(iface.protocolVersion)+'</span>' : '')],
+    ['message_type','2 bytes', toHex4(parsed.message_type)+'  <span class="n-tag"'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(parsed.forced?T(' <span class="n-bad">⚠ 수동 지정</span>'):'')+(msgDir?' <span class="n-dim">· '+esc(msgDir)+'</span>':'')],
     ['message_length','2 bytes', String(parsed.message_length)]
   ];
   headerFields.forEach((f,i)=>{
     lines.push(treeLine(2,i===headerFields.length-1,[isLastHeader,false]) + '<span class="n-key"><span'+dd('g','-',f[0])+'>'+f[0]+'</span></span> <span class="n-type">('+f[1]+')</span> = <span class="n-val">'+f[2]+'</span>');
   });
 
-  lines.push(treeLine(1,isLastParams,[false]) + '<span class="n-key">parameters</span> <span class="n-type">('+totalParams+'개)</span>');
+  lines.push(treeLine(1,isLastParams,[false]) + '<span class="n-key">parameters</span> <span class="n-type">('+totalParams+T('개)</span>'));
   parsed.params.forEach((p,i)=>{
     const last = i===parsed.params.length-1;
     if(p.incomplete){
@@ -927,13 +1212,13 @@ function renderTree(bytes, parsed, iface){
     const sv = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
     const {chips, extras} = sv;
     let out = '';
-    for(const c of chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+'</span> — 필요: '+c.need+' / 실제: '+c.got+'\n';
-    if(extras.length) out += '  <span class="bad">⚠ 스키마에 없는 파라미터:</span> '+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')')).join(', ')+'\n';
+    for(const c of chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+T('</span> — 필요: ')+c.need+T(' / 실제: ')+c.got+'\n';
+    if(extras.length) out += T('  <span class="bad">⚠ 스키마에 없는 파라미터:</span> ')+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||T('미등록'))+')')).join(', ')+'\n';
     schemaHtml = '<div class="schemabox'+(state.schemaOpen?'':' closed')+'">'+schemaHead(parsed, iface, sv)+(state.schemaOpen?'<pre>'+out+'</pre>':'')+'</div>';
   }
   $('treePane').innerHTML =
-    '<div class="panelabel">텍스트 트리</div>'
-    + '<div class="treewrap"><div class="head">TLV 트리 — '+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>'
+    T('<div class="panelabel">텍스트 트리</div>')
+    + T('<div class="treewrap"><div class="head">TLV 트리 — ')+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>'
     + schemaHtml;
 }
 
@@ -945,19 +1230,19 @@ function dashParamValueCell(p, iface){
   let detail = '';
   if(def && def.decode==='ecmgroup'){
     detail += '<div class="nested"><div class="nested-title">'+esc(def.name)+' (compoundTLV)</div>';
-    detail += '<table><thead><tr><th>Offset(내부)</th><th>필드</th><th>이름</th><th>Value</th></tr></thead><tbody>';
+    detail += T('<table><thead><tr><th>Offset(내부)</th><th>필드</th><th>이름</th><th>Value</th></tr></thead><tbody>');
     for(const sp of (p.nested||[])){
       if(sp.incomplete){
-        detail += '<tr><td>'+sp.offset+'</td><td>—</td><td>불완전한 데이터</td><td>'+esc(hexStr(sp.raw))+'</td></tr>';
+        detail += '<tr><td>'+sp.offset+T('</td><td>—</td><td>불완전한 데이터</td><td>')+esc(hexStr(sp.raw))+'</td></tr>';
         continue;
       }
       const sdef = iface.paramDefs[toHex4(sp.ptype)];
-      const sname = sdef ? sdef.name : '(사전에 없음)';
+      const sname = sdef ? sdef.name : T('(사전에 없음)');
       const sdecoded = sdef ? decodeValue(sp.value, sdef, iface.errorDefs) : null;
       const sh = hexOf(sp.value, 32);
       detail += '<tr><td>'+sp.offset+'</td><td>'+toHex4(sp.ptype)+' · len='+sp.plen+'</td><td><span'+(sdef?dd('p',iface.key,sdef.name):'')+'>'+esc(sname)+'</span></td><td><span class="valhex">'+(esc(sh.text)||'(empty)')+'</span>'
         + (sdecoded ? '<br><span class="decoded">'+esc(sdecoded)+'</span>' : '')
-        + (sp.lenMismatch ? '<br><span class="flagbad">⚠ 길이 불일치</span>' : '')
+        + (sp.lenMismatch ? T('<br><span class="flagbad">⚠ 길이 불일치</span>') : '')
         + '</td></tr>';
     }
     detail += '</tbody></table></div>';
@@ -969,56 +1254,56 @@ function dashParamValueCell(p, iface){
   if(decoded) detail += '<br><span class="decoded">'+esc(decoded)+'</span>';
   const numeric = ['bool','uint','uint_ms','uint_kbit','sint_ms'];
   if((!def || !numeric.includes(def.decode)) && p.value.length>0) detail += '<br><span class="name ascii">ascii: '+esc(asciiOf(p.value))+'</span>';
-  if(p.truncatedValue) detail += '<br><span class="flagbad">⚠ 값이 payload 경계에서 잘림</span>';
-  if(p.lenMismatch) detail += '<br><span class="flagbad">⚠ 스펙 고정 길이와 불일치 (len='+p.plen+', 기대='+def.len+')</span>';
+  if(p.truncatedValue) detail += T('<br><span class="flagbad">⚠ 값이 payload 경계에서 잘림</span>');
+  if(p.lenMismatch) detail += T('<br><span class="flagbad">⚠ 스펙 고정 길이와 불일치 (len=')+p.plen+T(', 기대=')+def.len+')</span>';
   return detail;
 }
 
 function renderDash(bytes, parsed, iface){
   if(parsed.xml) return renderXmlDash(bytes, parsed, iface);
-  const msgName = parsed.msgDef ? parsed.msgDef.name : '(사전에 없음)';
+  const msgName = parsed.msgDef ? parsed.msgDef.name : T('(사전에 없음)');
   const msgDir = parsed.msgDef ? parsed.msgDef.dir : '';
-  let html = '<div class="panelabel">대시보드</div>';
+  let html = T('<div class="panelabel">대시보드</div>');
   html += '<div class="cards">'
-    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+parsed.protocol_version+'</div><div class="sub">0x'+toHex2(parsed.protocol_version)+' · 기대값 0x'+toHex2(iface.protocolVersion)+'</div></div>'
-    + '<div class="card type"><div class="label"><span'+dd('g','-','message_type')+'>message_type</span></div><div class="value">'+toHex4(parsed.message_type)+'</div><div class="sub"><span'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(msgDir?(' · '+esc(msgDir)):'')+(parsed.forced?' · <b style="color:var(--red)">수동 지정</b>':'')+'</div></div>'
+    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+parsed.protocol_version+'</div><div class="sub">0x'+toHex2(parsed.protocol_version)+T(' · 기대값 0x')+toHex2(iface.protocolVersion)+'</div></div>'
+    + '<div class="card type"><div class="label"><span'+dd('g','-','message_type')+'>message_type</span></div><div class="value">'+toHex4(parsed.message_type)+'</div><div class="sub"><span'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(msgDir?(' · '+esc(msgDir)):'')+(parsed.forced?T(' · <b style="color:var(--red)">수동 지정</b>'):'')+'</div></div>'
     + '<div class="card len"><div class="label"><span'+dd('g','-','message_length')+'>message_length</span></div><div class="value">'+parsed.message_length+'</div><div class="sub">payload bytes</div></div>'
-    + '<div class="card"><div class="label">전체 바이트</div><div class="value">'+parsed.totalBytes+'</div><div class="sub">파라미터 '+parsed.params.filter(p=>!p.incomplete).length+'개</div></div>'
+    + T('<div class="card"><div class="label">전체 바이트</div><div class="value">')+parsed.totalBytes+T('</div><div class="sub">파라미터 ')+parsed.params.filter(p=>!p.incomplete).length+T('개</div></div>')
     + '</div>';
 
-  html += '<div class="section"><div class="section-title">바이트 맵</div><div class="legend">'
+  html += T('<div class="section"><div class="section-title">바이트 맵</div><div class="legend">')
     + '<span><span class="sw" style="background:var(--b-ver)"></span>protocol_version</span>'
     + '<span><span class="sw" style="background:var(--b-type)"></span>message_type</span>'
     + '<span><span class="sw" style="background:var(--b-len)"></span>message_length</span>'
-    + '<span><span class="sw" style="background:var(--b-p0)"></span>파라미터(짝수)</span>'
-    + '<span><span class="sw" style="background:var(--b-p1)"></span>파라미터(홀수)</span>'
-    + '<span><span class="sw" style="background:var(--b-head)"></span>TLV 헤더</span>'
-    + '<span><span class="sw" style="border:1px dashed var(--red)"></span>trailing/불완전</span>'
+    + T('<span><span class="sw" style="background:var(--b-p0)"></span>파라미터(짝수)</span>')
+    + T('<span><span class="sw" style="background:var(--b-p1)"></span>파라미터(홀수)</span>')
+    + T('<span><span class="sw" style="background:var(--b-head)"></span>TLV 헤더</span>')
+    + T('<span><span class="sw" style="border:1px dashed var(--red)"></span>trailing/불완전</span>')
     + '</div><div class="bytemap"><div class="bmrow" id="bmrow"></div></div></div>';
 
   if(parsed.msgDef){
     const sv = validateSchema(parsed.msgDef.schema, parsed.params, iface.paramDefs);
     const {chips, extras} = sv;
     html += '<div class="section"><div class="section-title">'+schemaHead(parsed, iface, sv)+'</div><div class="schema"'+(state.schemaOpen?'':' hidden')+'>';
-    for(const c of chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+' <span class="cnt">필요: '+c.need+' · 실제: '+c.got+'</span></span>';
+    for(const c of chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+T(' <span class="cnt">필요: ')+c.need+T(' · 실제: ')+c.got+'</span></span>';
     html += '</div>';
-    if(extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+'>스키마에 없는 추가 파라미터: '+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||'미등록')+')')).join(', ')+'</div>';
+    if(extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+T('>스키마에 없는 추가 파라미터: ')+extras.map(e=>esc(e+' ('+((iface.paramDefs[e]||{}).name||T('미등록'))+')')).join(', ')+'</div>';
     html += '</div>';
   }
 
-  html += '<div class="section"><div class="section-title">파싱 결과 (TLV)</div><div class="tablewrap"><table><thead><tr><th>Offset</th><th>필드</th><th>이름</th><th>Value / 상세</th></tr></thead><tbody>';
+  html += T('<div class="section"><div class="section-title">파싱 결과 (TLV)</div><div class="tablewrap"><table><thead><tr><th>Offset</th><th>필드</th><th>이름</th><th>Value / 상세</th></tr></thead><tbody>');
   html += '<tr class="headerrow" data-seg="hdr"><td>0</td><td><span class="tag ver">ver</span></td><td><span'+dd('g','-','protocol_version')+'>protocol_version</span></td><td>'+parsed.protocol_version+' (0x'+toHex2(parsed.protocol_version)+')</td></tr>';
   html += '<tr class="headerrow" data-seg="hdr"><td>1</td><td><span class="tag type">type</span></td><td><span'+dd('g','-','message_type')+'>message_type</span></td><td>'+toHex4(parsed.message_type)+' <span class="name"><span'+(parsed.msgDef?dd('m',iface.key,msgName):'')+'>'+esc(msgName)+'</span>'+(msgDir?(' · '+esc(msgDir)):'')+'</span></td></tr>';
   html += '<tr class="headerrow" data-seg="hdr"><td>3</td><td><span class="tag len">len</span></td><td><span'+dd('g','-','message_length')+'>message_length</span></td><td>'+parsed.message_length+' bytes</td></tr>';
   for(const p of parsed.params){
     if(p.incomplete){
-      html += '<tr class="trailrow"><td>'+p.offset+'</td><td>—</td><td>불완전한 데이터</td><td><span class="valhex">'+esc(hexStr(p.raw))+'</span></td></tr>';
+      html += '<tr class="trailrow"><td>'+p.offset+T('</td><td>—</td><td>불완전한 데이터</td><td><span class="valhex">')+esc(hexStr(p.raw))+'</span></td></tr>';
       continue;
     }
     const cls = p.idx % 2 === 0 ? 'p0' : 'p1';
     const def = iface.paramDefs[toHex4(p.ptype)];
     html += '<tr class="paramrow '+cls+'" data-seg="param-'+p.idx+'"><td>'+p.offset+'</td><td><span class="tag '+cls+'">TLV #'+p.idx+'</span></td><td>'+toHex4(p.ptype)+' · len='+p.plen
-      + '<span class="name"><span'+(def?dd('p',iface.key,def.name):'')+'>'+esc(def?def.name:'(사전에 없음)')+'</span>'+(def?(' · '+esc(def.type)):'')+'</span></td><td>'+dashParamValueCell(p, iface)+'</td></tr>';
+      + '<span class="name"><span'+(def?dd('p',iface.key,def.name):'')+'>'+esc(def?def.name:T('(사전에 없음)'))+'</span>'+(def?(' · '+esc(specKT(def.type))):'')+'</span></td><td>'+dashParamValueCell(p, iface)+'</td></tr>';
   }
   if(parsed.trailing && parsed.trailing.length>0){
     const hx = hexOf(parsed.trailing, 48);
@@ -1082,13 +1367,13 @@ function xmlLookup(map, name){
 function xmlTypeError(type, v){
   const s = v.trim(), int = /^\d+$/.test(s);
   switch(type){
-    case 'xs:unsignedByte': return int && +s<=255 ? null : '0–255 정수여야 합니다';
-    case 'xs:unsignedShort': return int && +s<=65535 ? null : '0–65535 정수여야 합니다';
-    case 'xs:unsignedInt': return int && +s<=4294967295 ? null : '0–4294967295 정수여야 합니다';
-    case 'xs:boolean': return /^(true|false|1|0)$/.test(s) ? null : 'true/false(또는 1/0)여야 합니다';
-    case 'xs:hexBinary': return /^([0-9a-fA-F]{2})*$/.test(s.replace(/\s+/g,'')) ? null : '짝수 자리의 hex 문자열이어야 합니다';
-    case 'xs:dateTime': return /^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/.test(s) ? null : 'xs:dateTime(YYYY-MM-DDThh:mm:ss[Z]) 형식이 아닙니다';
-    case 'xs:string': return v.length<=65535 ? null : '65535자를 넘습니다';
+    case 'xs:unsignedByte': return int && +s<=255 ? null : T('0–255 정수여야 합니다');
+    case 'xs:unsignedShort': return int && +s<=65535 ? null : T('0–65535 정수여야 합니다');
+    case 'xs:unsignedInt': return int && +s<=4294967295 ? null : T('0–4294967295 정수여야 합니다');
+    case 'xs:boolean': return /^(true|false|1|0)$/.test(s) ? null : T('true/false(또는 1/0)여야 합니다');
+    case 'xs:hexBinary': return /^([0-9a-fA-F]{2})*$/.test(s.replace(/\s+/g,'')) ? null : T('짝수 자리의 hex 문자열이어야 합니다');
+    case 'xs:dateTime': return /^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/.test(s) ? null : T('xs:dateTime(YYYY-MM-DDThh:mm:ss[Z]) 형식이 아닙니다');
+    case 'xs:string': return v.length<=65535 ? null : T('65535자를 넘습니다');
   }
   return null;
 }
@@ -1099,14 +1384,14 @@ function xmlDescribe(def, v){
     case 'bool': return /^(true|1)$/.test(s) ? 'TRUE' : (/^(false|0)$/.test(s) ? 'FALSE' : null);
     case 'uint': return n!==null ? '0x'+n.toString(16).toUpperCase() : null;
     case 'ms': return n!==null ? n+' ms' : null;
-    case 'msgid': return n!==null ? (n<=32767 ? 'EIS 발신 범위(0–32767)' : 'ACG 발신 범위(32768–65535)') : null;
+    case 'msgid': return n!==null ? (n<=32767 ? T('EIS 발신 범위(0–32767)') : T('ACG 발신 범위(32768–65535)')) : null;
     case 'supercasid': if(n===null || n>4294967295) return null;
       return 'CA_system_id=0x'+(n>>>16).toString(16).padStart(4,'0').toUpperCase()+', CA_subsystem_id=0x'+(n&0xFFFF).toString(16).padStart(4,'0').toUpperCase();
     case 'errorstatus': { if(n===null) return null;
-      const lab = ACG_ERROR_DEFS[n] || (n>=0x8000&&n<=0xFFFF ? 'EIS/CAS specific / User defined' : (n>=0x000C&&n<=0x6FFF)||(n>=0x7002&&n<=0x7FFF) ? 'Reserved' : '(에러 표에 없는 값)');
+      const lab = ACG_ERROR_DEFS[n] || (n>=0x8000&&n<=0xFFFF ? 'EIS/CAS specific / User defined' : (n>=0x000C&&n<=0x6FFF)||(n>=0x7002&&n<=0x7FFF) ? 'Reserved' : T('(에러 표에 없는 값)'));
       return '0x'+n.toString(16).padStart(4,'0').toUpperCase()+' — '+lab; }
     case 'actag': { if(n===null) return null;
-      return '0x'+n.toString(16).padStart(4,'0').toUpperCase()+' — '+(ACG_TAGS[n] || '사용자 정의/미등록 tag'); }
+      return '0x'+n.toString(16).padStart(4,'0').toUpperCase()+' — '+(ACG_TAGS[n] || T('사용자 정의/미등록 tag')); }
     case 'hexbin': { const h = s.replace(/\s+/g,''); return /^([0-9a-fA-F]{2})*$/.test(h) ? (h.length/2)+' bytes' : null; }
   }
   return null;
@@ -1124,8 +1409,8 @@ function xmlNode(el, iface, depth){
     const pdef = k ? iface.paramDefs[k] : null;
     const at = {name:a.name, key:k, pdef, value:a.value, issues:[], decoded:null};
     const allowed = want && want.attrs.some(x=>x[0]===k);
-    if(want && !allowed && !want.open) at.issues.push('이 요소의 스펙에 없는 attribute입니다');
-    if(pdef){ const te = xmlTypeError(pdef.type, a.value); if(te) at.issues.push(pdef.type+': '+te); at.decoded = xmlDescribe(pdef, a.value); }
+    if(want && !allowed && !want.open) at.issues.push(T('이 요소의 스펙에 없는 attribute입니다'));
+    if(pdef){ const te = xmlTypeError(pdef.type, a.value); if(te) at.issues.push(specKT(pdef.type)+': '+te); at.decoded = xmlDescribe(pdef, a.value); }
     if(k) seenAttr[k] = (seenAttr[k]||0)+1;
     node.attrs.push(at);
   }
@@ -1133,7 +1418,7 @@ function xmlNode(el, iface, depth){
     for(const [an, spec] of want.attrs){
       const [min,max] = parseCountSpec(spec), got = seenAttr[an]||0;
       node.chips.push({ok: got>=min && got<=max, name:an, text: node.name+'@'+an, need: countLabel(spec), got});
-      if(got<min) node.issues.push('필수 attribute '+an+'이(가) 없습니다');
+      if(got<min) node.issues.push(T('필수 attribute ')+an+T('이(가) 없습니다'));
     }
   }
   const cnt = {};
@@ -1141,14 +1426,14 @@ function xmlNode(el, iface, depth){
     const cn = xmlNode(c, iface, depth+1);
     node.children.push(cn);
     if(cn.key) cnt[cn.key] = (cnt[cn.key]||0)+1;
-    if(want && !want.open && !want.children.some(x=>x[0]===cn.key)) cn.issues.push('<'+node.name+'>의 스펙에 없는 자식 요소입니다');
+    if(want && !want.open && !want.children.some(x=>x[0]===cn.key)) cn.issues.push('<'+node.name+T('>의 스펙에 없는 자식 요소입니다'));
   }
   if(want && !want.open){
     for(const [cn, spec] of want.children){
       const [min,max] = parseCountSpec(spec), got = cnt[cn]||0;
       node.chips.push({ok: got>=min && got<=max, name:cn, text: node.name+'/'+cn, need: countLabel(spec), got});
-      if(got<min) node.issues.push('필수 자식 요소 <'+cn+'>이(가) 없습니다');
-      else if(got>max) node.issues.push('<'+cn+'> 요소가 '+got+'개로 너무 많습니다(최대 '+max+')');
+      if(got<min) node.issues.push(T('필수 자식 요소 <')+cn+T('>이(가) 없습니다'));
+      else if(got>max) node.issues.push('<'+cn+T('> 요소가 ')+got+T('개로 너무 많습니다(최대 ')+max+')');
     }
   }
   if(!kids.length){
@@ -1159,35 +1444,35 @@ function xmlNode(el, iface, depth){
       if(te) node.issues.push(p.type+': '+te);
       node.decoded = xmlDescribe(p, node.text);
     } else if(p && p.kind==='element' && !/^\s*$/.test(node.text)) node.decoded = null;
-    if(p && /^(error_status|ACG_access_criteria)$/.test(node.name) && /^\s*$/.test(node.text)) node.issues.push('값이 비어 있습니다');
+    if(p && /^(error_status|ACG_access_criteria)$/.test(node.name) && /^\s*$/.test(node.text)) node.issues.push(T('값이 비어 있습니다'));
   }
   return node;
 }
 function xmlAll(node, out){ out = out||[]; out.push(node); node.children.forEach(c=>xmlAll(c,out)); return out; }
 function parseXmlMessage(bytes, iface, opts){
   const warnings = [], notes = [];
-  if(bytes.length < 5) throw new Error('바이트 수가 '+bytes.length+'개뿐입니다. XML 메시지는 message_length(4바이트) 뒤에 XML이 와야 합니다.');
+  if(bytes.length < 5) throw new Error(T('바이트 수가 ')+bytes.length+T('개뿐입니다. XML 메시지는 message_length(4바이트) 뒤에 XML이 와야 합니다.'));
   const declared = ((bytes[0]*256+bytes[1])*256+bytes[2])*256+bytes[3];
   const total = bytes.length;
   let mode = 'incl', end = total;
   if(declared === total) mode = 'incl';
-  else if(declared+4 === total){ mode = 'excl'; notes.push('message_length='+declared+'는 length 필드(4B)를 제외한 XML 길이입니다. 스펙(4.4.2)은 length 필드를 포함한 총합('+total+')이므로, 상대 구현이 스펙 문구와 다르게 센 것일 수 있습니다.'); }
-  else if(declared > total){ mode = 'bad'; warnings.push('message_length='+declared+'이지만 실제 입력은 '+total+'바이트뿐입니다. 메시지가 잘렸을 수 있습니다.'); }
-  else if(declared >= 5){ mode = 'bad'; end = declared; warnings.push('message_length='+declared+' 이후 '+(total-declared)+'바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.'); }
-  else { mode = 'bad'; warnings.push('message_length='+declared+'가 너무 작습니다(최소 5). 입력이 XML 메시지의 시작이 아닐 수 있습니다.'); }
+  else if(declared+4 === total){ mode = 'excl'; notes.push('message_length='+declared+T('는 length 필드(4B)를 제외한 XML 길이입니다. 스펙(4.4.2)은 length 필드를 포함한 총합(')+total+T(')이므로, 상대 구현이 스펙 문구와 다르게 센 것일 수 있습니다.')); }
+  else if(declared > total){ mode = 'bad'; warnings.push('message_length='+declared+T('이지만 실제 입력은 ')+total+T('바이트뿐입니다. 메시지가 잘렸을 수 있습니다.')); }
+  else if(declared >= 5){ mode = 'bad'; end = declared; warnings.push('message_length='+declared+T(' 이후 ')+(total-declared)+T('바이트가 더 있습니다. 다음 메시지가 이어붙었거나 여분 데이터일 수 있습니다.')); }
+  else { mode = 'bad'; warnings.push('message_length='+declared+T('가 너무 작습니다(최소 5). 입력이 XML 메시지의 시작이 아닐 수 있습니다.')); }
   const trailing = end < total ? bytes.slice(end) : null;
   const xb = Uint8Array.from(bytes.slice(4, end));
   let text;
   try{ text = new TextDecoder('utf-8', {fatal:true}).decode(xb); }
-  catch(e){ text = new TextDecoder('utf-8').decode(xb); warnings.push('XML payload가 유효한 UTF-8이 아닙니다(스펙은 UTF-8 필수). 깨진 문자는 �로 표시됩니다.'); }
-  if(text.charCodeAt(0)===0xFEFF){ text = text.slice(1); notes.push('XML 앞에 UTF-8 BOM이 있습니다.'); }
+  catch(e){ text = new TextDecoder('utf-8').decode(xb); warnings.push(T('XML payload가 유효한 UTF-8이 아닙니다(스펙은 UTF-8 필수). 깨진 문자는 �로 표시됩니다.')); }
+  if(text.charCodeAt(0)===0xFEFF){ text = text.slice(1); notes.push(T('XML 앞에 UTF-8 BOM이 있습니다.')); }
   const base = {xml:true, protocol_version:null, message_type:null, message_length:declared, lengthMode:mode, params:[], trailing, warnings, notes,
     totalBytes:total, payloadEnd:end, msgDef:null, msgDefId:'', forced:false, xmlText:text, xmlEnd:end, root:null, header:null, messages:[], side:null, chips:[], extras:[]};
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   const perr = doc.getElementsByTagName('parsererror')[0];
   if(perr || !doc.documentElement){
-    const m = perr ? perr.textContent.replace(/\s+/g,' ').trim().slice(0,200) : 'root element가 없습니다';
-    warnings.push('XML 파싱 오류: '+m);
+    const m = perr ? perr.textContent.replace(/\s+/g,' ').trim().slice(0,200) : T('root element가 없습니다');
+    warnings.push(T('XML 파싱 오류: ')+m);
     return base;
   }
   const root = xmlNode(doc.documentElement, iface, 0);
@@ -1197,33 +1482,33 @@ function parseXmlMessage(bytes, iface, opts){
     header = root.children.find(c=>c.name==='msg_header') || null;
     container = root.children.find(c=>c.name==='EIS_message' || c.name==='ACG_message') || null;
     const rc = [['msg_header', header?1:0, '1'], ['EIS_message / ACG_message', container?1:0, '1']];
-    for(const [nm,got] of rc.map(x=>[x[0],x[1]])) root.chips.push({ok: got===1, name:nm, text:'EIS_ACG_message/'+nm, need:'정확히 1개', got});
-    if(!header) root.issues.push('필수 자식 요소 <msg_header>가 없습니다');
-    if(!container) root.issues.push('<EIS_message> 또는 <ACG_message>가 없습니다');
-    for(const c of root.children) if(c!==header && c!==container && !c.issues.length) c.issues.push('<EIS_ACG_message>의 스펙에 없는 자식 요소입니다');
+    for(const [nm,got] of rc.map(x=>[x[0],x[1]])) root.chips.push({ok: got===1, name:nm, text:'EIS_ACG_message/'+nm, need:T('정확히 1개'), got});
+    if(!header) root.issues.push(T('필수 자식 요소 <msg_header>가 없습니다'));
+    if(!container) root.issues.push(T('<EIS_message> 또는 <ACG_message>가 없습니다'));
+    for(const c of root.children) if(c!==header && c!==container && !c.issues.length) c.issues.push(T('<EIS_ACG_message>의 스펙에 없는 자식 요소입니다'));
     if(container){ base.side = container.name==='EIS_message' ? 'EIS' : 'ACG'; msgNodes = container.children.filter(c=>c.isMsg);
       const ok = base.side==='EIS' ? EIS_MSG_OK : ACG_MSG_OK;
-      for(const m of msgNodes) if(!ok.includes(m.key)) m.issues.push('<'+container.name+'> 안에는 스펙상 올 수 없는 메시지입니다 (허용: '+ok.join(', ')+')');
-      for(const c of container.children) if(!c.isMsg && !c.issues.length) c.issues.push('알 수 없는 메시지 요소입니다');
-      if(!msgNodes.length) container.issues.push('메시지 요소가 없습니다');
+      for(const m of msgNodes) if(!ok.includes(m.key)) m.issues.push('<'+container.name+T('> 안에는 스펙상 올 수 없는 메시지입니다 (허용: ')+ok.join(', ')+')');
+      for(const c of container.children) if(!c.isMsg && !c.issues.length) c.issues.push(T('알 수 없는 메시지 요소입니다'));
+      if(!msgNodes.length) container.issues.push(T('메시지 요소가 없습니다'));
     }
   } else if(root.isMsg){
-    msgNodes = [root]; notes.push('<EIS_ACG_message> 래퍼 없이 메시지 요소 하나만 있습니다. 해당 메시지로 검증했습니다.');
+    msgNodes = [root]; notes.push(T('<EIS_ACG_message> 래퍼 없이 메시지 요소 하나만 있습니다. 해당 메시지로 검증했습니다.'));
   } else {
-    warnings.push('root 요소가 <EIS_ACG_message>가 아니라 <'+root.name+'>입니다.');
-    root.issues.push('root 요소는 EIS_ACG_message여야 합니다');
+    warnings.push(T('root 요소가 <EIS_ACG_message>가 아니라 <')+root.name+T('>입니다.'));
+    root.issues.push(T('root 요소는 EIS_ACG_message여야 합니다'));
   }
   if(header){
     base.header = header;
     const pv = header.attrs.find(a=>a.key==='protocol_version');
     if(pv && /^\d+$/.test(pv.value.trim())){ base.protocol_version = +pv.value.trim();
-      if(base.protocol_version !== iface.protocolVersion) warnings.push('protocol_version = '+pv.value.trim()+'. 기대값은 '+iface.protocolVersion+'(0x04)입니다 (Table 2).'); }
+      if(base.protocol_version !== iface.protocolVersion) warnings.push('protocol_version = '+pv.value.trim()+T('. 기대값은 ')+iface.protocolVersion+T('(0x04)입니다 (Table 2).')); }
   }
   base.messages = msgNodes;
   let first = msgNodes[0] || null;
   if(opts && opts.forceMsg && iface.msgDefs[opts.forceMsg]){
     base.msgDef = iface.msgDefs[opts.forceMsg]; base.msgDefId = opts.forceMsg;
-    if(first && first.key !== opts.forceMsg){ base.forced = true; warnings.push('XML의 메시지 요소 <'+first.name+'> 대신 수동 지정한 '+opts.forceMsg+' 스키마로 검증합니다.'); }
+    if(first && first.key !== opts.forceMsg){ base.forced = true; warnings.push(T('XML의 메시지 요소 <')+first.name+T('> 대신 수동 지정한 ')+opts.forceMsg+T(' 스키마로 검증합니다.')); }
     if(first && first.key !== opts.forceMsg){
       const alt = ACG_ELEMS[opts.forceMsg]; const cnt = {}, ac = {};
       first.attrs.forEach(a=>{ if(a.key) ac[a.key]=(ac[a.key]||0)+1; }); first.children.forEach(c=>{ if(c.key) cnt[c.key]=(cnt[c.key]||0)+1; });
@@ -1233,7 +1518,7 @@ function parseXmlMessage(bytes, iface, opts){
   } else if(first){
     base.msgDef = iface.msgDefs[first.key]; base.msgDefId = first.key;
   } else if(root.name==='EIS_ACG_message'){
-    warnings.push('메시지 요소를 찾지 못했습니다. 아래 "수동 파싱"에서 메시지를 직접 지정해 보세요.');
+    warnings.push(T('메시지 요소를 찾지 못했습니다. 아래 "수동 파싱"에서 메시지를 직접 지정해 보세요.'));
   }
   // schema chips: header + root + messages (+ nested access_criteria_structure)
   const chips = [], extras = [];
@@ -1252,7 +1537,7 @@ function parseXmlMessage(bytes, iface, opts){
   let nIssue = 0;
   xmlAll(root).forEach(n=>{ n.attrs.forEach(a=>{ if(a.issues.length){ nIssue++; if(nIssue<=8) warnings.push('<'+n.name+' '+a.name+'>: '+a.issues.join('; ')); } });
     n.issues.forEach(i=>{ nIssue++; if(nIssue<=8) warnings.push('<'+n.name+'>: '+i); }); });
-  if(nIssue>8) warnings.push('… 그 밖에 '+(nIssue-8)+'건의 항목 문제가 더 있습니다(트리에서 ⚠로 표시).');
+  if(nIssue>8) warnings.push(T('… 그 밖에 ')+(nIssue-8)+T('건의 항목 문제가 더 있습니다(트리에서 ⚠로 표시).'));
   return base;
 }
 function xmlPretty(n, ind){
@@ -1266,23 +1551,23 @@ function xmlPretty(n, ind){
 }
 function xmlLenText(p){
   const L = p.message_length;
-  if(p.lengthMode==='incl') return L+' (length 필드 4B 포함, 스펙 4.4.2와 일치 ✓)';
-  if(p.lengthMode==='excl') return L+' (length 필드 제외 — 스펙 문구와 다름)';
-  return L+' (실제 '+p.totalBytes+' bytes와 불일치)';
+  if(p.lengthMode==='incl') return L+T(' (length 필드 4B 포함, 스펙 4.4.2와 일치 ✓)');
+  if(p.lengthMode==='excl') return L+T(' (length 필드 제외 — 스펙 문구와 다름)');
+  return L+T(' (실제 ')+p.totalBytes+T(' bytes와 불일치)');
 }
 function renderXmlTree(bytes, parsed, iface){
   const lines = [];
   lines.push('<span class="n-key">xml_message</span> <span class="n-type">['+esc(iface.label)+'] '+(parsed.virtualLen?bytes.length-4:bytes.length)+' bytes total, XML '+(parsed.xmlEnd-4)+' bytes</span>');
   const hasTrail = parsed.trailing && parsed.trailing.length>0;
   lines.push(treeLine(1,false,[false]) + '<span class="n-key"><span'+dd('g','-','message_length')+'>message_length</span></span> <span class="n-type">(4 bytes)</span> = '
-    + (parsed.virtualLen ? '<span class="n-dim">없음 — XML만 입력되어 length 검증 생략</span>' : '<span class="n-val">'+esc(xmlLenText(parsed))+'</span>'+(parsed.lengthMode==='bad' ? ' <span class="n-bad">⚠</span>' : '')));
+    + (parsed.virtualLen ? T('<span class="n-dim">없음 — XML만 입력되어 length 검증 생략</span>') : '<span class="n-val">'+esc(xmlLenText(parsed))+'</span>'+(parsed.lengthMode==='bad' ? ' <span class="n-bad">⚠</span>' : '')));
   lines.push(treeLine(1,!hasTrail,[false]) + '<span class="n-key">message_data</span> <span class="n-type">(UTF-8 XML, '+(parsed.xmlEnd-4)+' bytes)</span>');
   const bodyLast = !hasTrail;
   const emit = (n, depth, isLast, anc)=>{
     const kind = n.isMsg ? 'm' : 'p';
     const nm = n.isMsg ? n.name : (n.pdef ? n.pdef.name : n.name);
     let head = '<span class="n-tag"'+(n.isMsg ? dd('m',iface.key,n.key) : (n.pdef ? dd('p',iface.key,n.pdef.name) : ''))+'>&lt;'+esc(n.name)+'&gt;</span>';
-    if(!n.elem && !n.pdef && !/^(EIS_ACG_message|EIS_message|ACG_message)$/.test(n.name)) head += ' <span class="n-bad">⚠ 사전에 없음</span>';
+    if(!n.elem && !n.pdef && !/^(EIS_ACG_message|EIS_message|ACG_message)$/.test(n.name)) head += T(' <span class="n-bad">⚠ 사전에 없음</span>');
     if(n.isMsg && parsed.msgDef) head += ' <span class="n-dim">· '+esc(iface.msgDefs[n.key].dir)+'</span>';
     lines.push(treeLine(depth,isLast,anc)+head);
     const items = [];
@@ -1304,64 +1589,64 @@ function renderXmlTree(bytes, parsed, iface){
     n.children.forEach((c,i)=>emit(c, depth+1, items.length+i===total-1, anc.concat([isLast])));
   };
   if(parsed.root) emit(parsed.root, 2, true, [bodyLast]);
-  else lines.push(treeLine(2,true,[bodyLast])+'<span class="n-bad">⚠ XML을 해석하지 못했습니다</span> <span class="n-hex">'+esc(parsed.xmlText.slice(0,200))+'</span>');
+  else lines.push(treeLine(2,true,[bodyLast])+T('<span class="n-bad">⚠ XML을 해석하지 못했습니다</span> <span class="n-hex">')+esc(parsed.xmlText.slice(0,200))+'</span>');
   if(hasTrail) lines.push(treeLine(1,true,[false]) + '<span class="n-bad">trailing bytes</span> <span class="n-hex">'+esc(hexStr(parsed.trailing,48))+'</span>');
   let schemaHtml = '';
   if(parsed.msgDef){
     const sv = {chips: parsed.chips, extras: parsed.extras};
     let out = '';
-    for(const c of sv.chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+'</span> — 필요: '+c.need+' / 실제: '+c.got+'\n';
-    if(sv.extras.length) out += '  <span class="bad">⚠ 스키마에 없는 항목:</span> '+sv.extras.map(esc).join(', ')+'\n';
+    for(const c of sv.chips) out += '  '+(c.ok?'<span class="ok">✓</span>':'<span class="bad">⚠</span>')+' <span'+dd('p',iface.key,c.name)+'>'+esc(c.text)+T('</span> — 필요: ')+c.need+T(' / 실제: ')+c.got+'\n';
+    if(sv.extras.length) out += T('  <span class="bad">⚠ 스키마에 없는 항목:</span> ')+sv.extras.map(esc).join(', ')+'\n';
     schemaHtml = '<div class="schemabox'+(state.schemaOpen?'':' closed')+'">'+xmlSchemaHead(parsed, iface, sv)+(state.schemaOpen?'<pre>'+out+'</pre>':'')+'</div>';
   }
-  $('treePane').innerHTML = '<div class="panelabel">텍스트 트리</div>'
-    + '<div class="treewrap"><div class="head">XML 트리 — '+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>' + schemaHtml;
+  $('treePane').innerHTML = T('<div class="panelabel">텍스트 트리</div>')
+    + T('<div class="treewrap"><div class="head">XML 트리 — ')+esc(iface.label)+'</div><pre id="tree">'+lines.join('\n')+'</pre></div>' + schemaHtml;
 }
 function xmlSchemaHead(parsed, iface, sv){
   const bad = sv.chips.filter(c=>!c.ok), n = bad.length + sv.extras.length;
   let sum = '';
   if(!state.schemaOpen){
-    if(!n) sum = '<span class="sch-sum ok">✓ 전체 정상 ('+sv.chips.length+'개 항목 충족)</span>';
+    if(!n) sum = T('<span class="sch-sum ok">✓ 전체 정상 (')+sv.chips.length+T('개 항목 충족)</span>');
     else{
-      const names = bad.map(c=>esc(c.text)+' (필요 '+esc(c.need)+' / 실제 '+c.got+')').concat(sv.extras.map(e=>esc(e)+' (스키마에 없음)'));
-      sum = '<span class="sch-sum bad">⚠ '+n+'건 비정상 — '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'건':'')+'</span>';
+      const names = bad.map(c=>esc(c.text)+T(' (필요 ')+esc(c.need)+T(' / 실제 ')+c.got+')').concat(sv.extras.map(e=>esc(e)+T(' (스키마에 없음)')));
+      sum = '<span class="sch-sum bad">⚠ '+n+T('건 비정상 — ')+names.slice(0,3).join(', ')+(names.length>3?T(' 외 ')+(names.length-3)+T('건'):'')+'</span>';
     }
   }
-  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+'">스키마 검증 — '
+  return '<div class="sch-head"><button type="button" class="schematoggle" data-schema-toggle aria-expanded="'+state.schemaOpen+T('">스키마 검증 — ')
     + esc(parsed.msgDef.name)+' ('+esc(parsed.msgDef.dir)+')</button>'+sum+'</div>';
 }
 function renderXmlDash(bytes, parsed, iface){
   const md = parsed.msgDef, side = parsed.side;
-  let html = '<div class="panelabel">대시보드</div>';
+  let html = T('<div class="panelabel">대시보드</div>');
   html += '<div class="cards">'
-    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+(parsed.protocol_version===null?'—':parsed.protocol_version)+'</div><div class="sub">msg_header · 기대값 '+iface.protocolVersion+'</div></div>'
-    + '<div class="card type"><div class="label">message</div><div class="value">'+(md?esc(md.name):'—')+'</div><div class="sub">'+(md?esc(md.dir):'')+(side?(' · '+side+'_message'):'')+(parsed.forced?' · <b style="color:var(--red)">수동 지정</b>':'')+'</div></div>'
-    + '<div class="card len"><div class="label"><span'+dd('g','-','message_length')+'>message_length</span></div><div class="value">'+(parsed.virtualLen?'—':parsed.message_length)+'</div><div class="sub">'+(parsed.virtualLen?'length 없음(XML만)':parsed.lengthMode==='incl'?'4B 포함 총합 ✓':parsed.lengthMode==='excl'?'XML만(4B 제외)':'불일치 ⚠')+'</div></div>'
-    + '<div class="card"><div class="label">전체 바이트</div><div class="value">'+(parsed.virtualLen?parsed.totalBytes-4:parsed.totalBytes)+'</div><div class="sub">XML '+(parsed.xmlEnd-4)+' bytes</div></div></div>';
-  html += '<div class="section"><div class="section-title">바이트 맵</div><div class="legend">'
-    + '<span><span class="sw" style="background:var(--b-len)"></span>message_length (4B'+(parsed.virtualLen?', 입력에 없는 가상 값':'')+')</span>'
+    + '<div class="card ver"><div class="label"><span'+dd('g','-','protocol_version')+'>protocol_version</span></div><div class="value">'+(parsed.protocol_version===null?'—':parsed.protocol_version)+T('</div><div class="sub">msg_header · 기대값 ')+iface.protocolVersion+'</div></div>'
+    + '<div class="card type"><div class="label">message</div><div class="value">'+(md?esc(md.name):'—')+'</div><div class="sub">'+(md?esc(md.dir):'')+(side?(' · '+side+'_message'):'')+(parsed.forced?T(' · <b style="color:var(--red)">수동 지정</b>'):'')+'</div></div>'
+    + '<div class="card len"><div class="label"><span'+dd('g','-','message_length')+'>message_length</span></div><div class="value">'+(parsed.virtualLen?'—':parsed.message_length)+'</div><div class="sub">'+(parsed.virtualLen?T('length 없음(XML만)'):parsed.lengthMode==='incl'?T('4B 포함 총합 ✓'):parsed.lengthMode==='excl'?T('XML만(4B 제외)'):T('불일치 ⚠'))+'</div></div>'
+    + T('<div class="card"><div class="label">전체 바이트</div><div class="value">')+(parsed.virtualLen?parsed.totalBytes-4:parsed.totalBytes)+'</div><div class="sub">XML '+(parsed.xmlEnd-4)+' bytes</div></div></div>';
+  html += T('<div class="section"><div class="section-title">바이트 맵</div><div class="legend">')
+    + '<span><span class="sw" style="background:var(--b-len)"></span>message_length (4B'+(parsed.virtualLen?T(', 입력에 없는 가상 값'):'')+')</span>'
     + '<span><span class="sw" style="background:var(--b-p0)"></span>XML (UTF-8)</span>'
     + '<span><span class="sw" style="border:1px dashed var(--red)"></span>trailing</span></div>'
     + '<div class="bytemap"><div class="bmrow" id="bmrow"></div></div></div>';
   if(md){
     const sv = {chips: parsed.chips, extras: parsed.extras};
     html += '<div class="section"><div class="section-title">'+xmlSchemaHead(parsed, iface, sv)+'</div><div class="schema"'+(state.schemaOpen?'':' hidden')+'>';
-    for(const c of sv.chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+' <span class="cnt">필요: '+c.need+' · 실제: '+c.got+'</span></span>';
+    for(const c of sv.chips) html += '<span class="chip '+(c.ok?'ok':'bad')+'"'+dd('p',iface.key,c.name)+'>'+(c.ok?'✓':'⚠')+' '+esc(c.text)+T(' <span class="cnt">필요: ')+c.need+T(' · 실제: ')+c.got+'</span></span>';
     html += '</div>';
-    if(sv.extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+'>스키마에 없는 항목: '+sv.extras.map(esc).join(', ')+'</div>';
+    if(sv.extras.length) html += '<div class="hint" style="color:var(--rose)"'+(state.schemaOpen?'':' hidden')+T('>스키마에 없는 항목: ')+sv.extras.map(esc).join(', ')+'</div>';
     html += '</div>';
   }
-  html += '<div class="section"><div class="section-title">XML 원문 (정렬)</div><pre class="xmlpre">'+esc(parsed.root ? xmlPretty(parsed.root,0) : parsed.xmlText)+'</pre></div>';
+  html += T('<div class="section"><div class="section-title">XML 원문 (정렬)</div><pre class="xmlpre">')+esc(parsed.root ? xmlPretty(parsed.root,0) : parsed.xmlText)+'</pre></div>';
   if(parsed.root){
-    html += '<div class="section"><div class="section-title">파싱 결과 (XML)</div><div class="tablewrap"><table><thead><tr><th>항목</th><th>종류 / 타입</th><th>값 / 상세</th></tr></thead><tbody>';
+    html += T('<div class="section"><div class="section-title">파싱 결과 (XML)</div><div class="tablewrap"><table><thead><tr><th>항목</th><th>종류 / 타입</th><th>값 / 상세</th></tr></thead><tbody>');
     const walk = (n, d)=>{
       const pad = 'padding-left:'+(d*14)+'px';
-      html += '<tr class="paramrow p'+(d%2)+'"><td class="mono" style="white-space:nowrap"><span style="'+pad+'"><span'+(n.isMsg?dd('m',iface.key,n.key):(n.pdef?dd('p',iface.key,n.pdef.name):''))+'>&lt;'+esc(n.name)+'&gt;</span></span></td><td>요소'
-        + (n.pdef?'<span class="name">'+esc(n.pdef.type)+'</span>':'')+'</td><td>'
-        + (n.children.length?'<span class="name">자식 '+n.children.length+'개</span>':(/^\s*$/.test(n.text)?'<span class="name">(empty)</span>':'<span class="valhex">'+esc(n.text.trim().slice(0,200))+'</span>'+(n.decoded?'<br><span class="decoded">'+esc(n.decoded)+'</span>':'')))
+      html += '<tr class="paramrow p'+(d%2)+'"><td class="mono" style="white-space:nowrap"><span style="'+pad+'"><span'+(n.isMsg?dd('m',iface.key,n.key):(n.pdef?dd('p',iface.key,n.pdef.name):''))+'>&lt;'+esc(n.name)+T('&gt;</span></span></td><td>요소')
+        + (n.pdef?'<span class="name">'+esc(specKT(n.pdef.type))+'</span>':'')+'</td><td>'
+        + (n.children.length?T('<span class="name">자식 ')+n.children.length+T('개</span>'):(/^\s*$/.test(n.text)?'<span class="name">(empty)</span>':'<span class="valhex">'+esc(n.text.trim().slice(0,200))+'</span>'+(n.decoded?'<br><span class="decoded">'+esc(n.decoded)+'</span>':'')))
         + n.issues.map(i=>'<br><span class="flagbad">⚠ '+esc(i)+'</span>').join('') + '</td></tr>';
       n.attrs.forEach(a=>{
-        html += '<tr><td class="mono" style="white-space:nowrap"><span style="padding-left:'+((d+1)*14)+'px">@<span'+(a.pdef?dd('p',iface.key,a.pdef.name):'')+'>'+esc(a.name)+'</span></span></td><td>attribute'+(a.pdef?'<span class="name">'+esc(a.pdef.type)+'</span>':'')+'</td><td><span class="valhex">'+esc(a.value)+'</span>'
+        html += '<tr><td class="mono" style="white-space:nowrap"><span style="padding-left:'+((d+1)*14)+'px">@<span'+(a.pdef?dd('p',iface.key,a.pdef.name):'')+'>'+esc(a.name)+'</span></span></td><td>attribute'+(a.pdef?'<span class="name">'+esc(specKT(a.pdef.type))+'</span>':'')+'</td><td><span class="valhex">'+esc(a.value)+'</span>'
           + (a.decoded?'<br><span class="decoded">'+esc(a.decoded)+'</span>':'') + a.issues.map(i=>'<br><span class="flagbad">⚠ '+esc(i)+'</span>').join('') + '</td></tr>';
       });
       n.children.forEach(c=>walk(c,d+1));
@@ -1454,7 +1739,7 @@ function applyView(){
 /* ---------- interface / examples ---------- */
 function detectIface(bytes){
   if(bytes.length<3) return null;
-  if(bytes.length>=5 && bytes[0]===0 && (bytes[4]===0x3C || (bytes[4]===0xEF && bytes[5]===0xBB && bytes[6]===0xBF))) return {key:'acg_eis', by:'XML (4바이트 length + "<")'};
+  if(bytes.length>=5 && bytes[0]===0 && (bytes[4]===0x3C || (bytes[4]===0xEF && bytes[5]===0xBB && bytes[6]===0xBF))) return {key:'acg_eis', by:T('XML (4바이트 length + "<")')};
   const mt = toHex4((bytes[1]<<8)|bytes[2]);
   const keys = Object.keys(INTERFACES);
   const hits = keys.filter(k=>!INTERFACES[k].xml && INTERFACES[k].msgDefs[mt]);
@@ -1462,10 +1747,10 @@ function detectIface(bytes){
   if(hits.length>1){
     const pv = hits.filter(k=>INTERFACES[k].protocolVersion===bytes[0]);
     if(pv.length===1) return {key:pv[0], by:'message_type '+mt+' + protocol_version'};
-    if(hits.includes(state.iface)) return {key:state.iface, by:'message_type '+mt+' (여러 인터페이스에 존재)'};
+    if(hits.includes(state.iface)) return {key:state.iface, by:'message_type '+mt+T(' (여러 인터페이스에 존재)')};
   }
   const pvm = keys.filter(k=>!INTERFACES[k].xml && INTERFACES[k].protocolVersion===bytes[0]);
-  if(pvm.length===1) return {key:pvm[0], by:'protocol_version 0x'+toHex2(bytes[0])+' (message_type 미등록)'};
+  if(pvm.length===1) return {key:pvm[0], by:'protocol_version 0x'+toHex2(bytes[0])+T(' (message_type 미등록)')};
   return null;
 }
 function renderIfaceButtons(){
@@ -1474,29 +1759,29 @@ function renderIfaceButtons(){
   let html;
   if(state.man.on){
     const m = manClean(); const mi = INTERFACES[m.iface]; const md = m.msg && mi.msgDefs[m.msg];
-    html = '<div class="detbadge ok"><span class="k">수동 지정</span><b>'+esc(mi.label)+'</b><span class="sub">'+(md?esc(md.name)+' ('+m.msg+') · ':'header의 message_type · ')+'offset '+m.off+(m.noHdr?' · 헤더 없음':'')+'</span></div>';
+    html = T('<div class="detbadge ok"><span class="k">수동 지정</span><b>')+esc(mi.label)+'</b><span class="sub">'+(md?esc(md.name)+' ('+m.msg+') · ':T('header의 message_type · '))+'offset '+m.off+(m.noHdr?T(' · 헤더 없음'):'')+'</span></div>';
   } else if(d){
-    html = '<div class="detbadge ok"><span class="k">자동 감지</span><b>'+esc(INTERFACES[d.key].label)+'</b><span class="sub">'+esc(INTERFACES[d.key].sub)+' · '+esc(d.by)+' 기준</span></div>';
+    html = T('<div class="detbadge ok"><span class="k">자동 감지</span><b>')+esc(INTERFACES[d.key].label)+'</b><span class="sub">'+esc(INTERFACES[d.key].sub)+' · '+esc(d.by)+T(' 기준</span></div>');
   } else if(state.hasInput){
-    html = '<div class="detbadge bad"><span class="k">자동 감지 실패</span><span class="sub">message_type을 알 수 없고 protocol_version으로도 구분되지 않습니다. 아래 "수동 파싱"에서 직접 지정하세요.</span></div>';
+    html = T('<div class="detbadge bad"><span class="k">자동 감지 실패</span><span class="sub">message_type을 알 수 없고 protocol_version으로도 구분되지 않습니다. 아래 "수동 파싱"에서 직접 지정하세요.</span></div>');
   } else {
-    html = '<div class="detbadge"><span class="k">자동 감지</span><span class="sub">hex(또는 XML 텍스트)를 입력하면 message_type·XML 여부로 EIS / ECMG / EMMG / ACG 인터페이스를 자동으로 판별합니다.</span></div>';
+    html = T('<div class="detbadge"><span class="k">자동 감지</span><span class="sub">hex(또는 XML 텍스트)를 입력하면 message_type·XML 여부로 EIS / ECMG / EMMG / ACG 인터페이스를 자동으로 판별합니다.</span></div>');
   }
   seg.innerHTML = html;
   renderManual();
   const iface = INTERFACES[state.iface];
-  let hint = 'protocol_version 기대값 <b>0x'+toHex2(iface.protocolVersion)+'</b> · '+esc(iface.clause);
-  hint += '<br>점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.';
-  if(iface.xml) hint += '<br>입력: <code>4바이트 length + UTF-8 XML</code>의 hex, 또는 XML 텍스트를 그대로 붙여넣어도 됩니다.';
+  let hint = T('protocol_version 기대값 <b>0x')+toHex2(iface.protocolVersion)+'</b> · '+esc(iface.clause);
+  hint += T('<br>점선 밑줄 필드에 마우스를 올리거나 클릭하면 스펙 설명이 나옵니다.');
+  if(iface.xml) hint += T('<br>입력: <code>4바이트 length + UTF-8 XML</code>의 hex, 또는 XML 텍스트를 그대로 붙여넣어도 됩니다.');
   $('ifaceHint').innerHTML = hint;
-  $('footerNote').innerHTML = iface.xml ? ('구조: <code>[message_length:4B][UTF-8 XML]</code>, XML = <code>EIS_ACG_message › msg_header + (EIS_message | ACG_message) › 메시지 요소</code> (clause 4.4.2, 11, annex M). ETSI TS 103 197 V1.5.1의 XSD와 error_status 표(Table 69)를 반영했습니다.') : '구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. '
-    + 'ETSI TS 103 197 V1.5.1 '+esc(iface.clause)+'의 parameter_type 표, message_type 표(Table 3), error_status 표를 반영했습니다.';
+  $('footerNote').innerHTML = iface.xml ? (T('구조: <code>[message_length:4B][UTF-8 XML]</code>, XML = <code>EIS_ACG_message › msg_header + (EIS_message | ACG_message) › 메시지 요소</code> (clause 4.4.2, 11, annex M). ETSI TS 103 197 V1.5.1의 XSD와 error_status 표(Table 69)를 반영했습니다.')) : T('구조: <code>[protocol_version:1B][message_type:2B][message_length:2B][TLV × N]</code>, TLV = <code>[type:2B][length:2B][value]</code>. ')
+    + 'ETSI TS 103 197 V1.5.1 '+esc(iface.clause)+T('의 parameter_type 표, message_type 표(Table 3), error_status 표를 반영했습니다.');
   const sel = $('exampleSel');
-  sel.innerHTML = '<option value="">예시 메시지 불러오기…</option>';
+  sel.innerHTML = T('<option value="">예시 메시지 불러오기…</option>');
   for(const k in INTERFACES){
     const grp = document.createElement('optgroup'); grp.label = INTERFACES[k].label;
     for(const ek in INTERFACES[k].examples){
-      const o = document.createElement('option'); o.value = k+'|'+ek; o.textContent = INTERFACES[k].exampleLabels[ek] || ek; grp.appendChild(o);
+      const o = document.createElement('option'); o.value = k+'|'+ek; o.textContent = T(INTERFACES[k].exampleLabels[ek] || ek); grp.appendChild(o);
     }
     sel.appendChild(grp);
   }
@@ -1521,17 +1806,17 @@ function buildParse(rawBytes, man, autoKey){
   if(man){
     iface = INTERFACES[man.iface];
     const off = Math.min(man.off, bytes.length);
-    if(off>0){ bytes = bytes.slice(off); notes.push('앞 '+off+' 바이트를 건너뛰고 해석했습니다. 아래 offset은 건너뛴 위치(0)부터 센 값입니다.'); }
+    if(off>0){ bytes = bytes.slice(off); notes.push(T('앞 ')+off+T(' 바이트를 건너뛰고 해석했습니다. 아래 offset은 건너뛴 위치(0)부터 센 값입니다.')); }
     if(man.noHdr && iface.xml){
       const n = bytes.length+4;
       bytes = [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].concat(bytes);
-      notes.push('헤더 없음 모드: 입력 앞에 가상 length 4바이트(message_length '+n+')를 붙여 해석했습니다. offset 0~3은 실제 입력에 없는 가상 값입니다.');
+      notes.push(T('헤더 없음 모드: 입력 앞에 가상 length 4바이트(message_length ')+n+T(')를 붙여 해석했습니다. offset 0~3은 실제 입력에 없는 가상 값입니다.'));
       if(man.msg && iface.msgDefs[man.msg]) opts = {forceMsg: man.msg};
     } else if(man.noHdr){
-      if(!man.msg || !iface.msgDefs[man.msg]) throw new Error('"헤더 없음" 모드에서는 메시지를 선택해야 합니다.');
+      if(!man.msg || !iface.msgDefs[man.msg]) throw new Error(T('"헤더 없음" 모드에서는 메시지를 선택해야 합니다.'));
       const n = bytes.length, mt = parseInt(man.msg,16);
       bytes = [iface.protocolVersion, (mt>>8)&255, mt&255, (n>>8)&255, n&255].concat(bytes);
-      notes.push('헤더 없음 모드: 입력 앞에 가상 header 5바이트(protocol_version 0x'+toHex2(iface.protocolVersion)+', message_type '+man.msg+', message_length '+n+')를 붙여 해석했습니다. offset 0~4는 실제 입력에 없는 가상 값입니다.');
+      notes.push(T('헤더 없음 모드: 입력 앞에 가상 header 5바이트(protocol_version 0x')+toHex2(iface.protocolVersion)+', message_type '+man.msg+', message_length '+n+T(')를 붙여 해석했습니다. offset 0~4는 실제 입력에 없는 가상 값입니다.'));
     } else if(man.msg) opts = {forceMsg: man.msg};
   } else iface = INTERFACES[autoKey];
   const virt = !!(man && man.noHdr && iface.xml);
@@ -1563,9 +1848,9 @@ function renderManual(){
   const ifs = $('manIface');
   if(!ifs.options.length) ifs.innerHTML = Object.keys(INTERFACES).map(k=>'<option value="'+k+'">'+esc(INTERFACES[k].label)+'</option>').join('');
   ifs.value = m.iface;
-  const ms = $('manMsg'), want = m.iface+'|'+Object.keys(INTERFACES[m.iface].msgDefs).length;
+  const ms = $('manMsg'), want = m.iface+'|'+Object.keys(INTERFACES[m.iface].msgDefs).length+'|'+state.lang;
   if(ms.dataset.for !== want){
-    ms.innerHTML = '<option value="">(header의 message_type 사용)</option>'
+    ms.innerHTML = T('<option value="">(header의 message_type 사용)</option>')
       + Object.keys(INTERFACES[m.iface].msgDefs).map(id=>'<option value="'+id+'">'+esc(INTERFACES[m.iface].msgDefs[id].name)+(INTERFACES[m.iface].xml?'':' ('+id+')')+'</option>').join('');
     ms.dataset.for = want;
   }
@@ -1573,7 +1858,7 @@ function renderManual(){
   $('manOn').checked = !!state.man.on; $('manNoHdr').checked = m.noHdr;
   if(document.activeElement !== $('manOff')) $('manOff').value = String(m.off);
   const failed = state.hasInput && !state.detected && !state.man.on;
-  $('manState').textContent = state.man.on ? '· 켜짐' : (failed ? '· ⚠ 자동 감지 실패' : '');
+  $('manState').textContent = state.man.on ? T('· 켜짐') : (failed ? T('· ⚠ 자동 감지 실패') : '');
   if(failed) box.open = true;
   // header candidates (only when something looks off)
   let cands = [];
@@ -1586,13 +1871,13 @@ function renderManual(){
     }
   }catch(e){}
   $('manCands').innerHTML = cands.length
-    ? '<div class="candt">header 후보 위치</div>'+cands.map((c,i)=>'<button type="button" data-cand="'+i+'"><b>offset '+c.off+'</b><span>'+esc(INTERFACES[c.key].label)+' · '+esc(c.name)+'</span><span class="mono">'+c.mt+'</span>'+(c.exact?'<span class="good">message_length 일치</span>':'<span class="mono">길이 이하</span>')+'</button>').join('')
-    : (state.hasInput && (failed||state.man.on) ? '<div class="hint">header로 보이는 위치를 찾지 못했습니다. 인터페이스와 메시지를 직접 고르고, 앞부분 header가 없다면 "헤더 없음"을 켜 보세요.</div>' : '');
+    ? T('<div class="candt">header 후보 위치</div>')+cands.map((c,i)=>'<button type="button" data-cand="'+i+'"><b>offset '+c.off+'</b><span>'+esc(INTERFACES[c.key].label)+' · '+esc(c.name)+'</span><span class="mono">'+c.mt+'</span>'+(c.exact?T('<span class="good">message_length 일치</span>'):T('<span class="mono">길이 이하</span>'))+'</button>').join('')
+    : (state.hasInput && (failed||state.man.on) ? T('<div class="hint">header로 보이는 위치를 찾지 못했습니다. 인터페이스와 메시지를 직접 고르고, 앞부분 header가 없다면 "헤더 없음"을 켜 보세요.</div>') : '');
   box._cands = cands;
 }
 function analyze(){
   const raw = $('hexInput').value;
-  if(!raw.trim()){ state.detected = null; state.hasInput = false; state.result = null; renderIfaceButtons(); saveSettings(); setBanner(null); emptyPanes('hex를 입력한 뒤 "분석하기"를 누르세요. 인터페이스는 message_type으로 자동 감지되며, 입력 하나로 트리와 대시보드를 함께 볼 수 있습니다.'); return; }
+  if(!raw.trim()){ state.detected = null; state.hasInput = false; state.result = null; renderIfaceButtons(); saveSettings(); setBanner(null); emptyPanes(T('hex를 입력한 뒤 "분석하기"를 누르세요. 인터페이스는 message_type으로 자동 감지되며, 입력 하나로 트리와 대시보드를 함께 볼 수 있습니다.')); return; }
   try{
     const bytes0 = normalizeHex(raw);
     state.hasInput = true;
@@ -1601,7 +1886,7 @@ function analyze(){
     const r = buildParse(bytes0, state.man.on ? manClean() : null, state.iface);
     state.result = {bytes: r.bytes, parsed: r.parsed, iface: r.iface};
     renderIfaceButtons(); updateDirty(); saveSettings();
-    if(xmlVirtual || r.virt){ r.parsed.virtualLen = true; if(xmlVirtual) r.notes.unshift('XML만 입력되어 message_length(4바이트) 없이 분석했습니다. 길이 검증은 하지 않으며, 저장하면 length를 붙인 hex로 저장됩니다.'); }
+    if(xmlVirtual || r.virt){ r.parsed.virtualLen = true; if(xmlVirtual) r.notes.unshift(T('XML만 입력되어 message_length(4바이트) 없이 분석했습니다. 길이 검증은 하지 않으며, 저장하면 length를 붙인 hex로 저장됩니다.')); }
     const lines = r.notes.map(w=>'※ '+w).concat((r.parsed.notes||[]).map(w=>'※ '+w)).concat(r.parsed.warnings.map(w=>'⚠ '+w));
     setBanner(lines.length ? 'warn' : null, lines.join('\n'));
     renderTree(r.bytes, r.parsed, r.iface);
@@ -1610,7 +1895,7 @@ function analyze(){
     state.result = null; saveSettings();
     try{ renderIfaceButtons(); }catch(_){}
     setBanner('error', '✕ '+e.message);
-    emptyPanes('입력을 확인한 뒤 다시 시도하세요.');
+    emptyPanes(T('입력을 확인한 뒤 다시 시도하세요.'));
   }
 }
 
@@ -1640,7 +1925,7 @@ function flash(elId, text, kind){
 }
 
 function autoAlias(){
-  let base = '메시지';
+  let base = T('메시지');
   try{
     const bytes = normalizeHex($('hexInput').value);
     const p = parseMessage(bytes, INTERFACES[state.iface]);
@@ -1651,30 +1936,30 @@ function autoAlias(){
 
 function saveNew(){
   const hex = cleanHex($('hexInput').value);
-  if(!hex){ flash('saveMsg','저장할 입력이 비어 있습니다.','err'); return; }
+  if(!hex){ flash('saveMsg',T('저장할 입력이 비어 있습니다.'),'err'); return; }
   let alias = $('aliasInput').value.trim();
   if(!alias){ alias = autoAlias(); }
-  else if(aliasTaken(alias, null)){ flash('saveMsg','이미 있는 별칭입니다. 다른 별칭을 쓰거나 목록에서 불러와 "덮어쓰기"를 누르세요.','err'); return; }
+  else if(aliasTaken(alias, null)){ flash('saveMsg',T('이미 있는 별칭입니다. 다른 별칭을 쓰거나 목록에서 불러와 "덮어쓰기"를 누르세요.'),'err'); return; }
   const now = Date.now();
   const entry = {id: uid(), alias, iface: state.iface, hex, man: state.man.on ? manClean() : null, createdAt: now, updatedAt: now};
   state.entries.push(entry);
   state.activeId = entry.id;
   $('aliasInput').value = alias;
   saveEntries(); renderList(); updateDirty();
-  flash('saveMsg','저장했습니다: '+alias,'ok');
+  flash('saveMsg',T('저장했습니다: ')+alias,'ok');
 }
 
 function overwrite(){
   const e = findEntry(state.activeId);
-  if(!e){ flash('saveMsg','덮어쓸 저장 항목이 선택되지 않았습니다.','err'); return; }
+  if(!e){ flash('saveMsg',T('덮어쓸 저장 항목이 선택되지 않았습니다.'),'err'); return; }
   const hex = cleanHex($('hexInput').value);
-  if(!hex){ flash('saveMsg','입력이 비어 있어 덮어쓸 수 없습니다.','err'); return; }
+  if(!hex){ flash('saveMsg',T('입력이 비어 있어 덮어쓸 수 없습니다.'),'err'); return; }
   let alias = $('aliasInput').value.trim() || e.alias;
-  if(aliasTaken(alias, e.id)){ flash('saveMsg','이미 있는 별칭입니다.','err'); return; }
+  if(aliasTaken(alias, e.id)){ flash('saveMsg',T('이미 있는 별칭입니다.'),'err'); return; }
   e.alias = alias; e.hex = hex; e.iface = state.iface; e.man = state.man.on ? manClean() : null; e.updatedAt = Date.now();
   $('aliasInput').value = alias;
   saveEntries(); renderList(); updateDirty();
-  flash('saveMsg','수정했습니다: '+alias,'ok');
+  flash('saveMsg',T('수정했습니다: ')+alias,'ok');
 }
 
 function loadEntry(id){
@@ -1692,7 +1977,7 @@ function armDelete(btn, onConfirm){
   if(pendingDel && pendingDel.btn===btn){ clearTimeout(pendingDel.t); pendingDel.reset(); pendingDel=null; onConfirm(); return; }
   if(pendingDel){ clearTimeout(pendingDel.t); pendingDel.reset(); }
   const orig = btn.textContent;
-  btn.classList.add('armed'); btn.textContent = '정말?';
+  btn.classList.add('armed'); btn.textContent = T('정말?');
   const reset = ()=>{ btn.classList.remove('armed'); btn.textContent = orig; };
   pendingDel = {btn, reset, t: setTimeout(()=>{ reset(); pendingDel=null; }, 3000)};
 }
@@ -1709,15 +1994,15 @@ function updateDirty(){
   if(!e){ mark.textContent = ''; return; }
   const dirty = e.hex !== cleanHex($('hexInput').value) || e.iface !== state.iface || e.alias !== $('aliasInput').value.trim()
     || JSON.stringify(e.man||null) !== JSON.stringify(state.man.on ? manClean() : null);
-  mark.textContent = dirty ? '● 저장본과 다름' : '';
+  mark.textContent = dirty ? T('● 저장본과 다름') : '';
 }
 
 function quickInfo(e){
   try{
     const bytes = normalizeHex(e.hex);
     const r = buildParse(bytes, e.man || null, e.iface);
-    return (e.man ? '수동 · ' : '') + (r.parsed.msgDef ? r.parsed.msgDef.name : '알 수 없는 type') + ' · ' + bytes.length + 'B';
-  }catch(err){ return '해석 불가'; }
+    return (e.man ? T('수동 · ') : '') + (r.parsed.msgDef ? r.parsed.msgDef.name : T('알 수 없는 type')) + ' · ' + bytes.length + 'B';
+  }catch(err){ return T('해석 불가'); }
 }
 function fmtDate(ts){
   try{ return new Date(ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
@@ -1733,7 +2018,7 @@ function renderList(){
     + esc(e.alias)+'  —  '+esc(INTERFACES[e.iface].label+' · '+quickInfo(e)) + '</option>'
   ).join('');
   if(!items.length){
-    sel.innerHTML = '<option disabled>'+(state.entries.length ? '조건에 맞는 항목이 없습니다' : '저장된 입력이 없습니다')+'</option>';
+    sel.innerHTML = '<option disabled>'+(state.entries.length ? T('조건에 맞는 항목이 없습니다') : T('저장된 입력이 없습니다'))+'</option>';
   }
   $('delBtn').disabled = !findEntry(state.activeId);
   $('clearAllBtn').disabled = !state.entries.length;
@@ -1745,14 +2030,14 @@ function exportJson(){
 }
 function importJson(text){
   let data;
-  try{ data = JSON.parse(text); }catch(e){ throw new Error('JSON 형식이 올바르지 않습니다.'); }
+  try{ data = JSON.parse(text); }catch(e){ throw new Error(T('JSON 형식이 올바르지 않습니다.')); }
   const arr = Array.isArray(data) ? data : (data && Array.isArray(data.entries) ? data.entries : null);
-  if(!arr) throw new Error('entries 목록이 없습니다.');
+  if(!arr) throw new Error(T('entries 목록이 없습니다.'));
   let added = 0, skipped = 0;
   for(const r of arr){
     if(!r || typeof r.alias!=='string' || typeof r.hex!=='string' || !INTERFACES[r.iface] || r.hex.length>120000){ skipped++; continue; }
     const hex = cleanHex(r.hex);
-    const base = r.alias.trim().slice(0,60) || '가져온 입력';
+    const base = r.alias.trim().slice(0,60) || T('가져온 입력');
     const dup = state.entries.find(e=>e.alias.toLowerCase()===base.toLowerCase() && e.hex===hex && e.iface===r.iface);
     if(dup){ skipped++; continue; }
     const now = Date.now();
@@ -1823,7 +2108,7 @@ $('clearAllBtn').addEventListener('click', ev=>{
 });
 $('exportBtn').addEventListener('click', ()=>{
   const box = $('backupBox'); box.value = exportJson(); box.focus(); box.select();
-  flash('backupMsg', state.entries.length+'개 항목을 JSON으로 표시했습니다. 복사해서 보관하세요.', 'ok');
+  flash('backupMsg', state.entries.length+T('개 항목을 JSON으로 표시했습니다. 복사해서 보관하세요.'), 'ok');
 });
 $('downloadBtn').addEventListener('click', ()=>{
   try{
@@ -1832,21 +2117,21 @@ $('downloadBtn').addEventListener('click', ()=>{
     a.href = URL.createObjectURL(blob); a.download = 'simulcrypt-saved-inputs.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
-    flash('backupMsg','파일 저장을 요청했습니다. 막히면 "내보내기"로 JSON을 복사하세요.','ok');
-  }catch(e){ flash('backupMsg','파일 저장에 실패했습니다. "내보내기"로 JSON을 복사하세요.','err'); }
+    flash('backupMsg',T('파일 저장을 요청했습니다. 막히면 "내보내기"로 JSON을 복사하세요.'),'ok');
+  }catch(e){ flash('backupMsg',T('파일 저장에 실패했습니다. "내보내기"로 JSON을 복사하세요.'),'err'); }
 });
 $('openFileBtn').addEventListener('click', ()=>$('fileInput').click());
 $('fileInput').addEventListener('change', ev=>{
   const f = ev.target.files && ev.target.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = ()=>{ $('backupBox').value = String(r.result); flash('backupMsg','파일을 읽었습니다. "가져오기"를 눌러 합치세요.','ok'); };
-  r.onerror = ()=>flash('backupMsg','파일을 읽지 못했습니다.','err');
+  r.onload = ()=>{ $('backupBox').value = String(r.result); flash('backupMsg',T('파일을 읽었습니다. "가져오기"를 눌러 합치세요.'),'ok'); };
+  r.onerror = ()=>flash('backupMsg',T('파일을 읽지 못했습니다.'),'err');
   r.readAsText(f); ev.target.value = '';
 });
 $('importBtn').addEventListener('click', ()=>{
   const t = $('backupBox').value.trim();
-  if(!t){ flash('backupMsg','가져올 JSON을 위 상자에 붙여넣으세요.','err'); return; }
-  try{ const r = importJson(t); flash('backupMsg', r.added+'개 가져옴'+(r.skipped?(', '+r.skipped+'개 건너뜀(중복/형식 오류)'):'')+'.', 'ok'); }
+  if(!t){ flash('backupMsg',T('가져올 JSON을 위 상자에 붙여넣으세요.'),'err'); return; }
+  try{ const r = importJson(t); flash('backupMsg', r.added+T('개 가져옴')+(r.skipped?(', '+r.skipped+T('개 건너뜀(중복/형식 오류)')):'')+'.', 'ok'); }
   catch(e){ flash('backupMsg', e.message, 'err'); }
 });
 
@@ -1856,7 +2141,7 @@ $('importBtn').addEventListener('click', ()=>{
    Source text: ETSI TS 103 197 V1.5.1 (2008-10), English original excerpts
    ========================================================================= */
 function textHtml(txt){
-  if(!txt) return '<div class="doctext empty">이 항목에 대한 스펙 설명 문단이 없습니다.</div>';
+  if(!txt) return '<div class="doctext empty">'+L('이 항목에 대한 스펙 설명 문단이 없습니다.','No spec description is available for this item.')+'</div>';
   let html = '', inList = false;
   for(const line of txt.split('\n')){
     if(line.startsWith('• ')){ if(!inList){ html += '<ul>'; inList = true; } html += '<li>'+esc(line.slice(2))+'</li>'; continue; }
@@ -1866,6 +2151,9 @@ function textHtml(txt){
   if(inList) html += '</ul>';
   return '<div class="doctext">'+html+'</div>';
 }
+function L(ko, en){ return state.lang==='ko' ? ko : en; }
+function specKT(t){ return state.lang==='ko' ? t : String(t).replace('AC_parameter 값','AC_parameter value').replace('abstract (CAS 정의)','abstract (CAS-defined)').replace('+ 값)','+ value)'); }
+function specCount(spec){ return state.lang==='ko' ? countLabel(spec) : ({"1":"exactly 1","0..1":"0 or 1","1..n":"1 or more","0..n":"0 or more"}[spec] || spec); }
 function specText(kind, key, name){
   const ln = String(name).toLowerCase();
   if(kind==='g') return (state.lang==='ko' && GENERIC_DOCS_KO[ln]) || GENERIC_DOCS[ln] || '';
@@ -1897,15 +2185,15 @@ function msgsUsingParam(key, id){
 }
 function docParts(kind, key, name){
   const ln = String(name).toLowerCase();
-  if(kind==='g') return {title:name, sub:'공통 헤더/TLV 필드', text:specText('g','-',name), extra:''};
+  if(kind==='g') return {title:name, sub:L('공통 헤더/TLV 필드','Common header / TLV field'), text:specText('g','-',name), extra:''};
   if(kind==='p'){
     const f = findParamDef(key, name);
     const iface = INTERFACES[key];
-    let sub = iface.label+(f?(iface.xml ? ' · '+f.def.kind+' · '+f.def.type : ' · T:'+f.id+' · '+f.def.type+' · '+(f.def.len?f.def.len+' bytes':'가변 길이')):'');
+    let sub = iface.label+(f?(iface.xml ? ' · '+specKT(f.def.kind)+' · '+specKT(f.def.type) : ' · T:'+f.id+' · '+specKT(f.def.type)+' · '+(f.def.len?f.def.len+' bytes':L('가변 길이','variable length'))):'');
     let extra = '';
     if(f){
       const used = msgsUsingParam(key, f.id);
-      if(used.length) extra = '<div class="usedin">사용 메시지: '+used.map(u=>'<code>'+esc(u.name)+'</code> ('+esc(u.spec)+')').join(', ')+'</div>';
+      if(used.length) extra = '<div class="usedin">'+L('사용 메시지','Used in messages')+': '+used.map(u=>'<code>'+esc(u.name)+'</code> ('+esc(u.spec)+')').join(', ')+'</div>';
     }
     return {title:(f?f.def.name:name), sub, text:specText('p',key,name), extra};
   }
@@ -1913,7 +2201,7 @@ function docParts(kind, key, name){
   const iface = INTERFACES[key];
   let extra = '';
   if(f){
-    extra = '<div class="usedin">파라미터: '+f.def.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; return '<code>'+esc(pd?pd.name:x[0])+'</code> ('+esc(x[1])+')'; }).join(', ')+'</div>';
+    extra = '<div class="usedin">'+L('파라미터','Parameters')+': '+f.def.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; return '<code>'+esc(pd?pd.name:x[0])+'</code> ('+esc(x[1])+')'; }).join(', ')+'</div>';
   }
   return {title:(f?f.def.name:name), sub: iface.label+(f?' · '+(iface.xml?'':f.id+' · ')+f.def.dir:''), text:specText('m',key,name), extra};
 }
@@ -1935,10 +2223,10 @@ function popShow(target, pinned){
   const [kind, key, ...rest] = target.dataset.doc.split(':'); const name = rest.join(':');
   const p = docParts(kind, key, name);
   const el = popEl();
-  el.innerHTML = '<h5><span>'+esc(p.title)+'</span><span class="mono">'+esc(p.sub)+'</span>'+(pinned?'<span class="pin" style="margin-left:auto">고정됨 · Esc/바깥 클릭으로 닫기</span>':'')+'</h5>'
+  el.innerHTML = '<h5><span>'+esc(p.title)+'</span><span class="mono">'+esc(p.sub)+'</span>'+(pinned?'<span class="pin" style="margin-left:auto">'+L('고정됨 · Esc/바깥 클릭으로 닫기','Pinned · Esc / click outside to close')+'</span>':'')+'</h5>'
     + textHtml(p.text) + p.extra
-    + '<div class="more"><button type="button" data-open-spec="'+esc(kind+':'+key+':'+name)+'">스펙 페이지에서 보기 →</button>'
-    + '<button type="button" data-set-lang="'+(state.lang==='ko'?'en':'ko')+'">'+(state.lang==='ko'?'English 원문 보기':'한국어 보기')+'</button>'
+    + '<div class="more"><button type="button" data-open-spec="'+esc(kind+':'+key+':'+name)+'">'+L('스펙 페이지에서 보기 →','View on Spec page →')+'</button>'
+    + '<button type="button" data-set-lang="'+(state.lang==='ko'?'en':'ko')+'">'+(state.lang==='ko'?'English 원문 보기':'한국어 보기 (Korean)')+'</button>'
     + '<span class="mono">ETSI TS 103 197 V1.5.1'+(state.lang==='ko'?' 번역':' 원문 발췌')+'</span></div>';
   el.hidden = false; pop.target = target; pop.pinned = !!pinned;
   popPlace(target);
@@ -1986,56 +2274,286 @@ window.addEventListener('scroll', ()=>{ if(pop.target && !pop.el.hidden) popPlac
 window.addEventListener('resize', ()=>popHide(true));
 
 /* ---------- spec page ---------- */
+const i18nOrig = new WeakMap();
+const I18N_SKIP = ['specPage','docPop','panes','manCands','banner','entrySel','ifaceSeg','exampleSel','ifaceHint','footerNote'];
+function i18nTr(orig){ const core = orig.trim(); if(!core) return orig; const lead = orig.slice(0, orig.indexOf(core)); const trail = orig.slice(lead.length+core.length); return lead + T(core) + trail; }
+function applyStaticI18n(){
+  const skip = I18N_SKIP.map(id=>$(id)).filter(Boolean);
+  const inSkip = n => skip.some(e=>e.contains(n));
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n; const nodes = []; while((n = w.nextNode())) nodes.push(n);
+  for(const t of nodes){
+    if(t.parentNode && /^(SCRIPT|STYLE)$/.test(t.parentNode.nodeName)) continue;
+    if(inSkip(t)) continue;
+    if(!i18nOrig.has(t)){ if(!/[가-힣]/.test(t.nodeValue)) continue; i18nOrig.set(t, t.nodeValue); }
+    t.nodeValue = i18nTr(i18nOrig.get(t));
+  }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    if(skip.some(e=>e!==el && e.contains(el))) return;
+    for(const a of ['placeholder','title','aria-label']){
+      if(!el.hasAttribute(a)) continue;
+      const k = 'koAttr_'+a.replace('-','_');
+      if(el.dataset[k]===undefined){ if(!/[가-힣]/.test(el.getAttribute(a))) continue; el.dataset[k] = el.getAttribute(a); }
+      el.setAttribute(a, T(el.dataset[k]));
+    }
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    if(el.dataset.koHtml===undefined) el.dataset.koHtml = el.innerHTML;
+    el.innerHTML = state.lang==='en' && EN_HTML[el.dataset.i18nHtml] ? EN_HTML[el.dataset.i18nHtml] : el.dataset.koHtml;
+  });
+  document.title = T('DVB SimulCrypt 메시지 분석기');
+  document.documentElement.lang = state.lang;
+  $('langSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lang===state.lang)));
+}
+function applyLang(){
+  applyStaticI18n();
+  try{ renderIfaceButtons(); renderList(); updateDirty(); analyze(); }catch(e){}
+}
 function setLang(l){
   if(l!=='ko' && l!=='en') return;
   state.lang = l; saveSettings();
+  applyLang();
   if(pop.target && !$('docPop').hidden) popShow(pop.target, pop.pinned);
-  if(state.page==='spec'){ const y = window.scrollY; renderSpec(); applySpecFilter(); window.scrollTo(0,y); }
+  if(state.page==='spec'){ const sc0 = $('spScroll'), y = sc0 ? sc0.scrollTop : 0; renderSpec(); applySpecFilter(); const sc1 = $('spScroll'); if(sc1) sc1.scrollTop = y; }
 }
 function spId(kind, key, name){ return 'sp-'+kind+'-'+key+'-'+String(name).toLowerCase().replace(/[^a-z0-9_]+/g,'_'); }
+
+/* ---------- Sequence diagrams (spec page) ---------- */
+const SEQ = {
+  ecmg_scs: { actors:['SCS','ECMG'], sc:[
+    { t:['종합 시퀀스 (채널 · 다중 스트림 · ECM · 오류 · 종료)','Comprehensive sequence (channel, multiple streams, ECM, errors, close)'], st:[
+      ['gs',['① 채널 수립 (TCP connection 1개)','① Channel establishment (one TCP connection)']],
+        ['m',0,1,'Channel_setup',['ECM_channel_id, Super_CAS_id','ECM_channel_id, Super_CAS_id']],['m',1,0,'Channel_status',['section_TSpkt_flag, delay_start/stop, max_streams …','section_TSpkt_flag, delay_start/stop, max_streams …']],['ge'],
+      ['gs',['② 스트림 수립 — 하나의 채널에 stream 여러 개','② Stream establishment — many streams on one channel']],
+        ['m',0,1,'Stream_setup',['ECM_stream_id=1, ECM_id, nominal_CP_duration','ECM_stream_id=1, ECM_id, nominal_CP_duration']],['m',1,0,'Stream_status',['ECM_stream_id=1','ECM_stream_id=1']],
+        ['m',0,1,'Stream_setup',['ECM_stream_id=2','ECM_stream_id=2']],['m',1,0,'Stream_status',['ECM_stream_id=2','ECM_stream_id=2']],['ge'],
+      ['gs',['③ ECM 생성 — stream마다, crypto period마다 반복 (서로 겹쳐 진행)','③ ECM generation — repeated per stream and per crypto period (interleaved)'],'loop'],
+        ['m',0,1,'CW_provision',['stream 1 · CP_number, CP_CW_combination, access_criteria','stream 1 · CP_number, CP_CW_combination, access_criteria']],
+        ['m',0,1,'CW_provision',['stream 2 · CP_number, …','stream 2 · CP_number, …']],
+        ['m',1,0,'ECM_response',['stream 1 · ECM_datagram','stream 1 · ECM_datagram']],['m',1,0,'ECM_response',['stream 2 · ECM_datagram','stream 2 · ECM_datagram']],['ge'],
+      ['gs',['유지 확인 — 주기적 (어느 쪽에서든)','Keep-alive — periodic (either side)'],'loop'],
+        ['m',0,1,'Channel_test'],['m',1,0,'Channel_status'],['ge'],
+      ['gs',['오류 — 언제든 발생 가능','Errors — can occur at any time'],'alt'],
+        ['m',1,0,'Stream_error',['스트림 범위 오류 (error_status)','stream-level error (error_status)']],
+        ['gelse',['채널 범위 오류','channel-level error']],['m',1,0,'Channel_error',['error_status','error_status']],['ge'],
+      ['gs',['④ 종료','④ Teardown']],
+        ['m',0,1,'Stream_close_request',['ECM_stream_id=1','ECM_stream_id=1']],['m',1,0,'Stream_close_response',['ECM_stream_id=1','ECM_stream_id=1']],
+        ['m',0,1,'Stream_close_request',['ECM_stream_id=2','ECM_stream_id=2']],['m',1,0,'Stream_close_response',['ECM_stream_id=2','ECM_stream_id=2']],
+        ['m',0,1,'Channel_close'],['ge'] ]},
+    { t:['채널 설정 · 유지 · 종료','Channel setup, keep-alive and close'], st:[
+      ['m',0,1,'Channel_setup'],['m',1,0,'Channel_status'],
+      ['s',['유지 확인 (선택)','Keep-alive (optional)']],['m',0,1,'Channel_test'],['m',1,0,'Channel_status'],
+      ['n',['Channel_test는 어느 쪽에서든 보낼 수 있고, 수신측은 Channel_status로 응답합니다.','Channel_test may be sent by either side; the receiver answers with Channel_status.']],
+      ['s',['종료','Close']],['m',0,1,'Channel_close'],['n',['응답 메시지는 정의되어 있지 않으며 이후 연결을 해제합니다.','No reply message is defined; the connection is released afterwards.']] ]},
+    { t:['하나의 채널에서 여러 스트림 · ECM 생성','One channel, multiple streams and ECM generation'], st:[
+      ['n',['채널(ECM_channel_id=1)은 이미 설정됨 — 하나의 채널(TCP connection)에서 여러 stream이 동시에 동작','Channel (ECM_channel_id=1) already set up — one channel (TCP connection) carries many streams at once']],
+      ['gs',['스트림 1 설정','Stream 1 setup']],['m',0,1,'Stream_setup',['ECM_stream_id=1','ECM_stream_id=1']],['m',1,0,'Stream_status',['ECM_stream_id=1','ECM_stream_id=1']],['ge'],
+      ['gs',['스트림 2 설정','Stream 2 setup']],['m',0,1,'Stream_setup',['ECM_stream_id=2','ECM_stream_id=2']],['m',1,0,'Stream_status',['ECM_stream_id=2','ECM_stream_id=2']],['ge'],
+      ['gs',['스트림마다 crypto period 단위로 (서로 겹쳐 진행)','per stream, every crypto period (interleaved)'],'loop'],
+      ['m',0,1,'CW_provision',['stream 1 · CP_number=n','stream 1 · CP_number=n']],
+      ['m',0,1,'CW_provision',['stream 2 · CP_number=m','stream 2 · CP_number=m']],
+      ['m',1,0,'ECM_response',['stream 2 · CP_number=m','stream 2 · CP_number=m']],
+      ['m',1,0,'ECM_response',['stream 1 · CP_number=n','stream 1 · CP_number=n']],['ge'],
+      ['n',['ECM_response는 ECM_stream_id / CP_number로 요청과 짝지어집니다 (도착 순서는 보장되지 않음)','ECM_response is matched to its CW_provision by ECM_stream_id / CP_number (arrival order is not guaranteed)']],
+      ['gs',['스트림 단위 종료 (채널은 유지)','Per-stream close (channel stays up)']],['m',0,1,'Stream_close_request',['ECM_stream_id=1','ECM_stream_id=1']],['m',1,0,'Stream_close_response',['ECM_stream_id=1','ECM_stream_id=1']],['ge'] ]},
+    { t:['오류 처리','Error handling'], st:[
+      ['m',0,1,'Stream_setup'],['m',1,0,'Stream_error',['잘못된 요청에 대한 응답','reply to an invalid request']],
+      ['n',['Channel_error / Stream_error는 error_status를 담아 어느 쪽에서든 보낼 수 있습니다.','Channel_error / Stream_error carry an error_status and may be sent by either side.']] ]},
+  ]},
+  emmg_mux: { actors:['EMMG/PDG','MUX'], sc:[
+    { t:['종합 시퀀스 (채널 · 다중 스트림 · 데이터 · 오류 · 종료)','Comprehensive sequence (channel, multiple streams, data, errors, close)'], st:[
+      ['gs',['① 채널 수립 (TCP connection 1개)','① Channel establishment (one TCP connection)']],
+        ['m',0,1,'Channel_setup',['client_id, data_channel_id, section_TSpkt_flag','client_id, data_channel_id, section_TSpkt_flag']],['m',1,0,'Channel_status',['data_channel_id, client_id, section_TSpkt_flag','data_channel_id, client_id, section_TSpkt_flag']],['ge'],
+      ['gs',['② 스트림 수립 — 하나의 채널에 stream 여러 개','② Stream establishment — many streams on one channel']],
+        ['m',0,1,'Stream_setup',['data_stream_id=1, data_id, data_type','data_stream_id=1, data_id, data_type']],['m',1,0,'Stream_status',['data_stream_id=1','data_stream_id=1']],
+        ['m',0,1,'Stream_setup',['data_stream_id=2','data_stream_id=2']],['m',1,0,'Stream_status',['data_stream_id=2','data_stream_id=2']],['ge'],
+      ['gs',['③ 대역폭 협상 (선택, 필요할 때)','③ Bandwidth negotiation (optional, when needed)']],
+        ['m',0,1,'Stream_BW_request',['bandwidth','bandwidth']],['m',1,0,'Stream_BW_allocation',['bandwidth','bandwidth']],['ge'],
+      ['gs',['④ 데이터 전송 — stream마다 반복 (응답 없음)','④ Data transfer — repeated per stream (no reply)'],'loop'],
+        ['m',0,1,'Data_provision',['data_stream_id=1 · datagram','data_stream_id=1 · datagram']],['m',0,1,'Data_provision',['data_stream_id=2 · datagram','data_stream_id=2 · datagram']],['ge'],
+      ['gs',['유지 확인 — 주기적 (어느 쪽에서든)','Keep-alive — periodic (either side)'],'loop'],
+        ['m',0,1,'Channel_test'],['m',1,0,'Channel_status'],['ge'],
+      ['gs',['오류 — 언제든 발생 가능','Errors — can occur at any time'],'alt'],
+        ['m',1,0,'Stream_error',['스트림 범위 오류 (error_status)','stream-level error (error_status)']],
+        ['gelse',['채널 범위 오류','channel-level error']],['m',1,0,'Channel_error',['error_status','error_status']],['ge'],
+      ['gs',['⑤ 종료','⑤ Teardown']],
+        ['m',0,1,'Stream_close_request',['data_stream_id=1','data_stream_id=1']],['m',1,0,'Stream_close_response',['data_stream_id=1','data_stream_id=1']],
+        ['m',0,1,'Stream_close_request',['data_stream_id=2','data_stream_id=2']],['m',1,0,'Stream_close_response',['data_stream_id=2','data_stream_id=2']],
+        ['m',0,1,'Channel_close'],['ge'] ]},
+    { t:['채널 설정 · 유지 · 종료','Channel setup, keep-alive and close'], st:[
+      ['m',0,1,'Channel_setup'],['m',1,0,'Channel_status'],
+      ['s',['유지 확인 (선택)','Keep-alive (optional)']],['m',0,1,'Channel_test'],['m',1,0,'Channel_status'],
+      ['s',['종료','Close']],['m',0,1,'Channel_close'] ]},
+    { t:['하나의 채널에서 여러 스트림 · 데이터 전송','One channel, multiple streams and data transfer'], st:[
+      ['n',['채널(data_channel_id=1)은 이미 설정됨 — 하나의 채널에서 여러 stream이 동시에 동작','Channel (data_channel_id=1) already set up — one channel carries many streams at once']],
+      ['gs',['스트림 1 설정','Stream 1 setup']],['m',0,1,'Stream_setup',['data_stream_id=1','data_stream_id=1']],['m',1,0,'Stream_status',['data_stream_id=1','data_stream_id=1']],['ge'],
+      ['gs',['스트림 2 설정','Stream 2 setup']],['m',0,1,'Stream_setup',['data_stream_id=2','data_stream_id=2']],['m',1,0,'Stream_status',['data_stream_id=2','data_stream_id=2']],['ge'],
+      ['gs',['대역폭 변경 (선택)','Bandwidth change (optional)']],['m',0,1,'Stream_BW_request',['data_stream_id=1','data_stream_id=1']],['m',1,0,'Stream_BW_allocation',['data_stream_id=1','data_stream_id=1']],['ge'],
+      ['gs',['스트림별 데이터 전송 (응답 없음)','data transfer per stream (no reply)'],'loop'],
+      ['m',0,1,'Data_provision',['data_stream_id=1','data_stream_id=1']],['m',0,1,'Data_provision',['data_stream_id=2','data_stream_id=2']],['m',0,1,'Data_provision',['data_stream_id=1','data_stream_id=1']],['ge'],
+      ['gs',['스트림 단위 종료 (채널은 유지)','Per-stream close (channel stays up)']],['m',0,1,'Stream_close_request',['data_stream_id=2','data_stream_id=2']],['m',1,0,'Stream_close_response',['data_stream_id=2','data_stream_id=2']],['ge'] ]},
+    { t:['오류 처리','Error handling'], st:[
+      ['m',0,1,'Data_provision'],['m',1,0,'Stream_error',['예: 대역폭 초과, 잘못된 데이터','e.g. bandwidth exceeded, invalid data']],
+      ['n',['Channel_error / Stream_error는 error_status를 담아 보냅니다.','Channel_error / Stream_error carry an error_status.']] ]},
+  ]},
+  eis_scs: { actors:['EIS','SCS'], sc:[
+    { t:['종합 시퀀스 (채널 · SCG 프로비저닝 · 조회 · 오류 · 종료)','Comprehensive sequence (channel, SCG provisioning, queries, errors, close)'], st:[
+      ['gs',['① 채널 수립 (TCP connection 1개)','① Channel establishment (one TCP connection)']],
+        ['m',0,1,'channel_setup',['EIS_channel_ID, service_flag, component_flag, max_SCG …','EIS_channel_ID, service_flag, component_flag, max_SCG …']],['m',1,0,'channel_status',['EIS_channel_ID, …','EIS_channel_ID, …']],['ge'],
+      ['gs',['② SCG 프로비저닝 — 하나의 채널에 SCG 여러 개','② SCG provisioning — many SCGs on one channel'],'loop'],
+        ['m',0,1,'SCG_provision',['SCG_ID=1, ECM_Group, activation_time','SCG_ID=1, ECM_Group, activation_time']],['m',1,0,'SCG_status',['SCG_ID=1, SCG_current_reference_ID …','SCG_ID=1, SCG_current_reference_ID …']],
+        ['m',0,1,'SCG_provision',['SCG_ID=2, …','SCG_ID=2, …']],['m',1,0,'SCG_status',['SCG_ID=2','SCG_ID=2']],['ge'],
+      ['gs',['③ 상태 확인 · 목록 조회','③ Status check and list query']],
+        ['m',0,1,'SCG_test',['SCG_ID','SCG_ID']],['m',1,0,'SCG_status'],
+        ['m',0,1,'SCG_list_request'],['m',1,0,'SCG_list_response',['SCG_ID 목록','list of SCG_ID']],['ge'],
+      ['gs',['유지 확인 — 주기적','Keep-alive — periodic'],'loop'],
+        ['m',0,1,'channel_test'],['m',1,0,'channel_status'],['ge'],
+      ['gs',['오류 — 언제든 발생 가능','Errors — can occur at any time'],'alt'],
+        ['m',1,0,'SCG_error',['SCG 범위 오류 (error_status)','SCG-level error (error_status)']],
+        ['gelse',['채널 범위 오류','channel-level error']],['m',1,0,'channel_error',['error_status','error_status']],
+        ['m',0,1,'channel_reset',['채널 상태 초기화','reset the channel state']],['ge'],
+      ['gs',['④ 종료','④ Teardown']],['m',0,1,'channel_close'],['ge'] ]},
+    { t:['채널 설정 · 유지 · 종료','Channel setup, keep-alive and close'], st:[
+      ['m',0,1,'channel_setup'],['m',1,0,'channel_status'],
+      ['s',['유지 확인 (선택)','Keep-alive (optional)']],['m',0,1,'channel_test'],['m',1,0,'channel_status'],
+      ['s',['종료','Close']],['m',0,1,'channel_close'] ]},
+    { t:['SCG 프로비저닝','SCG provisioning'], st:[
+      ['m',0,1,'SCG_provision'],['m',1,0,'SCG_status'],
+      ['s',['상태 확인','Status check']],['m',0,1,'SCG_test'],['m',1,0,'SCG_status'],
+      ['s',['목록 조회','List query']],['m',0,1,'SCG_list_request'],['m',1,0,'SCG_list_response'] ]},
+    { t:['오류 · 채널 리셋','Errors and channel reset'], st:[
+      ['m',0,1,'SCG_provision'],['m',1,0,'SCG_error',['프로비저닝 실패','provisioning failed']],
+      ['m',0,1,'channel_reset',['채널 상태 초기화','reset the channel state']],
+      ['n',['channel_error는 error_status를 담아 어느 쪽에서든 보낼 수 있습니다.','channel_error carries an error_status and may be sent by either side.']] ]},
+  ]},
+  acg_eis: { actors:['EIS (client)','ACG (server)'], sc:[
+    { t:['종합 시퀀스 (채널 · AC 요청/응답 · 인터럽트 · 오류 · 종료)','Comprehensive sequence (channel, AC request/response, interrupt, errors, close)'], st:[
+      ['n',['모든 메시지는 XML (message_length + UTF-8 XML), TCP connection 하나에 channel 하나','Every message is XML (message_length + UTF-8 XML); one channel per TCP connection']],
+      ['gs',['① 채널 수립','① Channel establishment']],
+        ['m',0,1,'channel_setup',['super_CAS_ID, parameter_flag, interrupt_flag','super_CAS_ID, parameter_flag, interrupt_flag']],['m',1,0,'channel_status',['max_comp_time, interrupt_flag, parameter_flag …','max_comp_time, interrupt_flag, parameter_flag …']],['ge'],
+      ['gs',['② Access Criteria 요청/응답 — 필요할 때마다 반복','② Access Criteria request / response — repeated as needed'],'loop'],
+        ['m',0,1,'AC_request',['commercial_event_info','commercial_event_info']],['m',1,0,'AC_response',['access_criteria_structure (1..n)','access_criteria_structure (1..n)']],['ge'],
+      ['gs',['③ AC 인터럽트 — ACG가 먼저 전송 (interrupt_flag 사용 시)','③ AC interrupt — sent unsolicited by the ACG (when interrupt_flag is used)'],'opt'],
+        ['m',1,0,'AC_interrupt',['AC_ID, ACG_access_criteria, AC_expiration_time','AC_ID, ACG_access_criteria, AC_expiration_time']],['ge'],
+      ['gs',['유지 확인 — 주기적','Keep-alive — periodic'],'loop'],
+        ['m',0,1,'channel_test'],['m',1,0,'channel_status'],['ge'],
+      ['gs',['오류 — 언제든 발생 가능','Errors — can occur at any time'],'alt'],
+        ['m',1,0,'AC_error',['AC 요청 처리 오류 (error_status)','AC request error (error_status)']],
+        ['gelse',['채널 범위 오류','channel-level error']],['m',1,0,'channel_error',['error_status','error_status']],['ge'],
+      ['gs',['④ 종료','④ Teardown']],['m',0,1,'channel_close'],['ge'] ]},
+    { t:['채널 설정 · 유지 · 종료','Channel setup, keep-alive and close'], st:[
+      ['m',0,1,'channel_setup'],['m',1,0,'channel_status'],
+      ['s',['유지 확인 (선택)','Keep-alive (optional)']],['m',0,1,'channel_test'],['m',1,0,'channel_status'],
+      ['s',['종료','Close']],['m',0,1,'channel_close'],
+      ['n',['TCP connection 하나에 channel 하나이며, 메시지는 XML(message_length + UTF-8 XML)입니다.','One channel per TCP connection; every message is XML (message_length + UTF-8 XML).']] ]},
+    { t:['Access Criteria 요청 · 응답 · 인터럽트','Access Criteria request, response and interrupt'], st:[
+      ['m',0,1,'AC_request'],['m',1,0,'AC_response'],
+      ['s',['비동기 (interrupt_flag 사용 시)','Asynchronous (when interrupt_flag is used)']],['m',1,0,'AC_interrupt',['ACG가 먼저 전송','sent unsolicited by the ACG']] ]},
+    { t:['오류 처리','Error handling'], st:[
+      ['m',0,1,'AC_request'],['m',1,0,'AC_error',['error_status 포함','carries error_status']],
+      ['n',['channel_error는 error_status를 담아 어느 쪽에서든 보낼 수 있습니다.','channel_error carries an error_status and may be sent by either side.']] ]},
+  ]},
+};
+function seqSvg(key, steps, actors){
+  const W = 760, xs = [150, W-150], rowH = 38, top = 56;
+  let y = top, body = ''; const gstack = [];
+  const arrow = (x1, x2, yy, back)=>{
+    const dir = x2 > x1 ? 1 : -1, tip = x2;
+    return '<line class="arr'+(back?' back':'')+'" x1="'+x1+'" y1="'+yy+'" x2="'+(tip-dir*8)+'" y2="'+yy+'"/>'
+      + '<polygon class="ah'+(back?' back':'')+'" points="'+tip+','+yy+' '+(tip-dir*9)+','+(yy-4.5)+' '+(tip-dir*9)+','+(yy+4.5)+'"/>';
+  };
+  for(const st of steps){
+    if(st[0]==='m'){
+      const f = st[1], t = st[2], name = st[3], sub = st[4]; const x1 = xs[f], x2 = xs[t], back = f > t;
+      y += rowH;
+      const mx = back ? x1-10 : x1+10, anc = back ? 'end' : 'start', known = findMsgDef(key, name);
+      const lbl = '<text class="mname" x="'+mx+'" y="'+(y-(sub?17:8))+'" text-anchor="'+anc+'">'+esc(name)+'</text>';
+      body += (known ? '<a data-goto="m:'+key+':'+esc(name)+'">'+lbl+'</a>' : lbl)
+        + (sub ? '<text class="sub" x="'+mx+'" y="'+(y-6)+'" text-anchor="'+anc+'">'+esc(L(sub[0], sub[1]))+'</text>' : '')
+        + arrow(x1, x2, y, back);
+    } else if(st[0]==='gs'){
+      y += 28; gstack.push({y0: y-22, title: L(st[1][0], st[1][1]), kind: st[2]||'group'});
+    } else if(st[0]==='gelse'){
+      y += 22; const g0 = gstack[gstack.length-1]; (g0.els = g0.els||[]).push({y: y-10, title: L(st[1][0], st[1][1])});
+    } else if(st[0]==='ge'){
+      const g = gstack.pop(); y += 6; const lab = (g.kind==='group'?'':g.kind+' ')+g.title;
+      const els = (g.els||[]).map(e=>'<line x1="'+(30+gstack.length*6)+'" y1="'+e.y+'" x2="'+(W-30-gstack.length*6)+'" y2="'+e.y+'" stroke-dasharray="5 3"/><text x="'+(38+gstack.length*6)+'" y="'+(e.y+13)+'">'+esc('else '+e.title)+'</text>').join('');
+      body = '<g class="grp"><rect x="'+(30+gstack.length*6)+'" y="'+g.y0+'" width="'+(W-60-gstack.length*12)+'" height="'+(y-g.y0)+'" rx="5"/>'+els+'<text x="'+(38+gstack.length*6)+'" y="'+(g.y0+14)+'">'+esc(lab)+'</text></g>' + body;
+      y += 4;
+    } else if(st[0]==='s'){
+      y += rowH - 6;
+      body += '<g class="sep"><rect x="14" y="'+(y-12)+'" width="'+(W-28)+'" height="22" rx="4"/><text x="'+(W/2)+'" y="'+(y+3)+'" text-anchor="middle">'+esc(L(st[1][0], st[1][1]))+'</text></g>';
+    } else {
+      y += rowH - 8;
+      const txt = L(st[1][0], st[1][1]);
+      body += '<g class="note"><rect x="14" y="'+(y-14)+'" width="'+(W-28)+'" height="26" rx="4"/><text x="'+(W/2)+'" y="'+(y+3)+'" text-anchor="middle">'+esc(txt)+'</text></g>';
+    }
+  }
+  const H = y + 28;
+  const actorBox = (i)=>'<g class="actor"><rect x="'+(xs[i]-70)+'" y="10" width="140" height="30" rx="6"/><text x="'+xs[i]+'" y="30" text-anchor="middle">'+esc(actors[i])+'</text></g>'
+    + '<line class="life" x1="'+xs[i]+'" y1="40" x2="'+xs[i]+'" y2="'+(H-8)+'"/>';
+  return '<svg class="seqsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sequence diagram">'+actorBox(0)+actorBox(1)+body+'</svg>';
+}
+const SEQ_SLUGS = {ecmg_scs:['overview','channel','stream','error'], emmg_mux:['overview','channel','stream','error'], eis_scs:['overview','channel','scg','error'], acg_eis:['overview','channel','ac','error']};
+function seqSection(key){
+  const q = SEQ[key]; if(!q) return '';
+  let h = '<div class="sp-sec" id="sp-seq"><h3>'+L('시퀀스 다이어그램','Sequence diagrams')+' <span class="cnt">'+q.sc.length+'</span></h3>';
+  h += '<div class="spnote" style="margin:0 0 10px">'+L('실선 파랑 = 왼쪽 → 오른쪽 요청, 점선 초록 = 오른쪽 → 왼쪽 응답/통지. 메시지 이름을 누르면 해당 메시지 정의로 이동합니다. 대표 흐름을 요약한 것이며 정확한 절차는 원문 발췌와 해당 clause를 확인하세요.','Solid blue = request from left to right; dashed green = reply / notification from right to left. Click a message name to jump to its definition. These are summarised typical flows; check the source excerpts and the clause for the normative procedure.')+'</div>';
+  q.sc.forEach((sc, i)=>{
+    const title = L(sc.t[0], sc.t[1]);
+    h += '<div class="spitem" data-sp-text="'+esc((title+' '+sc.st.filter(x=>x[0]==='m').map(x=>x[3]).join(' ')).toLowerCase())+'"><h4><span>'+esc(title)+'</span></h4>'
+      + (function(){ const base = 'diagrams/'+key+'_'+(i+1)+'_'+SEQ_SLUGS[key][i]+'.'+state.lang;
+          return '<a href="'+base+'.png" target="_blank" rel="noopener"><img class="seqpng" src="'+base+'.png" alt="'+esc(title)+'" loading="lazy"></a>'
+            + '<div class="spnote"><a href="'+base+'.puml" target="_blank" rel="noopener">'+esc(SEQ_SLUGS[key].length ? key+'_'+(i+1)+'_'+SEQ_SLUGS[key][i]+'.'+state.lang+'.puml' : '')+'</a> · PlantUML</div>'; })()
+      + '<details class="seqdet"><summary>'+L('인터랙티브 보기 (메시지 정의로 이동)','Interactive view (jump to message definitions)')+'</summary>'+seqSvg(key, sc.st, q.actors)+'</details></div>';
+  });
+  return h + '</div>';
+}
 function renderSpec(){
   const key = state.specIface && INTERFACES[state.specIface] ? state.specIface : state.iface;
   state.specIface = key;
   const iface = INTERFACES[key], docs = SPEC_DOCS[key];
   let h = '';
-  h += '<div class="sp-bar"><div class="seg" id="specIfaceSeg" role="group" aria-label="인터페이스">'
+  h += '<div class="sp-bar"><div class="seg" id="specIfaceSeg" role="group" aria-label="'+L('인터페이스','Interface')+'">'
     + Object.keys(INTERFACES).map(k=>'<button data-sk="'+k+'" aria-pressed="'+(k===key)+'">'+esc(INTERFACES[k].label)+'</button>').join('')
-    + '</div><div class="seg" id="specLangSeg" role="group" aria-label="언어">'
-    + '<button data-lang="ko" aria-pressed="'+(state.lang==='ko')+'">한국어</button><button data-lang="en" aria-pressed="'+(state.lang==='en')+'">English</button></div>'
-    + '<div class="grow"><input type="text" id="specFilter" placeholder="스펙 내 검색 (메시지·파라미터·설명 본문)" aria-label="스펙 검색"></div></div>';
-  h += '<div class="sp-nav"><a href="#sp-overview">개요</a><a href="#sp-messages">메시지</a><a href="#sp-params">파라미터</a><a href="#sp-errors">에러 코드</a><a href="#sp-excerpts">원문 발췌</a></div>';
+    + '</div>'
+    + '<div class="grow"><input type="text" id="specFilter" placeholder="'+L('스펙 내 검색 (메시지·파라미터·설명 본문)','Search the spec (messages, parameters, description text)')+'" aria-label="'+L('스펙 검색','Search spec')+'"></div></div>';
+  h += '<div class="sp-nav"><a href="#sp-overview">'+L('개요','Overview')+'</a><a href="#sp-seq">'+L('시퀀스 다이어그램','Sequence diagrams')+'</a><a href="#sp-messages">'+L('메시지','Messages')+'</a><a href="#sp-params">'+L('파라미터','Parameters')+'</a><a href="#sp-errors">'+L('에러 코드','Error codes')+'</a><a href="#sp-excerpts">'+L('원문 발췌','Source excerpts')+'</a></div>';
+  h += '<div class="sp-scroll" id="spScroll">';
 
   // overview
-  h += '<div class="sp-sec" id="sp-overview"><h3>개요</h3><div class="spbox">'
+  h += '<div class="sp-sec" id="sp-overview"><h3>'+L('개요','Overview')+'</h3><div class="spbox">'
     + '<p style="margin:0 0 8px"><b>'+esc(iface.label)+'</b> · '+esc(iface.clause)+' · protocol_version <code>0x'+toHex2(iface.protocolVersion)+'</code></p>'
     + (iface.xml ? xmlOverview() : (''
-    + '<table class="sptable"><thead><tr><th>필드</th><th>크기</th><th>설명</th></tr></thead><tbody>'
+    + '<table class="sptable"><thead><tr><th>'+L('필드','Field')+'</th><th>'+L('크기','Size')+'</th><th>'+L('설명','Description')+'</th></tr></thead><tbody>'
     + ['protocol_version|1 byte','message_type|2 bytes','message_length|2 bytes','parameter_type|2 bytes','parameter_length|2 bytes','parameter_value|parameter_length bytes'].map(x=>{
         const [n, sz] = x.split('|'); const first = specText('g','-',n).split('\n')[0];
         return '<tr data-sp-text="'+esc((n+' '+first).toLowerCase())+'"><td class="mono"><span'+dd('g','-',n)+'>'+n+'</span></td><td class="mono">'+sz+'</td><td>'+esc(first)+'</td></tr>';
       }).join('')
     + '</tbody></table>'
-    + '<div class="spnote">메시지 = <code>[protocol_version][message_type][message_length][ (parameter_type, parameter_length, parameter_value) × N ]</code>. 2바이트 이상 값은 big-endian(MSB 먼저), Boolean TRUE=0x01 / FALSE=0x00. 파라미터는 순서 무관, 모르는 message_type·parameter_type은 수신측이 무시합니다.</div>'
+    + '<div class="spnote">'+L('메시지','Message')+' = <code>[protocol_version][message_type][message_length][ (parameter_type, parameter_length, parameter_value) × N ]</code>. '+L('2바이트 이상 값은 big-endian(MSB 먼저), Boolean TRUE=0x01 / FALSE=0x00. 파라미터는 순서 무관, 모르는 message_type·parameter_type은 수신측이 무시합니다.','Values of 2 bytes or more are big-endian (MSB first); Boolean TRUE=0x01 / FALSE=0x00. Parameters may appear in any order; a receiver ignores unknown message_type and parameter_type values.')+'</div>'
     ))
-    + '<h4 style="margin:14px 0 6px;font-size:13px">protocol_version 값 (Table 2)</h4>'
-    + '<table class="sptable"><thead><tr><th>인터페이스</th><th>값</th></tr></thead><tbody>'
-    + '<tr><td>ECMG ⇔ SCS</td><td class="mono">0x03</td></tr><tr><td>EMMG ⇔ MUX</td><td class="mono">0x03</td></tr><tr><td>(P)SIG ⇔ MUX</td><td class="mono">0x04</td></tr><tr><td>EIS ⇔ SCS</td><td class="mono">0x04</td></tr><tr><td>ACG ⇔ EIS</td><td class="mono">4 (XML msg_header의 attribute)</td></tr></tbody></table>'
-    + '<div class="spnote">0x05는 ECMG/EMMG의 “IP Datacasting over DVB-H” 전용(annex N)이며 이 도구의 스키마 범위 밖입니다.</div>'
-    + '<h4 style="margin:14px 0 6px;font-size:13px">message_type 대역과 자동 감지 규칙</h4>'
+    + '<h4 style="margin:14px 0 6px;font-size:13px">'+L('protocol_version 값','protocol_version values')+' (Table 2)</h4>'
+    + '<table class="sptable"><thead><tr><th>'+L('인터페이스','Interface')+'</th><th>'+L('값','Value')+'</th></tr></thead><tbody>'
+    + '<tr><td>ECMG ⇔ SCS</td><td class="mono">0x03</td></tr><tr><td>EMMG ⇔ MUX</td><td class="mono">0x03</td></tr><tr><td>(P)SIG ⇔ MUX</td><td class="mono">0x04</td></tr><tr><td>EIS ⇔ SCS</td><td class="mono">0x04</td></tr><tr><td>ACG ⇔ EIS</td><td class="mono">'+L('4 (XML msg_header의 attribute)','4 (attribute of the XML msg_header)')+'</td></tr></tbody></table>'
+    + '<div class="spnote">'+L('0x05는 ECMG/EMMG의 “IP Datacasting over DVB-H” 전용(annex N)이며 이 도구의 스키마 범위 밖입니다.','0x05 is reserved for “IP Datacasting over DVB-H” on ECMG/EMMG (annex N) and is outside this tool\'s schema scope.')+'</div>'
+    + '<h4 style="margin:14px 0 6px;font-size:13px">'+L('message_type 대역과 자동 감지 규칙','message_type ranges and auto-detection rules')+'</h4>'
     + autoDetectTable()
     + '</div></div>';
 
+  h += seqSection(key);
+
   // messages
   const mids = Object.keys(iface.msgDefs);
-  h += '<div class="sp-sec" id="sp-messages"><h3>메시지 <span class="cnt">'+mids.length+'</span></h3>';
+  h += '<div class="sp-sec" id="sp-messages"><h3>'+L('메시지','Messages')+' <span class="cnt">'+mids.length+'</span></h3>';
   for(const mid of mids){
     const md = iface.msgDefs[mid]; const ln = md.name.toLowerCase();
     const txt = specText('m', key, md.name);
     h += '<div class="spitem" id="'+spId('m',key,md.name)+'" data-sp-text="'+esc((md.name+' '+mid+' '+md.dir+' '+txt).toLowerCase())+'">'
       + '<h4><span>'+esc(md.name)+'</span><span class="tag">'+(iface.xml?'XML':mid)+'</span><span class="dim">'+esc(md.dir)+'</span></h4>'
-      + '<table class="sptable"><thead><tr><th>'+(iface.xml?'attribute / 요소':'파라미터')+'</th><th>'+(iface.xml?'종류':'T')+'</th><th>개수</th></tr></thead><tbody>'
+      + '<table class="sptable"><thead><tr><th>'+(iface.xml?L('attribute / 요소','attribute / element'):L('파라미터','Parameter'))+'</th><th>'+(iface.xml?L('종류','Kind'):'T')+'</th><th>'+L('개수','Count')+'</th></tr></thead><tbody>'
       + md.schema.map(x=>{ const pd = iface.paramDefs[x[0]]; const nm = pd?pd.name:x[0];
-          return '<tr><td>'+(pd && docs.params[nm.toLowerCase()] ? '<a data-goto="p:'+key+':'+esc(nm)+'">'+esc(nm)+'</a>' : esc(nm))+'</td><td class="mono">'+(iface.xml ? esc(pd?pd.kind:'') : x[0])+'</td><td>'+esc(countLabel(x[1]))+' <span class="mono">('+esc(x[1])+')</span></td></tr>'; }).join('')
+          return '<tr><td>'+(pd && docs.params[nm.toLowerCase()] ? '<a data-goto="p:'+key+':'+esc(nm)+'">'+esc(nm)+'</a>' : esc(nm))+'</td><td class="mono">'+(iface.xml ? esc(pd?specKT(pd.kind):'') : x[0])+'</td><td>'+esc(specCount(x[1]))+' <span class="mono">('+esc(x[1])+')</span></td></tr>'; }).join('')
       + '</tbody></table>'
       + textHtml(txt) + '</div>';
   }
@@ -2043,34 +2561,35 @@ function renderSpec(){
 
   // parameters
   const pids = Object.keys(iface.paramDefs);
-  h += '<div class="sp-sec" id="sp-params"><h3>파라미터 <span class="cnt">'+pids.length+'</span></h3>';
+  h += '<div class="sp-sec" id="sp-params"><h3>'+L('파라미터','Parameters')+' <span class="cnt">'+pids.length+'</span></h3>';
   for(const pid of pids){
     const pd = iface.paramDefs[pid]; const ln = pd.name.toLowerCase();
     const txt = specText('p', key, pd.name);
     const used = msgsUsingParam(key, pid);
     h += '<div class="spitem" id="'+spId('p',key,pd.name)+'" data-sp-text="'+esc((pd.name+' '+pid+' '+pd.type+' '+txt).toLowerCase())+'">'
-      + '<h4><span>'+esc(pd.name)+'</span>'+(iface.xml ? '<span class="tag">'+esc(pd.kind)+'</span><span class="dim">'+esc(pd.type)+'</span>' : '<span class="tag">T:'+pid+'</span><span class="dim">'+esc(pd.type)+' · '+(pd.len?pd.len+' bytes':'가변 길이')+'</span>')+'</h4>'
+      + '<h4><span>'+esc(pd.name)+'</span>'+(iface.xml ? '<span class="tag">'+esc(specKT(pd.kind))+'</span><span class="dim">'+esc(specKT(pd.type))+'</span>' : '<span class="tag">T:'+pid+'</span><span class="dim">'+esc(specKT(pd.type))+' · '+(pd.len?pd.len+' bytes':L('가변 길이','variable length'))+'</span>')+'</h4>'
       + textHtml(txt)
-      + (used.length ? '<div class="usedin">사용 메시지: '+used.map(u=>'<a class="lnk" data-goto="m:'+key+':'+esc(u.name)+'">'+esc(u.name)+'</a> ('+esc(u.spec)+')').join(', ')+'</div>' : '')
+      + (used.length ? '<div class="usedin">'+L('사용 메시지','Used in messages')+': '+used.map(u=>'<a class="lnk" data-goto="m:'+key+':'+esc(u.name)+'">'+esc(u.name)+'</a> ('+esc(u.spec)+')').join(', ')+'</div>' : '')
       + '</div>';
   }
   h += '</div>';
 
   // errors
   const ecodes = Object.keys(iface.errorDefs);
-  h += '<div class="sp-sec" id="sp-errors"><h3>에러 코드 (error_status) <span class="cnt">'+ecodes.length+'</span></h3><div class="spbox">'
-    + '<table class="sptable"><thead><tr><th>값</th><th>의미</th></tr></thead><tbody>'
+  h += '<div class="sp-sec" id="sp-errors"><h3>'+L('에러 코드','Error codes')+' (error_status) <span class="cnt">'+ecodes.length+'</span></h3><div class="spbox">'
+    + '<table class="sptable"><thead><tr><th>'+L('값','Value')+'</th><th>'+L('의미','Meaning')+'</th></tr></thead><tbody>'
     + ecodes.map(c=>'<tr data-sp-text="'+esc((toHex4(+c)+' '+iface.errorDefs[c]).toLowerCase())+'"><td class="mono">'+toHex4(+c)+'</td><td>'+esc(iface.errorDefs[c])+'</td></tr>').join('')
-    + '</tbody></table><div class="spnote">표에 없는 값은 스펙상 DVB reserved 또는 사용자/CA 시스템 정의 영역입니다. (0x7000 이상은 별도 정의, 0x8000–0xFFFF 사용자 정의)</div></div></div>';
+    + '</tbody></table><div class="spnote">'+L('표에 없는 값은 스펙상 DVB reserved 또는 사용자/CA 시스템 정의 영역입니다. (0x7000 이상은 별도 정의, 0x8000–0xFFFF 사용자 정의)','Values not listed are DVB reserved or user / CA-system defined per the spec (0x7000 and above are defined separately; 0x8000–0xFFFF are user defined).')+'</div></div></div>';
 
   // excerpts
   const secs = docs.sections.map(x=>secView(key, x)).filter(x=>x.text);
-  h += '<div class="sp-sec" id="sp-excerpts"><h3>원문 발췌 — 인터페이스 원칙·절차 <span class="cnt">'+secs.length+'</span></h3><div class="spbox">'
+  h += '<div class="sp-sec" id="sp-excerpts"><h3>'+L('원문 발췌 — 인터페이스 원칙·절차','Source excerpts — interface principles and procedures')+' <span class="cnt">'+secs.length+'</span></h3><div class="spbox">'
     + secs.map(x=>'<details data-sp-text="'+esc((x.clause+' '+x.title+' '+x.text).toLowerCase())+'"><summary><span class="mono">'+esc(x.clause)+'</span> '+esc(x.title)+'</summary>'+textHtml(x.text)+'</details>').join('')
     + '</div>'+(state.lang==='ko'
       ? '<div class="spnote">위 설명은 ETSI TS 103 197 V1.5.1 (2008-10) 원문(영어)을 한국어로 옮긴 것입니다. AC, stream, channel 등 기술 용어는 번역하지 않고 영어 그대로 두었습니다. 표·그림은 생략되어 있고 번역 과정에서 뉘앙스가 달라질 수 있으니, 정확한 규정은 상단의 English 보기로 원문을 확인하세요. © ETSI.</div>'
       : '<div class="spnote">The text above is an excerpt of the English original of ETSI TS 103 197 V1.5.1 (2008-10). Tables and figures are omitted; check the original document for the normative text. © ETSI.</div>')+'</div>';
-  h += '<div class="spempty" id="specNoHit" hidden>검색 결과가 없습니다.</div>';
+  h += '<div class="spempty" id="specNoHit" hidden>'+L('검색 결과가 없습니다.','No results found.')+'</div>';
+  h += '</div>';
   $('specPage').innerHTML = h;
 }
 function autoDetectTable(){
@@ -2080,16 +2599,16 @@ function autoDetectTable(){
     (groups[g] = groups[g] || {key:k, ids:[], names:[]}); groups[g].ids.push(v); groups[g].names.push(INTERFACES[k].msgDefs[mid].name);
   }
   const rows = Object.values(groups).sort((a,b)=>Math.min(...a.ids)-Math.min(...b.ids));
-  return '<table class="sptable"><thead><tr><th>message_type 범위</th><th>인터페이스</th><th>메시지</th></tr></thead><tbody>'
+  return '<table class="sptable"><thead><tr><th>'+L('message_type 범위','message_type range')+'</th><th>'+L('인터페이스','Interface')+'</th><th>'+L('메시지','Messages')+'</th></tr></thead><tbody>'
     + rows.map(g=>{ const lo = Math.min(...g.ids), hi = Math.max(...g.ids);
         return '<tr><td class="mono">'+toHex4(lo)+(hi!==lo?' – '+toHex4(hi):'')+'</td><td>'+esc(INTERFACES[g.key].label)+'</td><td>'+g.names.map(n=>esc(n)).join(', ')+'</td></tr>'; }).join('')
-    + '</tbody></table><div class="spnote">message_type 값은 세 인터페이스 사이에 겹치지 않아(Table 3) 값만으로 인터페이스를 판별합니다. 목록에 없는 값이면 protocol_version이 0x04일 때 EIS ⇔ SCS로 보고, 0x03은 ECMG/EMMG를 구분할 수 없어 현재 선택을 유지합니다. ACG ⇔ EIS는 TLV가 아니라 XML이어서 message_type이 없습니다. 앞 4바이트(length) 뒤에 "&lt;"가 오면 ACG ⇔ EIS로 판별하며, XML 텍스트를 그대로 붙여넣어도 같은 방식으로 감지합니다.</div>';
+    + '</tbody></table><div class="spnote">'+L('message_type 값은 세 인터페이스 사이에 겹치지 않아(Table 3) 값만으로 인터페이스를 판별합니다. 목록에 없는 값이면 protocol_version이 0x04일 때 EIS ⇔ SCS로 보고, 0x03은 ECMG/EMMG를 구분할 수 없어 현재 선택을 유지합니다. ACG ⇔ EIS는 TLV가 아니라 XML이어서 message_type이 없습니다. 앞 4바이트(length) 뒤에 "&lt;"가 오면 ACG ⇔ EIS로 판별하며, XML 텍스트를 그대로 붙여넣어도 같은 방식으로 감지합니다.','message_type values do not overlap between the three interfaces (Table 3), so the interface is identified by the value alone. For a value not in the list, protocol_version 0x04 is treated as EIS ⇔ SCS; 0x03 cannot distinguish ECMG from EMMG, so the current selection is kept. ACG ⇔ EIS is XML rather than TLV and has no message_type: if “&lt;” follows the first 4 bytes (length), it is identified as ACG ⇔ EIS, and pasted raw XML text is detected the same way.')+'</div>';
 }
 function xmlOverview(){
-  return '<table class="sptable"><thead><tr><th>필드</th><th>크기</th><th>설명</th></tr></thead><tbody>'
-    + '<tr data-sp-text="message_length 4 bytes"><td class="mono"><span'+dd('g','-','message_length')+'>message_length</span></td><td class="mono">4 bytes</td><td>message_length부터 data() 끝까지의 총 바이트 수 (uimsbf, big-endian)</td></tr>'
-    + '<tr data-sp-text="message_data xml utf-8"><td class="mono">message_data</td><td class="mono">가변</td><td>UTF-8로 인코딩된 XML 문서 (annex M의 XSD)</td></tr></tbody></table>'
-    + '<div class="spnote">ACG ⇔ EIS는 TLV가 아니라 <b>XML over TCP</b>입니다(clause 4.4.2, 11). root는 <code>EIS_ACG_message</code>이고 <code>msg_header</code>(protocol_version, ACG_channel_ID) 뒤에 <code>EIS_message</code> 또는 <code>ACG_message</code> 중 하나가 옵니다. EIS가 client, ACG가 server이며 TCP connection 하나에 channel이 하나입니다. message_length는 스펙 문구상 length 필드 4바이트를 포함하지만 구현에 따라 제외하는 경우가 있어 이 분석기는 둘 다 허용하고 후자는 참고로 표시합니다. XSD에는 attribute 철자(MSG_ID/msg_ID, parameter_flag/parameters_flag)와 AC_interrupt의 개수 표기에 불일치가 있어 관대하게 처리합니다.</div>';
+  return '<table class="sptable"><thead><tr><th>'+L('필드','Field')+'</th><th>'+L('크기','Size')+'</th><th>'+L('설명','Description')+'</th></tr></thead><tbody>'
+    + '<tr data-sp-text="message_length 4 bytes"><td class="mono"><span'+dd('g','-','message_length')+'>message_length</span></td><td class="mono">4 bytes</td><td>'+L('message_length부터 data() 끝까지의 총 바이트 수 (uimsbf, big-endian)','Total number of bytes from message_length to the end of data() (uimsbf, big-endian)')+'</td></tr>'
+    + '<tr data-sp-text="message_data xml utf-8"><td class="mono">message_data</td><td class="mono">'+L('가변','variable')+'</td><td>'+L('UTF-8로 인코딩된 XML 문서 (annex M의 XSD)','UTF-8 encoded XML document (XSD in annex M)')+'</td></tr></tbody></table>'
+    + '<div class="spnote">'+L('ACG ⇔ EIS는 TLV가 아니라 <b>XML over TCP</b>입니다(clause 4.4.2, 11). root는 <code>EIS_ACG_message</code>이고 <code>msg_header</code>(protocol_version, ACG_channel_ID) 뒤에 <code>EIS_message</code> 또는 <code>ACG_message</code> 중 하나가 옵니다. EIS가 client, ACG가 server이며 TCP connection 하나에 channel이 하나입니다. message_length는 스펙 문구상 length 필드 4바이트를 포함하지만 구현에 따라 제외하는 경우가 있어 이 분석기는 둘 다 허용하고 후자는 참고로 표시합니다. XSD에는 attribute 철자(MSG_ID/msg_ID, parameter_flag/parameters_flag)와 AC_interrupt의 개수 표기에 불일치가 있어 관대하게 처리합니다.','ACG ⇔ EIS is <b>XML over TCP</b>, not TLV (clause 4.4.2, 11). The root is <code>EIS_ACG_message</code>; <code>msg_header</code> (protocol_version, ACG_channel_ID) is followed by either <code>EIS_message</code> or <code>ACG_message</code>. The EIS is the client and the ACG is the server, with one channel per TCP connection. Per the spec wording message_length includes the 4-byte length field itself, but some implementations exclude it; this analyzer accepts both and shows the latter for reference. The XSD has inconsistencies in attribute spelling (MSG_ID/msg_ID, parameter_flag/parameters_flag) and in the multiplicity notation of AC_interrupt, so they are handled leniently.')+'</div>';
 }
 function applySpecFilter(){
   const q = ($('specFilter') ? $('specFilter').value : '').trim().toLowerCase();
@@ -2128,9 +2647,11 @@ $('pageSeg').addEventListener('click', ev=>{
   state.specRendered = null; applyPage(); saveSettings();
   window.scrollTo(0,0);
 });
-$('specPage').addEventListener('click', ev=>{
+$('langSeg').addEventListener('click', ev=>{
   const lb = ev.target.closest('button[data-lang]');
-  if(lb){ setLang(lb.dataset.lang); return; }
+  if(lb) setLang(lb.dataset.lang);
+});
+$('specPage').addEventListener('click', ev=>{
   const sk = ev.target.closest('button[data-sk]');
   if(sk){ state.specIface = sk.dataset.sk; state.specRendered = null; applyPage(); saveSettings(); return; }
   const go = ev.target.closest('[data-goto]');
@@ -2145,6 +2666,7 @@ $('specPage').addEventListener('input', ev=>{ if(ev.target.id==='specFilter') ap
   const s = loadSettings();
   if(!Store.persistent) $('storeNote').style.display = 'block';
   applyTheme(); applyView(); applyMgmt();
+  applyStaticI18n();
   renderIfaceButtons();
   renderList();
   const draft = (typeof s.draft === 'string') ? s.draft : '';

@@ -1,0 +1,50 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — Comprehensive sequence (channel, SCG provisioning, queries, errors, close)
+
+participant "EIS" as A
+participant "SCS" as B
+
+group ① Channel establishment (one TCP connection)
+A -> B : channel_setup\n(EIS_channel_ID, service_flag, component_flag, max_SCG …)
+B --> A : channel_status\n(EIS_channel_ID, …)
+end
+loop ② SCG provisioning — many SCGs on one channel
+A -> B : SCG_provision\n(SCG_ID=1, ECM_Group, activation_time)
+B --> A : SCG_status\n(SCG_ID=1, SCG_current_reference_ID …)
+A -> B : SCG_provision\n(SCG_ID=2, …)
+B --> A : SCG_status\n(SCG_ID=2)
+end
+group ③ Status check and list query
+A -> B : SCG_test\n(SCG_ID)
+B --> A : SCG_status
+A -> B : SCG_list_request
+B --> A : SCG_list_response\n(list of SCG_ID)
+end
+loop Keep-alive — periodic
+A -> B : channel_test
+B --> A : channel_status
+end
+alt Errors — can occur at any time
+B --> A : SCG_error\n(SCG-level error (error_status))
+else channel-level error
+B --> A : channel_error\n(error_status)
+A -> B : channel_reset\n(reset the channel state)
+end
+group ④ Teardown
+A -> B : channel_close
+end
+@enduml

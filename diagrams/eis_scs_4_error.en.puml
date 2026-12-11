@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title EIS ↔ SCS — Errors and channel reset
+
+participant "EIS" as A
+participant "SCS" as B
+
+A -> B : SCG_provision
+B --> A : SCG_error\n(provisioning failed)
+A -> B : channel_reset\n(reset the channel state)
+note over A, B : channel_error carries an error_status and may be sent by either side.
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ECMG ↔ SCS — 종합 시퀀스 (채널 · 다중 스트림 · ECM · 오류 · 종료)
+
+participant "SCS" as A
+participant "ECMG" as B
+
+group ① 채널 수립 (TCP connection 1개)
+A -> B : Channel_setup\n(ECM_channel_id, Super_CAS_id)
+B --> A : Channel_status\n(section_TSpkt_flag, delay_start/stop, max_streams …)
+end
+group ② 스트림 수립 — 하나의 채널에 stream 여러 개
+A -> B : Stream_setup\n(ECM_stream_id=1, ECM_id, nominal_CP_duration)
+B --> A : Stream_status\n(ECM_stream_id=1)
+A -> B : Stream_setup\n(ECM_stream_id=2)
+B --> A : Stream_status\n(ECM_stream_id=2)
+end
+loop ③ ECM 생성 — stream마다, crypto period마다 반복 (서로 겹쳐 진행)
+A -> B : CW_provision\n(stream 1 · CP_number, CP_CW_combination, access_criteria)
+A -> B : CW_provision\n(stream 2 · CP_number, …)
+B --> A : ECM_response\n(stream 1 · ECM_datagram)
+B --> A : ECM_response\n(stream 2 · ECM_datagram)
+end
+loop 유지 확인 — 주기적 (어느 쪽에서든)
+A -> B : Channel_test
+B --> A : Channel_status
+end
+alt 오류 — 언제든 발생 가능
+B --> A : Stream_error\n(스트림 범위 오류 (error_status))
+else 채널 범위 오류
+B --> A : Channel_error\n(error_status)
+end
+group ④ 종료
+A -> B : Stream_close_request\n(ECM_stream_id=1)
+B --> A : Stream_close_response\n(ECM_stream_id=1)
+A -> B : Stream_close_request\n(ECM_stream_id=2)
+B --> A : Stream_close_response\n(ECM_stream_id=2)
+A -> B : Channel_close
+end
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName NanumGothic
+skinparam dpi 130
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantPadding 40
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #A86400
+skinparam sequence {
+  ArrowColor #2358D6
+  LifeLineBorderColor #8896AA
+  ParticipantBackgroundColor #F2F5F9
+  ParticipantBorderColor #566579
+}
+title ACG ↔ EIS — Channel setup, keep-alive and close
+
+participant "EIS (client)" as A
+participant "ACG (server)" as B
+
+A -> B : channel_setup
+B --> A : channel_status
+== Keep-alive (optional) ==
+A -> B : channel_test
+B --> A : channel_status
+== Close ==
+A -> B : channel_close
+note over A, B : One channel per TCP connection; every message is XML (message_length + UTF-8 XML).
+@enduml
